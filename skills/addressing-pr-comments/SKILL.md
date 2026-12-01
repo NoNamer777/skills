@@ -18,7 +18,7 @@ Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to 
 Fetch the pull request and its threads on every run, including a pull request this session handled before: feedback arrives between runs, so earlier results and memory are stale.
 
 ```bash
-gh pr view <number> -R <owner>/<repo> --json author,headRefName,url,body,comments,commits,closingIssuesReferences
+gh pr view <number> -R <owner>/<repo> --json author,headRefName,url,body,comments,commits,closingIssuesReferences,reviewRequests
 ```
 
 This skill serves the author. When `author.login` differs from `gh api user --jq .login`, stop and say so.
@@ -37,7 +37,7 @@ Done when every page of both queries is read. Flag any thread whose `comments.to
 
 ## 3. Sort the feedback into items
 
-An **item** is one unit of advice: a whole review thread, a review summary with a body, or a conversation comment. Read a thread's full back-and-forth and advise on its current state.
+An **item** is one unit of advice: a whole review thread, a review summary with a body, or a conversation comment. Read a thread's full back-and-forth and advise on its current state. A summary with several separately labeled points, such as a blocking issue and a suggestion, is one item per point. A summary that only restates its own inline threads belongs to those threads' items and is no item of its own. A `DISMISSED` review's body is still feedback: its state alone settles nothing.
 
 - Skip resolved threads.
 - A review summary with a body that the author submitted, or a thread the author opened, is a **self-review**: actionable, and tagged `self-review`.
@@ -52,20 +52,21 @@ Tag a thread `outdated` when `isOutdated` is true. Tag an item by its author:
 
 ## 4. Investigate each actionable item
 
-Read the code each item points at, in the local checkout when it holds the head branch and through the diff hunk otherwise. Check every factual claim the reviewer makes against that code. Compare the item's timestamp (`createdAt`, or `submittedAt` for a review) with the pull request's commits to find later commits that already handle it.
+Read the code each item points at, in the local checkout when it holds the head branch and through the diff hunk otherwise. Check every factual claim the reviewer makes against that code. Compare the item's timestamp (`createdAt`, or `submittedAt` for a review) with the pull request's commits, and with the edits made since to its description and linked issues, to find later changes that already handle it.
 
 When an item flags a pattern, such as a name, an idiom, or a mistake, search the repository for its other occurrences, in the pull request's changes and beyond them.
 
 Put each item in one category:
 
-| Category          | When                                 | Action                                                                         |
-|:------------------|:-------------------------------------|:-------------------------------------------------------------------------------|
-| Fix               | The reviewer is right                | Change the code, the title or description, or a linked issue; reply citing it  |
-| Push back         | The request is wrong or not worth it | Reply with the reason and an alternative, leave the thread open                |
-| Answer            | It is a question                     | Answer in the reply, or in code (a comment, a clearer name)                    |
-| Already addressed | A later commit handles it            | Reply citing that commit                                                       |
-| Follow-up         | Valid, but outside this pull request | Draft an issue, reply linking it                                               |
-| Clarify           | The intent is ambiguous              | Ask the reviewer what they mean                                                |
+| Category          | When                                                                                         | Action                                                                        |
+|:------------------|:---------------------------------------------------------------------------------------------|:------------------------------------------------------------------------------|
+| Fix               | The reviewer is right                                                                        | Change the code, the title or description, or a linked issue; reply citing it |
+| Push back         | The request is wrong or not worth it                                                         | Reply with the reason and an alternative                                      |
+| Answer            | It is a question                                                                             | Answer in the reply, or in code (a comment, a clearer name)                   |
+| Already addressed | A later commit or edit handles it                                                            | Reply citing that commit or edit                                              |
+| Follow-up         | Valid, but outside this pull request                                                         | Draft an issue, reply linking it                                              |
+| Clarify           | The intent is ambiguous                                                                      | Ask the reviewer what they mean                                               |
+| Acknowledge       | It asks for nothing: an approval, a summary with no findings, or a point a thread settled    | React, with no reply and no re-review                                         |
 
 Done when every actionable item has a category backed by code you read, and every flagged pattern has been searched.
 
@@ -80,9 +81,9 @@ Number the items and group them by category, in the table's order. For each item
 - For a Fix outside the code, the draft edit: the new title, the new description, or the changed part of the linked issue. Its reply cites the edit in place of a `<sha>`.
 - For a Follow-up, the draft issue: its title, its body, and every field the repository's issue process sets, such as the type, labels, and project fields.
 
-A `self-review` item gets no draft reply or reaction unless the user asks for one.
+A `self-review` item gets no draft reply or reaction unless the user asks for one. An Acknowledge item takes one line: its link and the reaction.
 
-List the waiting-on-reviewer items after the groups, one line each. End with the planned re-review: the login of each reviewer with a Fix item, other than `automated` and `self-review` items. Approving a reviewer's Fix approves requesting their review again once it lands.
+List the waiting-on-reviewer items after the groups, one line each. End with the planned re-review: the login of each reviewer with a Fix item, other than `automated` and `self-review` items, unless their latest review approves and their Fix items push no commits. Leave out a reviewer whose review request is still open (`reviewRequests`, through a team too), and say why. An `agent` reviewer's re-review is a review run under that account, which the agent instructions describe: plan it as that, for the user to start. Approving a reviewer's Fix approves requesting their review again once it lands.
 
 Ask the user which items to act on. They may approve any subset by number, change an item's category or wording, or approve everything. Items they leave out stay untouched; when an answer is ambiguous, ask again. Stop here until the user answers.
 
@@ -123,7 +124,7 @@ Fill each `<sha>` placeholder with the short SHA of the pushed commit. When a re
 For each approved item, in order:
 
 1. **File the issue** for a Follow-up item with `gh issue create -R <owner>/<repo> --title <title> --body-file <file>`, set the fields its draft names, and put its link in the reply.
-2. **React** to the comment the reply answers, when one reaction matches the response: `THUMBS_UP`, `THUMBS_DOWN`, `LAUGH`, `HOORAY`, `CONFUSED`, `HEART`, `ROCKET`, or `EYES`. Pass the node `id` of the comment or review from step 1 or 2:
+2. **React** to the comment the reply answers, or to an Acknowledge item, when one reaction matches the response: `THUMBS_UP`, `THUMBS_DOWN`, `LAUGH`, `HOORAY`, `CONFUSED`, `HEART`, `ROCKET`, or `EYES`. Pass the node `id` of the comment or review from step 1 or 2:
 
    ```bash
    gh api graphql -f query='mutation($id: ID!, $c: ReactionContent!) { addReaction(input: {subjectId: $id, content: $c}) { reaction { content } } }' -f id=<node-id> -f c=<reaction>
@@ -137,17 +138,17 @@ For each approved item, in order:
      ```
 
    - To a review summary or conversation comment, post a new comment that opens by quoting the part it answers: `gh pr comment <number> -R <owner>/<repo> --body-file <file>`.
-4. **Resolve** a thread from an `automated` author once its reply is posted. Leave every other thread open for its reviewer to resolve.
+4. **Resolve** a thread from an `automated` author once its reply settles the point, a Push back included. Leave it open while the reply promises later work, such as a rerun or a pending fix, and leave every other thread open for its reviewer to resolve.
 
    ```bash
    gh api graphql -f query='mutation($id: ID!) { resolveReviewThread(input: {threadId: $id}) { thread { isResolved } } }' -f id=<thread-id>
    ```
 
-A `self-review` item skips the reaction and the reply unless the user approved one. Done when every approved item has its reply posted.
+A `self-review` item skips the reaction and the reply unless the user approved one, and an Acknowledge item skips the reply. Done when every approved item has its reply or reaction posted.
 
 ## 10. Request a re-review
 
-Request another review from each reviewer in the planned re-review whose approved Fix items landed, and report who was requested:
+Request another review from each reviewer in the planned re-review whose approved Fix items landed, and report who was requested. For an `agent` reviewer, say that its review runs under that account and leave starting it to the user.
 
 ```bash
 gh pr edit <number> -R <owner>/<repo> --add-reviewer <login>,<login>
