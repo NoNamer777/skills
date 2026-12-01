@@ -33,7 +33,13 @@ Run the two queries that sit next to this file, `reviews.graphql` and `review-th
 gh api graphql --paginate --slurp -F query=@<path-to>/<query>.graphql -F owner=<owner> -F repo=<repo> -F number=<number>
 ```
 
-`--slurp` prints a JSON array with one element per page. Pipe it to `jq` or a script to read it, since `gh` rejects `--jq` together with `--slurp`.
+`--slurp` prints a JSON array with one element per page, and `gh` rejects `--jq` together with it. Save each query's output as `<query>.json` in the scratch folder, and list every review and thread with `summarize.jq`, which also sits next to this file:
+
+```bash
+jq -r -n --arg author <author login> --slurpfile reviews <scratch>/reviews.json --slurpfile threads <scratch>/review-threads.json -f <path-to>/summarize.jq
+```
+
+It prints one line per review and thread, and leaves out the empty review GitHub files for each of the author's thread replies. A thread's `path` and `line` sit on the thread, not on its comments. Read the comments themselves from the saved output.
 
 Done when every page of both queries is read. Flag any thread whose `comments.totalCount` exceeds 100, since only its first 100 comments were read.
 

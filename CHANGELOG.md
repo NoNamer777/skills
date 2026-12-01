@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - `addressing-pr-comments` sorts feedback that asks for nothing, such as an approval, as Acknowledge: a reaction, with no reply and no re-review.
+- `addressing-pr-comments` ships `summarize.jq`, which prints one line per review and thread and leaves out the empty reviews GitHub files for the author's replies.
 
 ### Changed
 
