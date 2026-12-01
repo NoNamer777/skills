@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `code-review` fetches the pull request fresh on every run, even one it reviewed earlier in the session.
+- `code-review` checks a pull request out detached, so a review creates no local branch and cleanup removes only the worktree.
+- `code-review` reads whether a push dismisses approvals on the base branch before recommending Approve with Suggestions or Nits, and says what each one costs when it does.
+- `code-review` recommends posting no new review when its earlier approval still stands and the verdict holds.
+- `code-review` records each round's base commit and the posted review's URL in the state file.
+- `code-review` reads the pull request's state again before each write after the post, and drops the write once it has merged or closed.
+
+### Fixed
+
+- `code-review` keeps the state file until the pull request merges or closes, instead of deleting it with the worktree.
+- `code-review` no longer claims that a push always dismisses an approval.
+- `code-review` reads a review's inline comments through the endpoint that returns their lines.
+- `code-review` takes the old base of a rebased pull request from the state file, so a force-pushed base in a stack no longer skews the range-diff.
+
 ## [0.3.11] - 2026-11-28
 
 ### Changed
