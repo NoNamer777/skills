@@ -49,6 +49,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` lists a run an answer depends on as an action of its own, and drafts the reply after its result.
 - `addressing-pr-comments` counts a formatter's rewrite of an applied suggestion as verbatim.
 - `addressing-pr-comments` reads a follow-up issue's fields back after setting them.
+- `updating-pr-branch` rebuilds a conflicted lockfile from the base's version, and checks that it holds only the pull request's dependency changes.
+- `updating-pr-branch` installs from the merged lockfile in frozen mode before running checks.
+- `updating-pr-branch` drafts edits to the description and the changed docs that the merge makes stale.
 
 ### Fixed
 
