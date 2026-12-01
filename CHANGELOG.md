@@ -22,6 +22,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` treats a dismissed review's body as feedback.
 - `addressing-pr-comments` counts a later edit to the description or a linked issue as already addressing an item.
 - `addressing-pr-comments` plans no re-review for a reviewer whose request is still open, or who approved and gets no new commits, and plans an agent account's re-review as a review run under that account.
+- `addressing-pr-comments` works in the worktree that holds the head branch, and offers to create one when none does.
+- `addressing-pr-comments` says in the advice what a push costs on an approved or stacked pull request.
+- `addressing-pr-comments` drafts each Fix's commit message in the advice and asks about committing and pushing in the same question, so the commits need no second approval unless the checks change them.
+- `addressing-pr-comments` commits two items that change one file separately, and compares each commit with its draft before pushing.
+- `addressing-pr-comments` keeps reply bodies and patches in one scratch folder per run under `/tmp`, and removes it at the end.
+- `addressing-pr-comments` sends a Fix on a merged or closed pull request to a new pull request.
+- `addressing-pr-comments` handles a request to reword a commit already pushed.
 
 ### Fixed
 
