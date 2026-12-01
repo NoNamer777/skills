@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `addressing-pr-comments` sorts feedback that asks for nothing, such as an approval, as Acknowledge: a reaction, with no reply and no re-review.
+
 ### Changed
 
 - `code-review` fetches the pull request fresh on every run, even one it reviewed earlier in the session.
@@ -14,6 +18,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `code-review` recommends posting no new review when its earlier approval still stands and the verdict holds.
 - `code-review` records each round's base commit and the posted review's URL in the state file.
 - `code-review` reads the pull request's state again before each write after the post, and drops the write once it has merged or closed.
+- `addressing-pr-comments` splits a review summary with several labeled points into one item per point, and folds a summary that only restates its threads into them.
+- `addressing-pr-comments` treats a dismissed review's body as feedback.
+- `addressing-pr-comments` counts a later edit to the description or a linked issue as already addressing an item.
+- `addressing-pr-comments` plans no re-review for a reviewer whose request is still open, or who approved and gets no new commits, and plans an agent account's re-review as a review run under that account.
 
 ### Fixed
 
@@ -21,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `code-review` no longer claims that a push always dismisses an approval.
 - `code-review` reads a review's inline comments through the endpoint that returns their lines.
 - `code-review` takes the old base of a rebased pull request from the state file, so a force-pushed base in a stack no longer skews the range-diff.
+- `addressing-pr-comments` resolves a bot's thread only when the reply settles it, so a reply that promises later work leaves it open.
 
 ## [0.3.11] - 2026-11-28
 
