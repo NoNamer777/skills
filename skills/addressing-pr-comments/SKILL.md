@@ -54,7 +54,7 @@ Tag a thread `outdated` when `isOutdated` is true. Tag an item by its author:
 
 ## 4. Investigate each actionable item
 
-Read the code each item points at, in the worktree that holds the head branch (`git worktree list --porcelain`), and through the diff hunk when none does. Check every factual claim the reviewer makes against that code. Compare the item's timestamp (`createdAt`, or `submittedAt` for a review) with the pull request's commits, and with the edits made since to its description and linked issues, to find later changes that already handle it.
+Read the code each item points at, in the worktree that holds the head branch (`git worktree list --porcelain`), and through the diff hunk when none does. Check every factual claim the reviewer makes against what it rests on: the code, the history, a workflow run, the pull request's timeline, or an outside source. When the reviewer names a remedy, such as a tool, a command, or exact wording, check that it works on the current code too. Compare the item's timestamp (`createdAt`, or `submittedAt` for a review) with the pull request's commits, and with the edits made since to its description and linked issues, to find later changes that already handle it.
 
 When an item flags a pattern, such as a name, an idiom, or a mistake, search the repository for its other occurrences, in the pull request's changes and beyond them.
 
@@ -72,7 +72,11 @@ Put each item in one category:
 | Clarify           | The intent is ambiguous                                                                      | Ask the reviewer what they mean                                               |
 | Acknowledge       | It asks for nothing: an approval, a summary with no findings, or a point a thread settled    | React, with no reply and no re-review                                         |
 
-Done when every actionable item has a category backed by code you read, and every flagged pattern has been searched.
+When an Answer depends on a run not yet made, such as a workflow dispatch, list the run in the advice as an action of its own, and draft the reply once its result is in.
+
+Read the description too, for claims the current state contradicts, such as the stacking, the draft state, the base branch, the linked issues, or a pending test. Add each as a Fix item of its own, tagged `self-review`.
+
+Done when every actionable item has a category backed by what you read, and every flagged pattern has been searched.
 
 ## 5. Present the advice
 
@@ -104,11 +108,13 @@ Items that change no code skip this step.
 
 Apply every approved Fix, and every Answer that belongs in the code.
 
-A comment with a `suggestion` block proposes replacement text for lines `startLine` through `line` (or `line` alone). Apply it locally, never through GitHub's "Commit suggestion" button, so the commit stays signed, reviewed, and grouped by intent. When those lines still read as the reviewer saw them, apply the suggestion **verbatim**; otherwise adapt it to the current code and say so in the reply.
+A comment with a `suggestion` block proposes replacement text for lines `startLine` through `line` (or `line` alone). Apply it locally, never through GitHub's "Commit suggestion" button, so the commit stays signed, reviewed, and grouped by intent. When those lines still read as the reviewer saw them, apply the suggestion **verbatim**; otherwise adapt it to the current code and say so in the reply. A formatter's rewrite of the applied lines keeps the suggestion verbatim; the reply mentions it.
 
 Make an approved edit outside the code with `gh pr edit <number> -R <owner>/<repo> --title <title>` or `--body-file <file>` for the pull request, and `gh issue edit <issue> -R <owner>/<repo> --body-file <file>` for a linked issue, writing each body to a file in the scratch folder.
 
-Run the narrowest checks the repository defines that cover the code changes (lint, type check, affected tests), as its scripts or contributing docs name them. Done when they pass. Report which checks ran; when one fails, report the failure and stop before committing.
+Run the narrowest checks the repository defines that cover the code changes (lint, type check, affected tests), as its scripts or contributing docs name them. When a reviewer says a test passes without the code it guards, prove the strengthened test: remove the guarded code, show that the test fails, restore it, and say so in the reply.
+
+Done when the checks pass. Report which checks ran. A failure in a file the change touches, or one that does not also fail at the base, blocks the commit: report it and stop before committing. Report any other failure and go on. When the check runner itself fails for a reason outside the change, such as a broken lockfile at the base, run the tools it wraps directly and say so.
 
 ## 8. Commit and push
 
@@ -130,9 +136,9 @@ A reviewer may ask to reword a commit already pushed. Rewrite it (amend the last
 
 Fill each `<sha>` placeholder with the short SHA of the pushed commit. When a reply's content changed beyond the SHA, because a suggestion was adapted or a check forced a different fix, present it again before posting.
 
-For each approved item, in order:
+For each approved item, in order, as one chain that stops at the first failure, so a thread is resolved only after its reply posts. A `NOT_FOUND` right after a push usually means GitHub has not caught up: fetch the threads again (step 2) and retry once before treating the comment as gone.
 
-1. **File the issue** for a Follow-up item with `gh issue create -R <owner>/<repo> --title <title> --body-file <file>`, set the fields its draft names, and put its link in the reply.
+1. **File the issue** for a Follow-up item with `gh issue create -R <owner>/<repo> --title <title> --body-file <file>`, set the fields its draft names, and read them back to confirm each one took. A field such as a class of service may be an issue field rather than a project field. Put the issue's link in the reply.
 2. **React** to the comment the reply answers, or to an Acknowledge item, when one reaction matches the response: `THUMBS_UP`, `THUMBS_DOWN`, `LAUGH`, `HOORAY`, `CONFUSED`, `HEART`, `ROCKET`, or `EYES`. Pass the node `id` of the comment or review from step 1 or 2:
 
    ```bash

@@ -41,6 +41,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `code-review` matches earlier summary points to conversation replies, and can reply to a conversation comment.
 - `code-review` checks a fix's tool config and wording before drafting it, writes links as absolute URLs, answers the description's questions in the summary, and says when Request changes rests on wording alone.
 - `code-review` asks for each file in turn when a design tool opens one file at a time.
+- `addressing-pr-comments` checks a reviewer's claim against the history, runs, and sources it rests on, and tries a named remedy on the current code.
+- `addressing-pr-comments` offers a Fix for each description claim the current state contradicts.
+- `addressing-pr-comments` proves a strengthened test by removing the code it guards.
+- `addressing-pr-comments` stops before committing only on a failure the change could cause, and runs the tools directly when the check runner fails for an outside reason.
+- `addressing-pr-comments` lists a run an answer depends on as an action of its own, and drafts the reply after its result.
+- `addressing-pr-comments` counts a formatter's rewrite of an applied suggestion as verbatim.
+- `addressing-pr-comments` reads a follow-up issue's fields back after setting them.
 
 ### Fixed
 
@@ -50,6 +57,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `code-review` takes the old base of a rebased pull request from the state file, so a force-pushed base in a stack no longer skews the range-diff.
 - `addressing-pr-comments` resolves a bot's thread only when the reply settles it, so a reply that promises later work leaves it open.
 - `code-review` closes the blank browser tab that a sub agent's first browser call opens.
+- `addressing-pr-comments` resolves a thread only after its reply posts, and retries once on a `NOT_FOUND` right after a push.
 
 ## [0.3.11] - 2026-11-28
 
