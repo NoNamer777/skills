@@ -6,10 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.12] - 2026-12-01
+
 ### Added
 
 - `addressing-pr-comments` sorts feedback that asks for nothing, such as an approval, as Acknowledge: a reaction, with no reply and no re-review.
 - `addressing-pr-comments` ships `summarize.jq`, which prints one line per review and thread and leaves out the empty reviews GitHub files for the author's replies.
+- `updating-pr-branch` updates a stack of pull requests from the bottom up.
 
 ### Changed
 
@@ -230,7 +233,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v0.3.11...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v0.3.12...HEAD
+[0.3.12]: https://github.com/NoNamer777/skills/releases/tag/v0.3.12
 [0.3.11]: https://github.com/NoNamer777/skills/releases/tag/v0.3.11
 [0.3.10]: https://github.com/NoNamer777/skills/releases/tag/v0.3.10
 [0.3.9]: https://github.com/NoNamer777/skills/releases/tag/v0.3.9
