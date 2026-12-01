@@ -33,6 +33,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `code-review` builds outside the checkout in a scratch clone rather than a worktree, links no other checkout's dependencies, and removes the tool trust entries it adds.
 - `code-review` builds no stand-in for a check the repository lacks.
 - `code-review` counts a cancelled run as covered by a later passing one, runs the checks of every project a lockfile change moves, and reads a changed CI job's runs as its test.
+- `code-review` sizes its reviewers by the hand-written lines of shipped code, and gives a change that ships no code two reviewers.
+- `code-review` reviews a small fix-only round itself, and maps the checks itself when every selected check passed in CI and nothing renders.
+- `code-review` measures every claim a reviewer returns as untested before drafting it, and mutation-checks a test that claims to guard a behavior.
+- `code-review` reads the open pull requests that change the same files, and the reviews on a pull request this one was split from.
+- `code-review` offers to resolve threads the author declined for a reason that holds.
+- `code-review` matches earlier summary points to conversation replies, and can reply to a conversation comment.
+- `code-review` checks a fix's tool config and wording before drafting it, writes links as absolute URLs, answers the description's questions in the summary, and says when Request changes rests on wording alone.
+- `code-review` asks for each file in turn when a design tool opens one file at a time.
 
 ### Fixed
 
