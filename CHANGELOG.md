@@ -29,6 +29,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` keeps reply bodies and patches in one scratch folder per run under `/tmp`, and removes it at the end.
 - `addressing-pr-comments` sends a Fix on a merged or closed pull request to a new pull request.
 - `addressing-pr-comments` handles a request to reword a commit already pushed.
+- `code-review` treats a check still pending on the head as not run, so it prevents Approve, and offers to wait for it.
+- `code-review` builds outside the checkout in a scratch clone rather than a worktree, links no other checkout's dependencies, and removes the tool trust entries it adds.
+- `code-review` builds no stand-in for a check the repository lacks.
+- `code-review` counts a cancelled run as covered by a later passing one, runs the checks of every project a lockfile change moves, and reads a changed CI job's runs as its test.
 
 ### Fixed
 
@@ -37,6 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `code-review` reads a review's inline comments through the endpoint that returns their lines.
 - `code-review` takes the old base of a rebased pull request from the state file, so a force-pushed base in a stack no longer skews the range-diff.
 - `addressing-pr-comments` resolves a bot's thread only when the reply settles it, so a reply that promises later work leaves it open.
+- `code-review` closes the blank browser tab that a sub agent's first browser call opens.
 
 ## [0.3.11] - 2026-11-28
 
