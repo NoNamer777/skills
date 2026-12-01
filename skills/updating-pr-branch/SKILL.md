@@ -27,6 +27,8 @@ gh pr view <number> -R <owner>/<repo> --json url,state,body,baseRefName,headRefN
 
 Stop and say why when `state` is not `OPEN`, or when the head lives in a fork you cannot push to: `isCrossRepository` is true, `maintainerCanModify` is false, and `headRepositoryOwner.login` differs from `gh api user --jq .login`.
 
+The pull request is **stacked** when its base is not the repository's default branch (`gh repo view -R <owner>/<repo> --json defaultBranchRef`), or when an open pull request is based on its head (`gh pr list -R <owner>/<repo> --state open --base <headRefName>`). Then update the stack as [Stacks](#stacks) describes.
+
 ## 2. Check out the head branch
 
 The head branch must be checked out with a clean working tree (`git status --porcelain` prints nothing). When `git worktree list` shows it checked out in another worktree, work there. When the current checkout is on another branch, switch with `gh pr checkout <number>`, which also sets up a fork's remote; when the tree is dirty, stop and tell the user rather than stash their work.
@@ -85,3 +87,9 @@ git push
 ```
 
 When the push is rejected because the remote head moved, run `git pull --no-rebase`, handle any conflicts as step 4 does and the result as steps 5 and 6 do, then push again. Done when `git status -sb` shows the branch neither ahead nor behind its remote. Report the merge commit's short SHA and the pull request's URL.
+
+## Stacks
+
+Update a stack from the bottom up, so each branch merges a base that is already current. Walk down from this pull request through each open one whose head is the next base, until a base is the default branch, and up through each open one based on the branch above. List the stack to the user, bottom first, and wait for their yes before updating more than the pull request they named.
+
+Run steps 2 to 7 for each pull request in that order. Step 3 pulls the default branch only for the lowest one; for each one above, the base is the branch just pushed, already current. A pull request whose head already contains its base needs no merge: go on to the next. Done when every pull request in the stack has its base merged and pushed, or the first stop is reported with the pull requests above it left as they were.
