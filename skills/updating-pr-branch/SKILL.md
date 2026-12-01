@@ -22,7 +22,7 @@ Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to 
 Fetch the pull request:
 
 ```bash
-gh pr view <number> -R <owner>/<repo> --json url,state,baseRefName,headRefName,isCrossRepository,maintainerCanModify,headRepositoryOwner
+gh pr view <number> -R <owner>/<repo> --json url,state,body,baseRefName,headRefName,isCrossRepository,maintainerCanModify,headRepositoryOwner
 ```
 
 Stop and say why when `state` is not `OPEN`, or when the head lives in a fork you cannot push to: `isCrossRepository` is true, `maintainerCanModify` is false, and `headRepositoryOwner.login` differs from `gh api user --jq .login`.
@@ -53,7 +53,8 @@ git merge --no-ff --no-commit <base>
 
 Resolve every conflicted file (`git diff --name-only --diff-filter=U`). Before editing one, learn what each side meant: read `git log --oneline <base>...HEAD -- <file>` and the commits it lists, so the resolution keeps both intents rather than picking a side.
 
-- Regenerate a lockfile or generated file with the tool that owns it (the package manager the lockfile belongs to, the codegen script), then stage the result, instead of merging its text.
+- Regenerate a generated file with the tool that owns it, such as the codegen script, then stage the result, instead of merging its text.
+- Rebuild a lockfile from the base's version: `git checkout --theirs <lockfile>` (the merge's other side is the base), then the package manager's lockfile-only install (`pnpm install --lockfile-only`, `npm install --package-lock-only`), then stage it. Check that its diff against the base holds only the pull request's own dependency changes.
 - Treat a file deleted on one side and changed on the other as a decision for the user unless the history makes the answer plain.
 - When the two intents contradict and the history does not settle which wins, ask the user.
 
@@ -61,9 +62,11 @@ Done when `git diff --name-only --diff-filter=U` prints nothing and `git diff --
 
 ## 5. Check the merge
 
-A clean merge can still break: the base may rename what the head's new code calls. Run the repository's checks that cover the files the merge changed (`git diff --cached --name-only HEAD`): lint, type check, build, and affected tests, as its scripts or contributing docs name them.
+A clean merge can still break: the base may rename what the head's new code calls. Install the dependencies from the merged lockfile in its frozen mode (`pnpm install --frozen-lockfile`, `npm ci`). Then run the repository's checks that cover the files the merge changed (`git diff --cached --name-only HEAD`): lint, type check, build, and affected tests, as its scripts or contributing docs name them.
 
 Fix what the merge broke, and stage the fix so it lands in the merge commit. When a check also fails on the base alone, report it and leave it. Done when the checks pass or every failure is reported as one the base already had.
+
+Then read the pull request's description, and the documentation its diff changes, against what the base brought in: a removed step, a renamed tool, or a merge order that no longer applies. Draft an edit for each statement the merge makes stale.
 
 ## 6. Commit
 
@@ -73,7 +76,7 @@ When the merge was clean and needed no fixes, commit it with git's message:
 git commit --no-edit
 ```
 
-Otherwise present each conflicted or fixed file with one line on how it was resolved, and wait for the user's approval before committing.
+Otherwise present each conflicted or fixed file with one line on how it was resolved, with the edits step 5 drafted, and wait for the user's approval before committing. Stage an approved documentation edit into the merge commit, and apply an approved description edit with `gh pr edit <number> -R <owner>/<repo> --body-file <file>`.
 
 ## 7. Push
 
