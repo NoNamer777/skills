@@ -36,6 +36,14 @@ jobs:
               run: pnpm format-check
               shell: bash
 
+            - name: Annotate Markdown findings on the pull request
+              run: echo "::add-matcher::.github/markdownlint-matcher.json"
+              shell: bash
+
+            - name: Lint the Markdown files
+              run: pnpm lint-md
+              shell: bash
+
             - name: Annotate ESLint findings on the pull request
               run: echo "::add-matcher::.github/eslint-matcher.json"
               shell: bash

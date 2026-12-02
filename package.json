@@ -15,6 +15,7 @@
         "format": "prettier --write .",
         "format-check": "prettier --check .",
         "lint": "eslint . --max-warnings 0",
+        "lint-md": "markdownlint-cli2",
         "test": "vitest --ui",
         "test-ci": "vitest run",
         "typecheck": "tsc"
@@ -40,6 +41,8 @@
         "eslint-config-prettier": "catalog:eslint",
         "jiti": "catalog:eslint",
         "lefthook": "catalog:lefthook",
+        "markdownlint-cli2": "catalog:markdownlint",
+        "markdownlint-rule-relative-links": "catalog:markdownlint",
         "prettier": "catalog:prettier",
         "prettier-plugin-organize-imports": "catalog:prettier",
         "typescript": "catalog:typescript",

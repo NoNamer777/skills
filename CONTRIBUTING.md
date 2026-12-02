@@ -27,10 +27,11 @@ The [CI workflow](.github/workflows/ci.yaml) runs these checks on every pull req
 | `pnpm check-skills` | The frontmatter of every `SKILL.md` under `skills/` and `unreleased/`: valid YAML, a `name` that matches the folder, and a `description`     |
 | `pnpm format-check` | The formatting of the JSON, YAML, and TypeScript files, and the order of the imports, with Prettier                                          |
 | `pnpm lint`         | The TypeScript files, with ESLint                                                                                                            |
+| `pnpm lint-md`      | The Markdown files, with markdownlint, and that each relative link points at a file and heading that exist                                   |
 | `pnpm typecheck`    | The types of the TypeScript files                                                                                                            |
 | `pnpm test`         | The tests of the scripts in `scripts/`, with Vitest. It runs in watch mode, opens the Vitest UI, and writes a coverage report to `coverage/` |
 
-`pnpm format` formats every file that `pnpm format-check` covers. `pnpm install` also installs a Git hook with lefthook, which formats the staged files before each commit and adds the fixes to it.
+`pnpm format` formats every file that `pnpm format-check` covers. `pnpm install` also installs a Git hook with lefthook. Before each commit, it formats the staged files, fixes what markdownlint can in the staged Markdown files, and adds the fixes to the commit.
 
 ## Changelog
 
