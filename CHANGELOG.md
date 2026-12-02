@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-02
+
+### Added
+
+- `reviewing-changes` checks the change against the repository's lessons, read from the base branch, and your personal lessons when the change is your own. A broken lesson gets a Suggestion that quotes the lesson and names its sources, never a Blocking finding.
+
 ## [1.4.0] - 2026-12-02
 
 ### Added
@@ -331,7 +337,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v1.4.0...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/NoNamer777/skills/releases/tag/v1.5.0
 [1.4.0]: https://github.com/NoNamer777/skills/releases/tag/v1.4.0
 [1.3.0]: https://github.com/NoNamer777/skills/releases/tag/v1.3.0
 [1.2.0]: https://github.com/NoNamer777/skills/releases/tag/v1.2.0
