@@ -5,7 +5,7 @@ argument-hint: "[<number> | <url> | <owner>/<repo>#<number>]"
 disable-model-invocation: true
 ---
 
-Advise the author of a GitHub pull request on each piece of open feedback, then carry out the advice they approve. Advice changes nothing; every code change, commit, push, edit, reply, issue, and review request waits for the user's approval.
+Advise the author of a GitHub pull request on each piece of open feedback, then carry out the advice they approve. Advice leaves the repository as it found it, undoing any edit step 4 makes to try a claim; every code change, commit, push, edit, reply, issue, and review request waits for the user's approval.
 
 The rules below are defaults. Where the agent instructions in effect (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` in the repository or a workspace above it) say otherwise about commits, replies, issues, or reviews, follow them.
 
@@ -60,7 +60,11 @@ Tag a thread `outdated` when `isOutdated` is true. Tag an item by its author:
 
 ## 4. Investigate each actionable item
 
-Read the code each item points at, in the worktree that holds the head branch (`git worktree list --porcelain`), and through the diff hunk when none does. Check every factual claim the reviewer makes against what it rests on: the code, the history, a workflow run, the pull request's timeline, or an outside source. When the reviewer names a remedy, such as a tool, a command, or exact wording, check that it works on the current code too. Compare the item's timestamp (`createdAt`, or `submittedAt` for a review) with the pull request's commits, and with the edits made since to its description and linked issues, to find later changes that already handle it.
+Read the code each item points at, in the worktree that holds the head branch (`git worktree list --porcelain`), and through the diff hunk when none does. Check every factual claim the reviewer makes against what it rests on: the code, the history, a workflow run, the pull request's timeline, or an outside source. When the reviewer names a remedy, such as a tool, a command, or exact wording, check that it works on the current code too.
+
+When trying a claim or a remedy takes an edit, make it a temporary one in the worktree that holds the head branch. Note what `git status --porcelain` prints, copy each file you edit to the scratch folder first, and copy it back once the check has run. Save a tried fix with `git diff -- <path> > <scratch>/<item>.patch` before restoring, so step 7 can apply it. Done when `git status --porcelain` prints what it printed before. When no worktree holds the head branch, list in the advice each claim left untried.
+
+Compare the item's timestamp (`createdAt`, or `submittedAt` for a review) with the pull request's commits, and with the edits made since to its description and linked issues, to find later changes that already handle it.
 
 When an item flags a pattern, such as a name, an idiom, or a mistake, search the repository for its other occurrences, in the pull request's changes and beyond them.
 
@@ -110,7 +114,7 @@ Ask the user which items to act on, and in the same question whether to commit a
 
 ## 6. Check the branch
 
-When an approved item changes code, work in the worktree that holds the head branch (`git worktree list --porcelain`). When none does, work in a new worktree where the agent instructions place worktrees, or in the current checkout through `gh pr checkout <number>`. The user picks one; ask and wait for the answer unless they already picked. The checkout needs a clean working tree that is up to date with its remote: run `git status --porcelain`, then `git fetch` and read the ahead and behind counts from `git status -sb`. When a check fails, tell the user what failed and what to run, and ask again where to work.
+When an approved item changes code, work in the worktree that holds the head branch (`git worktree list --porcelain`). When none does, work in a new worktree where the agent instructions place worktrees, or in the current checkout through `gh pr checkout <number>`. The user picks one; ask and wait for the answer unless they already picked. When the head branch exists locally (`git branch --list <headRefName>`), add the worktree for it without `-b`: `git worktree add <path> <headRefName>`. A new worktree is a fresh clone: install its own dependencies from the lockfile in frozen mode (`pnpm install --frozen-lockfile`, `npm ci`) before any check, rather than link another checkout's, whose versions may differ. The checkout needs a clean working tree that is up to date with its remote: run `git status --porcelain`, then `git fetch` and read the ahead and behind counts from `git status -sb`. When a check fails, tell the user what failed and what to run, and ask again where to work.
 
 When `state` is `MERGED` or `CLOSED`, a Fix in the code goes on a new branch off the latest base, into a new pull request drafted with the advice. Its reply cites that pull request in place of a `<sha>`, and the planned re-review is requested there.
 
@@ -118,15 +122,15 @@ Items that change no code skip this step.
 
 ## 7. Make the changes
 
-Apply every approved Fix, and every Answer that belongs in the code.
+Apply every approved Fix, and every Answer that belongs in the code. A fix step 4 saved as a patch applies with `git apply <patch>`.
 
 A comment with a `suggestion` block proposes replacement text for lines `startLine` through `line` (or `line` alone). Apply it locally, never through GitHub's "Commit suggestion" button, so the commit stays signed, reviewed, and grouped by intent. When those lines still read as the reviewer saw them, apply the suggestion **verbatim**; otherwise adapt it to the current code and say so in the reply. A formatter's rewrite of the applied lines keeps the suggestion verbatim; the reply mentions it.
 
 Make an approved edit outside the code with `gh pr edit <number> -R <owner>/<repo> --title <title>` or `--body-file <file>` for the pull request, and `gh issue edit <issue> -R <owner>/<repo> --body-file <file>` for a linked issue, writing each body to a file in the scratch folder. An edit that describes a Fix in the code, such as a description naming what that Fix adds, waits until step 8 pushes the Fix, so the description never claims what the branch lacks. Make every other edit now.
 
-Run the narrowest checks the repository defines that cover the code changes (lint, type check, affected tests), as its scripts or contributing docs name them. When a reviewer says a test passes without the code it guards, prove the strengthened test: remove the guarded code, show that the test fails, restore it, and say so in the reply.
+Run the narrowest checks the repository defines that cover the code changes (lint, type check, affected tests), as its scripts or contributing docs name them, each through the script of the package that owns the changed file. Run each check unattended: in its CI or single-run mode (`CI=true`, and a flag such as `--watch=false` where the runner defaults to watching), with stdin from `/dev/null`, and capped with `timeout <seconds> <command>` with no pipe, so the cap reaches every process the check starts. When a reviewer says a test passes without the code it guards, prove the strengthened test: remove the guarded code, show that the test fails, restore it, and say so in the reply.
 
-Done when the checks pass. Report which checks ran. A failure in a file the change touches, or one that does not also fail at the base, blocks the commit: report it and stop before committing. Report any other failure and go on. When the check runner itself fails for a reason outside the change, such as a broken lockfile at the base, run the tools it wraps directly and say so.
+Done when the checks pass. A run narrowed to a few tests that fails only on the project-wide coverage threshold has passed, since the threshold measures the whole project; say so. Report which checks ran. A failure in a file the change touches, or one that does not also fail at the base, blocks the commit: report it and stop before committing. Report any other failure and go on. When the check runner itself fails for a reason outside the change, such as a broken lockfile at the base, run the tools it wraps directly and say so.
 
 ## 8. Commit and push
 
