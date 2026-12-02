@@ -16,6 +16,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` may try a claim with a temporary edit while investigating, and restores the tree afterward.
 - `addressing-pr-comments` runs checks unattended under a timeout, so a test runner in watch mode no longer hangs the run, and no longer counts a narrowed run's coverage-threshold failure against the change.
 - `addressing-pr-comments` installs a new worktree's own dependencies instead of borrowing another checkout's, and adds a worktree for a head branch that exists locally without `-b`.
+- `updating-pr-branch` asks whether to work in a new worktree or the current checkout, instead of switching the current checkout to the head branch.
+- `updating-pr-branch` names what the push costs on an approved pull request and waits for your yes.
+- `updating-pr-branch` installs only when the merge changes a lockfile or manifest, or nothing is installed.
+- `updating-pr-branch` flags a ticked test plan item that predates a base change it covers, and a workaround in the base that the head's fix makes redundant.
 
 ## [0.3.12] - 2026-12-01
 
