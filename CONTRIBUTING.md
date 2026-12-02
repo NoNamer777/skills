@@ -1,6 +1,6 @@
 # Contributing
 
-This file covers adding and changing skills, the changelog, and releases.
+This file covers adding and changing skills, the checks, the changelog, and releases.
 
 ## Adding or changing a skill
 
@@ -17,6 +17,26 @@ Leaving a skill in `skills/` and out of `plugin.json` does not hold it back, for
 
 - `npx skills add` searches the `skills/` folder, and the skills `plugin.json` lists, so it installs a skill in `skills/` whether it is listed or not. It does not search `unreleased/`.
 - Claude Code detects a plugin update by its `version`. While `version` stays the same, `claude plugin update` and auto-update leave an installed copy alone, but a fresh install copies the current files. A skill listed without a bump therefore reaches new users and never existing ones.
+
+## Checks
+
+The [CI workflow](.github/workflows/ci.yaml) runs these checks on every pull request and push to `main`. To run them locally, install the Node.js and pnpm versions that `devEngines` in `package.json` names, then the dependencies with `pnpm install`. On a pull request, CI also checks that each commit message and the title are [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), with the rules in `.commitlintrc.json`.
+
+| Command             | What it checks                                                                                                                               |
+|:--------------------|:---------------------------------------------------------------------------------------------------------------------------------------------|
+| `pnpm check-skills` | The frontmatter of every `SKILL.md` under `skills/` and `unreleased/`: valid YAML, a `name` that matches the folder, and a `description`     |
+| `pnpm format-check` | The formatting of the JSON, YAML, and TypeScript files, and the order of the imports, with Prettier                                          |
+| `pnpm lint`         | The TypeScript files, with ESLint                                                                                                            |
+| `pnpm lint-md`      | The Markdown files, with markdownlint, and that each relative link points at a file and heading that exist                                   |
+| `pnpm typecheck`    | The types of the TypeScript files                                                                                                            |
+| `pnpm test`         | The tests of the scripts in `scripts/`, with Vitest. It runs in watch mode, opens the Vitest UI, and writes a coverage report to `coverage/` |
+| `actionlint`        | The workflows in `.github/workflows/`, with [actionlint](https://github.com/rhysd/actionlint), which you install yourself                    |
+
+`pnpm format` formats every file that `pnpm format-check` covers. `pnpm install` also installs Git hooks with lefthook. Before each commit, they format the staged files, fix what markdownlint can in the staged Markdown files, and add the fixes to the commit. They also lint each commit message with commitlint.
+
+## Dependencies
+
+Renovate keeps the dependencies, the pinned actions, Node.js, and pnpm current, as [`.github/renovate.json`](.github/renovate.json) configures. It merges the non-major updates of the development tools and actions once CI passes, and opens every other update for review.
 
 ## Changelog
 

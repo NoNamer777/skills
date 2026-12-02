@@ -16,7 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- `cleaning-up-merged-pr` quotes its description, so its frontmatter parses as YAML. In 1.1.0, the `: ` in the unquoted description broke it.
+- `cleaning-up-merged-pr` quotes its description, so its frontmatter parses as YAML. In 1.1.0, the colon and space in the unquoted description broke it.
 
 ## [1.1.0] - 2026-12-02
 

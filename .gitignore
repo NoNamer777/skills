@@ -3,3 +3,9 @@
 
 .vscode/*
 !.vscode/extensions.json
+
+# Dependencies
+node_modules/
+
+# Test output
+coverage/

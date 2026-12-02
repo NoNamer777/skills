@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://www.schemastore.org/github-action.json
+
+name: Set up
+description: Set up pnpm and install the dependencies from the lockfile.
+
+runs:
+    using: composite
+    steps:
+        # The pnpm store holds the Node.js runtime and is restored before the runtimes install, so the cache spares each
+        # job that download. Only pushes to main save the cache, since every pull request can read the cache of main.
+        - name: Set up pnpm and install dependencies
+          uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+          with:
+              cache: true
+              require-lockfile: true
+              save-cache: ${{ github.event_name == 'push' }}

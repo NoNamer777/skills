@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=https://www.schemastore.org/github-workflow.json
+
+name: CI
+
+on:
+    # An edit to the pull request reruns the whole workflow for its title check. Skipping the other jobs on an edit would
+    # record them as skipped for the head commit, and GitHub counts a skipped required check as passing.
+    pull_request:
+        types:
+            - opened
+            - synchronize
+            - reopened
+            - edited
+    push:
+        branches:
+            - main
+
+permissions: {}
+
+# A new push to or edit of a pull request cancels the run before it. Runs on main always finish, so every commit there
+# gets a result.
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    checks:
+        name: Checks
+        runs-on: ubuntu-26.04
+        timeout-minutes: 5
+        permissions:
+            contents: read
+        steps:
+            - name: Check out the repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  # commitlint reads every commit of the pull request.
+                  fetch-depth: ${{ github.event_name == 'pull_request' && 0 || 1 }}
+                  persist-credentials: false
+
+            - name: Set up pnpm and install dependencies
+              uses: ./.github/actions/setup
+
+            - name: Lint the commit messages
+              if: github.event_name == 'pull_request'
+              run: pnpm exec commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+              shell: bash
+              env:
+                  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+            - name: Check the formatting
+              run: pnpm format-check
+              shell: bash
+
+            - name: Annotate Markdown findings on the pull request
+              run: echo "::add-matcher::.github/markdownlint-matcher.json"
+              shell: bash
+
+            - name: Lint the Markdown files
+              run: pnpm lint-md
+              shell: bash
+
+            - name: Annotate ESLint findings on the pull request
+              run: echo "::add-matcher::.github/eslint-matcher.json"
+              shell: bash
+
+            - name: Lint the TypeScript files
+              run: pnpm lint
+              shell: bash
+
+            - name: Type-check the TypeScript files
+              run: pnpm typecheck
+              shell: bash
+
+            # The github-actions reporter annotates each failed test on the pull request.
+            - name: Run the tests
+              run: pnpm test-ci
+              shell: bash
+
+            - name: Check the frontmatter of every SKILL.md
+              run: pnpm check-skills
+              shell: bash
+
+            - name: Annotate workflow findings on the pull request
+              run: echo "::add-matcher::.github/actionlint-matcher.json"
+              shell: bash
+
+            - name: Lint the workflows
+              uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+              with:
+                  args: -color
+
+    pull-request-title:
+        name: Pull request title
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-26.04
+        timeout-minutes: 5
+        permissions:
+            contents: read
+        steps:
+            - name: Check out the repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Set up pnpm and install dependencies
+              uses: ./.github/actions/setup
+
+            - name: Lint the pull request title
+              run: printf '%s\n' "$TITLE" | pnpm exec commitlint --verbose
+              shell: bash
+              env:
+                  TITLE: ${{ github.event.pull_request.title }}
