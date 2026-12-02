@@ -49,6 +49,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `reviewing-changes` handles a head that moved by a rebase in a stack, checks every sentence that cites CI against the current head, and reads the checks again before posting.
 - `reviewing-changes` asks which threads to resolve in the same question as the post, and says in a re-review how many earlier threads are resolved.
 - `reviewing-changes` offers each left-out Nit with its drafted text, anchors outdated comments by their original line, reads how a merge of the base resolved its conflicts, and treats a rename the latest review spelled out like a verbatim suggestion.
+- `reviewing-changes` makes a rule Blocking only when the agent instructions or `CONTRIBUTING.md` state it in mandatory wording, and reads the repository's own skills as guidance from the base.
+- `reviewing-changes` tells stale documentation from a missing entry, drops an omission that makes nothing false, and checks each Suggestion against the Blocking definition before the vote.
+- `reviewing-changes` voters rate by the level table only and see an earlier round's outcome for the same rule, so levels hold across rounds.
+- `reviewing-changes` lets a bootstrap failure or a cited linter false positive pass with Approve, and names a merge conflict as a reason a workflow did not run.
+- `reviewing-changes` offers to start a workflow only when its tests cover the change, offers a label or a comment to the author on someone else's pull request, and reads a cross-repository workflow's skip condition where it lives.
 
 ## [0.3.12] - 2026-12-01
 
