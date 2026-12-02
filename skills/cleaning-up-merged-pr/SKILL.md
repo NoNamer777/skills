@@ -1,6 +1,6 @@
 ---
 name: cleaning-up-merged-pr
-description: Clean up after a GitHub pull request merges: remove its worktree and branch, and bring the main checkout up to date.
+description: "Clean up after a GitHub pull request merges: remove its worktree and branch, and bring the main checkout up to date."
 argument-hint: "[<number> | <url> | <owner>/<repo>#<number>]"
 disable-model-invocation: true
 ---
