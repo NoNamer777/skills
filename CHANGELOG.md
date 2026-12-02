@@ -54,6 +54,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `reviewing-changes` voters rate by the level table only and see an earlier round's outcome for the same rule, so levels hold across rounds.
 - `reviewing-changes` lets a bootstrap failure or a cited linter false positive pass with Approve, and names a merge conflict as a reason a workflow did not run.
 - `reviewing-changes` offers to start a workflow only when its tests cover the change, offers a label or a comment to the author on someone else's pull request, and reads a cross-repository workflow's skip condition where it lives.
+- `reviewing-changes` measures only what a finding, a drafted comment, or a claim in the description or a reply rests on, lists the rest as unmeasured, and drops an unvoted finding its measurement refutes.
+- `reviewing-changes` launches one measurement sub agent when no checks sub agent runs, and records the recipe that narrows a test run for later rounds.
+- `reviewing-changes` requires a mutation to pass the type check, repeats timer and async cases with counts, reruns a check blocked by its environment once, and names each claim left unverified in the verdict line.
+- `reviewing-changes` compares builds with content-hashed file names after stripping the hashes.
 
 ## [0.3.12] - 2026-12-01
 
