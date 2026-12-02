@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - `addressing-pr-comments` ships `details.jq`, which prints each item's authors, times, node ids, your reactions, bodies, and diff hunk, so a run writes no filters of its own.
+- `addressing-pr-comments` and `updating-pr-branch` end by watching the pushed commit's checks, report each failure, and rerun once a job that likely failed for a one-off reason.
+- `addressing-pr-comments` fetches the feedback again after the push, and presents what arrived since the advice as new items.
 
 ### Fixed
 
@@ -35,6 +37,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` writes replies in plain words, and checks that a follow-up issue's Markdown survived.
 - `addressing-pr-comments`, `code-review`, and `updating-pr-branch` quote glob and `ref:path` arguments, so their commands run in zsh as they do in bash, and `code-review` finds its scratch folders with `find` rather than a glob.
 - `addressing-pr-comments` posts each reply with a call of its own, so a loop no longer posts the reactions and drops the replies in zsh.
+- `addressing-pr-comments` reads the draft state again right before changing it.
 
 ## [0.3.12] - 2026-12-01
 

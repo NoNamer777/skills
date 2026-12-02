@@ -101,8 +101,18 @@ git push
 
 When the push is rejected because the remote head moved, run `git pull --no-rebase`, handle any conflicts as step 4 does and the result as steps 5 and 6 do, then push again. Done when `git status -sb` shows the branch neither ahead nor behind its remote. Report the merge commit's short SHA and the pull request's URL.
 
+## 8. Watch the push
+
+Watch the checks on the pushed merge commit until they finish:
+
+```bash
+gh pr checks <number> -R <owner>/<repo> --watch
+```
+
+Report each failure with its job and the lines of output that show it. A job that passed on the previous commit and reads nothing the change touches likely failed for a one-off reason, such as a network timeout: say so, rerun it once (`gh run rerun <run-id> --failed`), and watch it again. Report any other failure as one the merge may have caused, and fix it only with the user's approval. Done when every check has finished and each failure is reported.
+
 ## Stacks
 
 Update a stack from the bottom up, so each branch merges a base that is already current. Walk down from this pull request through each open one whose head is the next base, until a base is the default branch, and up through each open one based on the branch above. List the stack to the user, bottom first, and wait for their yes before updating more than the pull request they named.
 
-Run steps 2 to 7 for each pull request in that order. Step 3 pulls the default branch only for the lowest one; for each one above, the base is the branch just pushed, already current. A pull request whose head already contains its base needs no merge: go on to the next. Done when every pull request in the stack has its base merged and pushed, or the first stop is reported with the pull requests above it left as they were.
+Run steps 2 to 8 for each pull request in that order. Step 3 pulls the default branch only for the lowest one; for each one above, the base is the branch just pushed, already current. A pull request whose head already contains its base needs no merge: go on to the next. Done when every pull request in the stack has its base merged and pushed, or the first stop is reported with the pull requests above it left as they were.

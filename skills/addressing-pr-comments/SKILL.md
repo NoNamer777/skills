@@ -135,7 +135,7 @@ Apply every approved Fix, and every Answer that belongs in the code. A fix step 
 
 A comment with a `suggestion` block proposes replacement text for lines `startLine` through `line` (or `line` alone). Apply it locally, never through GitHub's "Commit suggestion" button, so the commit stays signed, reviewed, and grouped by intent. When those lines still read as the reviewer saw them, apply the suggestion **verbatim**; otherwise adapt it to the current code and say so in the reply. A formatter's rewrite of the applied lines keeps the suggestion verbatim; the reply mentions it.
 
-Make an approved edit outside the code with `gh pr edit <number> -R <owner>/<repo> --title <title>` or `--body-file <file>` for the pull request, and `gh issue edit <issue> -R <owner>/<repo> --body-file <file>` for a linked issue, writing each body to a file in the scratch folder. An edit that describes a Fix in the code, such as a description naming what that Fix adds, waits until step 8 pushes the Fix, so the description never claims what the branch lacks. Make every other edit now.
+Make an approved edit outside the code with `gh pr edit <number> -R <owner>/<repo> --title <title>` or `--body-file <file>` for the pull request, and `gh issue edit <issue> -R <owner>/<repo> --body-file <file>` for a linked issue, writing each body to a file in the scratch folder. Change the draft state with `gh pr ready <number> -R <owner>/<repo>` (or `--undo`) only after reading `isDraft` again right before, since it may have changed since step 1. An edit that describes a Fix in the code, such as a description naming what that Fix adds, waits until step 8 pushes the Fix, so the description never claims what the branch lacks. Make every other edit now.
 
 Run the narrowest checks the repository defines that cover the code changes (lint, type check, affected tests), as its scripts or contributing docs name them, each through the script of the package that owns the changed file. Run each check unattended: in its CI or single-run mode (`CI=true`, and a flag such as `--watch=false` where the runner defaults to watching), with stdin from `/dev/null`, and capped with `timeout <seconds> <command>` with no pipe, so the cap reaches every process the check starts. When a reviewer says a test passes without the code it guards, prove the strengthened test: remove the guarded code, show that the test fails, restore it, and say so in the reply.
 
@@ -193,3 +193,15 @@ Request another review from each reviewer in the planned re-review whose approve
 ```bash
 gh pr edit <number> -R <owner>/<repo> --add-reviewer <login>,<login>
 ```
+
+## 11. Watch the push
+
+Skip this step when nothing was pushed. Watch the checks on the pushed commit until they finish:
+
+```bash
+gh pr checks <number> -R <owner>/<repo> --watch
+```
+
+Report each failure with its job and the lines of output that show it. A job that passed on the previous commit and reads nothing the change touches likely failed for a one-off reason, such as a network timeout: say so, rerun it once (`gh run rerun <run-id> --failed`), and watch it again. Advise on any other failure as step 4 does, and wait for the user's approval before acting on it.
+
+Then fetch the feedback again (step 2), and present each review, thread, or comment that arrived since the advice as a new item, as step 5 does. Done when every check has finished, and each failure and each new item is reported.
