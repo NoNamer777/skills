@@ -34,8 +34,9 @@ jobs:
             - name: Check out the repository
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
-                  # commitlint reads every commit of the pull request.
-                  fetch-depth: ${{ github.event_name == 'pull_request' && 0 || 1 }}
+                  # commitlint reads every commit of the pull request. The 0 is a string, since the number 0 is falsy and
+                  # would make the expression fall through to 1.
+                  fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
                   persist-credentials: false
 
             - name: Set up pnpm and install dependencies
