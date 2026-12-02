@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - `addressing-pr-comments` tells a push that blocks the merge until a new approval apart from one that only drops the approval, reading `required_approving_review_count` alongside both push rules.
+- `addressing-pr-comments` lists the reaction for every item it advises, so it adds no reaction you have not approved.
+- `addressing-pr-comments` asks where to work together with which items to act on, rather than in a second round after you approve them.
+- `addressing-pr-comments` holds back a description edit that describes a code fix until that fix is pushed.
 - `code-review` also warns that applying a Suggestion or Nit costs another approval when the base branch requires approval of the latest push, and no longer warns when a dismissed approval leaves the merge open.
 
 ## [0.3.12] - 2026-12-01

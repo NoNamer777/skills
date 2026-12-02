@@ -97,6 +97,7 @@ Number the items and group them by category, in the table's order. For each item
 - `path:line`, its tags, and the reviewer's ask in one line.
 - The other occurrences step 4 found of a flagged pattern, so the user can bring them into scope or into a Follow-up.
 - The recommended action, and the draft reply. Write each reply as concisely as a review comment: answer the point in a sentence or two, and leave `<sha>` as a placeholder where a commit will be cited.
+- The reaction to the comment the reply answers, when one matches the response: `THUMBS_UP`, `THUMBS_DOWN`, `LAUGH`, `HOORAY`, `CONFUSED`, `HEART`, `ROCKET`, or `EYES`. Approving the item approves its reaction.
 - For a Fix in the code, the draft commit message, in the commits step 8 describes.
 - For a Fix outside the code, the draft edit: the new title, the new description, or the changed part of the linked issue. Its reply cites the edit in place of a `<sha>`.
 - For a Follow-up, the draft issue: its title, its body, and every field the repository's issue process sets, such as the type, labels, and project fields.
@@ -105,11 +106,11 @@ A `self-review` item gets no draft reply or reaction unless the user asks for on
 
 List the waiting-on-reviewer items after the groups, one line each. End with the planned re-review: the login of each reviewer with a Fix item, other than `automated` and `self-review` items, unless their latest review approves and their Fix items push no commits. Leave out a reviewer whose review request is still open (`reviewRequests`, through a team too), and say why. An `agent` reviewer's re-review is a review run under that account, which the agent instructions describe: plan it as that, for the user to start. Approving a reviewer's Fix approves requesting their review again once it lands.
 
-Ask the user which items to act on, and in the same question whether to commit and push the drafted commits once the checks pass. They may approve any subset by number, change an item's category or wording, or approve everything. Items they leave out stay untouched; when an answer is ambiguous, ask again. Stop here until the user answers.
+Ask the user which items to act on, and in the same question whether to commit and push the drafted commits once the checks pass. When a Fix changes code and no worktree holds the head branch, ask there too where to work, offering the places step 6 names. They may approve any subset by number, change an item's category or wording, or approve everything. Items they leave out stay untouched; when an answer is ambiguous, ask again. Stop here until the user answers.
 
 ## 6. Check the branch
 
-When an approved item changes code, work in the worktree that holds the head branch (`git worktree list --porcelain`). When none does, offer to create one where the agent instructions place worktrees, else to run `gh pr checkout <number>` in the current checkout, and wait for the answer. The checkout needs a clean working tree that is up to date with its remote: run `git status --porcelain`, then `git fetch` and read the ahead and behind counts from `git status -sb`. When a check fails, stop and tell the user what to run.
+When an approved item changes code, work in the worktree that holds the head branch (`git worktree list --porcelain`). When none does, work in a new worktree where the agent instructions place worktrees, or in the current checkout through `gh pr checkout <number>`. The user picks one; ask and wait for the answer unless they already picked. The checkout needs a clean working tree that is up to date with its remote: run `git status --porcelain`, then `git fetch` and read the ahead and behind counts from `git status -sb`. When a check fails, tell the user what failed and what to run, and ask again where to work.
 
 When `state` is `MERGED` or `CLOSED`, a Fix in the code goes on a new branch off the latest base, into a new pull request drafted with the advice. Its reply cites that pull request in place of a `<sha>`, and the planned re-review is requested there.
 
@@ -121,7 +122,7 @@ Apply every approved Fix, and every Answer that belongs in the code.
 
 A comment with a `suggestion` block proposes replacement text for lines `startLine` through `line` (or `line` alone). Apply it locally, never through GitHub's "Commit suggestion" button, so the commit stays signed, reviewed, and grouped by intent. When those lines still read as the reviewer saw them, apply the suggestion **verbatim**; otherwise adapt it to the current code and say so in the reply. A formatter's rewrite of the applied lines keeps the suggestion verbatim; the reply mentions it.
 
-Make an approved edit outside the code with `gh pr edit <number> -R <owner>/<repo> --title <title>` or `--body-file <file>` for the pull request, and `gh issue edit <issue> -R <owner>/<repo> --body-file <file>` for a linked issue, writing each body to a file in the scratch folder.
+Make an approved edit outside the code with `gh pr edit <number> -R <owner>/<repo> --title <title>` or `--body-file <file>` for the pull request, and `gh issue edit <issue> -R <owner>/<repo> --body-file <file>` for a linked issue, writing each body to a file in the scratch folder. An edit that describes a Fix in the code, such as a description naming what that Fix adds, waits until step 8 pushes the Fix, so the description never claims what the branch lacks. Make every other edit now.
 
 Run the narrowest checks the repository defines that cover the code changes (lint, type check, affected tests), as its scripts or contributing docs name them. When a reviewer says a test passes without the code it guards, prove the strengthened test: remove the guarded code, show that the test fails, restore it, and say so in the reply.
 
@@ -139,7 +140,7 @@ Co-authored-by: <name, or login when name is empty> <<id>+<login>@users.noreply.
 
 Adapted suggestions, and suggestions on `automated` or `agent` items, get no trailer. A verbatim suggestion stays in the commit of its intent, with one trailer per distinct reviewer.
 
-When the user approved committing and pushing in step 5 and the checks left each commit as its draft planned, commit without asking again. Otherwise present the drafts, marking what changed since step 5, and wait for approval before committing. Before pushing, compare each commit's diff (`git show <sha>`) with the approved draft of its items, then push.
+When the user approved committing and pushing in step 5 and the checks left each commit as its draft planned, commit without asking again. Otherwise present the drafts, marking what changed since step 5, and wait for approval before committing. Before pushing, compare each commit's diff (`git show <sha>`) with the approved draft of its items, then push. Once the push lands, make the edits step 7 held back for it.
 
 A reviewer may ask to reword a commit already pushed. Rewrite it (amend the last commit, or rebase for an earlier one) and push with `git push --force-with-lease`, after weighing it with the push cost from step 4 and the agent instructions on rewriting pushed history.
 
@@ -150,7 +151,7 @@ Fill each `<sha>` placeholder with the short SHA of the pushed commit. When a re
 For each approved item, in order, as one chain that stops at the first failure, so a thread is resolved only after its reply posts. A `NOT_FOUND` right after a push usually means GitHub has not caught up: fetch the threads again (step 2) and retry once before treating the comment as gone.
 
 1. **File the issue** for a Follow-up item with `gh issue create -R <owner>/<repo> --title <title> --body-file <file>`, set the fields its draft names, and read them back to confirm each one took. A field such as a class of service may be an issue field rather than a project field. Put the issue's link in the reply.
-2. **React** to the comment the reply answers, or to an Acknowledge item, when one reaction matches the response: `THUMBS_UP`, `THUMBS_DOWN`, `LAUGH`, `HOORAY`, `CONFUSED`, `HEART`, `ROCKET`, or `EYES`. Pass the node `id` of the comment or review from step 1 or 2:
+2. **React** to the comment the reply answers, or to an Acknowledge item, with the reaction the advice listed for it, and with none when it listed none. Pass the node `id` of the comment or review from step 1 or 2:
 
    ```bash
    gh api graphql -f query='mutation($id: ID!, $c: ReactionContent!) { addReaction(input: {subjectId: $id, content: $c}) { reaction { content } } }' -f id=<node-id> -f c=<reaction>
