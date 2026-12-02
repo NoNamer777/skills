@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-02
+
+### Added
+
+- `addressing-pr-comments` proposes a lesson for each review comment whose rule reaches beyond the lines it is on, drafted with `record-lessons` next to the reply, so `implementing-issue` applies it on later pull requests.
+
+## [1.3.0] - 2026-12-02
+
+### Added
+
+- `record-lessons`, which records a lesson you describe and holds the lesson rules that `implementing-issue` follows: where lessons live, how they read, and where a new one goes. Other skills can load it, unlike the rest.
+
+### Changed
+
+- Lessons write their sources bare, as `<owner>/<repo>#<number>` outside a code span.
+
 ## [1.2.0] - 2026-12-02
 
 ### Added
@@ -315,7 +331,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v1.2.0...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/NoNamer777/skills/releases/tag/v1.4.0
+[1.3.0]: https://github.com/NoNamer777/skills/releases/tag/v1.3.0
 [1.2.0]: https://github.com/NoNamer777/skills/releases/tag/v1.2.0
 [1.1.1]: https://github.com/NoNamer777/skills/releases/tag/v1.1.1
 [1.1.0]: https://github.com/NoNamer777/skills/releases/tag/v1.1.0

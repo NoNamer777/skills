@@ -11,27 +11,7 @@ The rules below are defaults. Where the agent instructions in effect (`AGENTS.md
 
 ## Lessons
 
-### Where lessons live
-
-Read every one of these that exists:
-
-- `docs/agents/lessons.md` in the repository: committed lessons for that repository.
-- `docs/agents/lessons.local.md` in the repository: personal lessons, kept out of commits. Read and write it in the main checkout, the first entry of `git worktree list`, since a worktree has no copy of an ignored file.
-- `~/.agents/lessons/<owner>/<repo>.md`: lessons for a repository that accepts neither file.
-
-### Format
-
-Group lessons under area headings, such as Tests, Stories, Styles, or Docs. Write each as one bullet: an imperative rule, a short reason, and its sources, the pull requests whose review taught it, as `<owner>/<repo>#<number>`. When a lesson comes back, add the new source to its bullet.
-
-### New lessons
-
-Through the run, note each correction the user makes to your plan, your change, or your drafts. In step 6, propose each as a lesson in the format above, with where it goes, the first that fits:
-
-1. `docs/agents/lessons.md`, when it is a rule for the repository rather than a personal preference, and the repository has that file or the user approves adding it. An approved lesson gets its own `docs:` commit on the pull request's branch.
-2. `docs/agents/lessons.local.md`, when it is a personal preference and `git check-ignore -q docs/agents/lessons.local.md` succeeds.
-3. `~/.agents/lessons/<owner>/<repo>.md` otherwise.
-
-A lesson is a Suggestion when a reviewer cites it. It becomes Blocking only by moving into `AGENTS.md` or `CONTRIBUTING.md` in mandatory wording.
+Load the `record-lessons` skill: it says where lessons live, how they read, and where a new one goes. Through the run, note each correction the user makes to your plan, your change, or your drafts; step 6 proposes each as a lesson.
 
 ## 1. Pick up the issue
 
@@ -67,9 +47,9 @@ Done when each lesson and clause is met, or its gap is written down for the pull
 
 ## 6. Draft
 
-Draft the commits and the pull request as the instructions in effect say, and the proposed lessons from [New lessons](#new-lessons). By default, the description says what changed and why, how it was tested, and ends with `Closes #<number>`, or `Refs: #<number>` for a slice that leaves the issue open.
+Draft the commits and the pull request as the instructions in effect say, and propose each noted correction as a lesson, as `record-lessons` describes. By default, the description says what changed and why, how it was tested, and ends with `Closes #<number>`, or `Refs: #<number>` for a slice that leaves the issue open.
 
-Present the drafts and wait for approval. Commit what the user approves, the approved repository lessons included, and write each approved local or fallback lesson to its file.
+Present the drafts and wait for approval. Commit what the user approves, and record each approved lesson as `record-lessons` describes.
 
 ## 7. Open the draft pull request
 

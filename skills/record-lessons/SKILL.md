@@ -1,0 +1,43 @@
+---
+name: record-lessons
+description: "Lessons: rules that review feedback taught, kept per repository so the same feedback does not come back. Use when another skill reads or proposes lessons, or when the user asks to record one."
+argument-hint: "[<lesson>]"
+---
+
+A **lesson** is a rule that review feedback, or a correction from the user, taught on one pull request, kept so later pull requests follow it. This skill says where lessons live, how they read, and where a new one goes. Other skills load it to read and propose lessons; the user calls it to record one directly.
+
+## Where lessons live
+
+Read every one of these that exists:
+
+- `docs/agents/lessons.md` in the repository: committed lessons for that repository.
+- `docs/agents/lessons.local.md` in the repository: personal lessons, kept out of commits. Read and write it in the main checkout, the first entry of `git worktree list`, since a worktree has no copy of an ignored file.
+- `~/.agents/lessons/<owner>/<repo>.md`: lessons for a repository that accepts neither file.
+
+## Format
+
+Group lessons under area headings, such as Tests, Stories, Styles, or Docs. Write each as one bullet: an imperative rule, a short reason, and its sources, the pull requests whose review taught it. Write each source bare, as `<owner>/<repo>#<number>` outside a code span. When a lesson comes back, add the new source to its bullet.
+
+```markdown
+## Tests
+
+- Cover the empty state of every list. Reviewers keep finding it untested. NoNamer777/skills#41, NoNamer777/skills#44
+```
+
+## Proposing a lesson
+
+Before proposing, read the lessons: a rule a lesson already holds adds a source to that bullet rather than a new one. Propose each lesson as a draft, with its area heading and the file it goes in, the first that fits:
+
+1. `docs/agents/lessons.md`, when it is a rule for the repository rather than a personal preference, and the repository has that file or the user approves adding it. An approved lesson gets its own `docs:` commit on the pull request's branch.
+2. `docs/agents/lessons.local.md`, when it is a personal preference and `git check-ignore -q docs/agents/lessons.local.md` succeeds.
+3. `~/.agents/lessons/<owner>/<repo>.md` otherwise.
+
+Write a lesson only once the user approves it. Done when each approved lesson is committed or written to its file.
+
+## Recording a lesson directly
+
+When the user calls this skill, take the rule from the argument, or ask for it, and ask for the pull request that taught it when they name none. Propose it as [Proposing a lesson](#proposing-a-lesson) describes. For a repository lesson, ask which branch takes its commit: the open pull request it belongs to, or a new `docs/<slug>` branch and pull request of its own.
+
+## Citing a lesson
+
+A lesson is a Suggestion when a reviewer cites it. It becomes Blocking only by moving into `AGENTS.md` or `CONTRIBUTING.md` in mandatory wording.
