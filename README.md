@@ -7,6 +7,7 @@ Agent skills for Claude Code and other coding agents. Each skill is a folder und
 | Skill                                                              | What it does                                                                                                |
 |:-------------------------------------------------------------------|:------------------------------------------------------------------------------------------------------------|
 | [`addressing-pr-comments`](skills/addressing-pr-comments/SKILL.md) | Triages the open review feedback on your pull request, then fixes and replies to what you approve           |
+| [`cleaning-up-merged-pr`](skills/cleaning-up-merged-pr/SKILL.md)   | Removes a merged pull request's worktree and branch, updates the main checkout, and runs post-merge steps   |
 | [`reviewing-changes`](skills/reviewing-changes/SKILL.md)           | Reviews a pull request, or your local changes when you name none, and drafts a verdict with inline comments |
 | [`updating-pr-branch`](skills/updating-pr-branch/SKILL.md)         | Merges a pull request's latest base branch into its head, resolves conflicts, and pushes                    |
 
