@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-02
+
 ### Added
 
 - `addressing-pr-comments` ships `details.jq`, which prints each item's authors, times, node ids, your reactions, bodies, and diff hunk, so a run writes no filters of its own.
@@ -295,7 +297,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v0.3.12...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/NoNamer777/skills/releases/tag/v1.0.0
 [0.3.12]: https://github.com/NoNamer777/skills/releases/tag/v0.3.12
 [0.3.11]: https://github.com/NoNamer777/skills/releases/tag/v0.3.11
 [0.3.10]: https://github.com/NoNamer777/skills/releases/tag/v0.3.10
