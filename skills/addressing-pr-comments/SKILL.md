@@ -64,7 +64,12 @@ Read the code each item points at, in the worktree that holds the head branch (`
 
 When an item flags a pattern, such as a name, an idiom, or a mistake, search the repository for its other occurrences, in the pull request's changes and beyond them.
 
-When a reviewer has approved, read what a push costs before advising a change. A push dismisses the approval when `gh api repos/<owner>/<repo>/rules/branches/<baseRefName>` lists a `pull_request` rule whose `dismiss_stale_reviews_on_push` or `require_last_push_approval` is true. A rewritten commit also forces a rebase of each pull request stacked on this one (`gh pr list -R <owner>/<repo> --state open --base <headRefName>`). When either applies, the advice says what the push costs, so a Nit can be weighed against it.
+When a reviewer has approved, read what a push costs before advising a change. `gh api repos/<owner>/<repo>/rules/branches/<baseRefName>` lists the base branch's `pull_request` rules, and their parameters set the cost:
+
+- **Blocks the merge** when any rule has `require_last_push_approval` true, whatever its `required_approving_review_count`, 0 included: someone other than the pusher must approve the latest push. It does too when `dismiss_stale_reviews_on_push` is true and `required_approving_review_count` is above 0.
+- **Drops the approval** when `dismiss_stale_reviews_on_push` is true and no rule blocks: the merge stays open.
+
+A rewritten commit also forces a rebase of each pull request stacked on this one (`gh pr list -R <owner>/<repo> --state open --base <headRefName>`). When any of these applies, the advice names the cost, so a Nit can be weighed against it.
 
 Put each item in one category:
 
