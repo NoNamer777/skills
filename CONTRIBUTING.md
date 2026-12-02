@@ -51,7 +51,7 @@ Changes that leave the version alone, such as edits to this file, get no entry.
 
 ## Releasing
 
-Release each version once the pull request that bumps it merges. Installed plugins update as soon as `version` changes on `main`; the tag and the GitHub release mark that version for people who read the repository or install with skills.sh.
+Release each version once the pull request that bumps it merges. Installed plugins update as soon as `version` changes on `main`; the tag and the GitHub release mark that version for people who read the repository or install with skills.sh, and the release's discussion in [Announcements](https://github.com/NoNamer777/skills/discussions/categories/announcements) tells the people who follow the repository.
 
 1. Switch to `main`, bring it up to date, and check that `plugin.json` holds the version you release:
 
@@ -71,10 +71,17 @@ Release each version once the pull request that bumps it merges. Installed plugi
    1. Select the `v<version>` tag you pushed in step 2, so the release uses the signed tag.
    2. Set the title to `Release v<version>`.
    3. Paste the version's section from `CHANGELOG.md` into the description, without its `## [<version>]` heading.
-   4. Click **Publish release**.
+   4. Tick **Create a discussion for this release** and pick the **Announcements** category.
+   5. Click **Publish release**.
 
-   Or with `gh`: save the version's section from `CHANGELOG.md`, without its heading, to a file outside the repository, and pass it as the notes. `--verify-tag` makes `gh` use the signed tag from step 2 and stop when it is missing, instead of creating an unsigned one:
+   Or with `gh`: save the version's section from `CHANGELOG.md`, without its heading, to a file outside the repository, and pass it as the notes. `--verify-tag` makes `gh` use the signed tag from step 2 and stop when it is missing, instead of creating an unsigned one, and `--discussion-category` opens the release's announcement:
 
    ```bash
-   gh release create v<version> --verify-tag --title "Release v<version>" --notes-file <file>
+   gh release create v<version> --verify-tag --title "Release v<version>" --discussion-category Announcements --notes-file <file>
+   ```
+
+   A release published without its announcement gets one afterward, from its id in `gh api repos/NoNamer777/skills/releases`:
+
+   ```bash
+   gh api -X PATCH repos/NoNamer777/skills/releases/<id> -f discussion_category_name=Announcements
    ```
