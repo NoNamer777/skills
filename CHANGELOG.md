@@ -45,6 +45,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `reviewing-changes` checks a pull request out once, by fetching its head commit, and fetches the other pull requests in a stack by SHA, so a review leaves no refs behind.
 - `reviewing-changes` builds in a scratch clone when it reviews in the author's own worktree, so no build output lands there.
 - `reviewing-changes` keeps its worktree while the pull request is open and removes it without asking once the pull request merges or closes, after checking no process still uses it.
+- `reviewing-changes` posts a round's new findings as a comment review while an earlier verdict stands, Request changes included, instead of recommending no new review.
+- `reviewing-changes` handles a head that moved by a rebase in a stack, checks every sentence that cites CI against the current head, and reads the checks again before posting.
+- `reviewing-changes` asks which threads to resolve in the same question as the post, and says in a re-review how many earlier threads are resolved.
+- `reviewing-changes` offers each left-out Nit with its drafted text, anchors outdated comments by their original line, reads how a merge of the base resolved its conflicts, and treats a rename the latest review spelled out like a verbatim suggestion.
 
 ## [0.3.12] - 2026-12-01
 
