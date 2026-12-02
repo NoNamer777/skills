@@ -22,7 +22,7 @@ Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to 
 Fetch the pull request:
 
 ```bash
-gh pr view <number> -R <owner>/<repo> --json url,state,body,baseRefName,headRefName,isCrossRepository,maintainerCanModify,headRepositoryOwner
+gh pr view <number> -R <owner>/<repo> --json url,state,body,baseRefName,headRefName,isCrossRepository,maintainerCanModify,headRepositoryOwner,latestReviews
 ```
 
 Stop and say why when `state` is not `OPEN`, or when the head lives in a fork you cannot push to: `isCrossRepository` is true, `maintainerCanModify` is false, and `headRepositoryOwner.login` differs from `gh api user --jq .login`.
@@ -83,6 +83,13 @@ git commit --no-edit
 Otherwise present each conflicted or fixed file with one line on how it was resolved, with the edits step 5 drafted, and wait for the user's approval before committing. Stage an approved documentation edit into the merge commit, and apply an approved description edit with `gh pr edit <number> -R <owner>/<repo> --body-file <file>`.
 
 ## 7. Push
+
+When `latestReviews` holds an `APPROVED` review, read what the push costs before you push. `gh api repos/<owner>/<repo>/rules/branches/<baseRefName>` lists the base branch's `pull_request` rules, and their parameters set the cost:
+
+- **Blocks the merge** when any rule has `require_last_push_approval` true, whatever its `required_approving_review_count`, 0 included: someone other than the pusher must approve the latest push. It does too when `dismiss_stale_reviews_on_push` is true and `required_approving_review_count` is above 0.
+- **Drops the approval** when `dismiss_stale_reviews_on_push` is true and no rule blocks: the merge stays open.
+
+When either applies, name the cost and wait for the user's yes.
 
 ```bash
 git push
