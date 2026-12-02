@@ -58,6 +58,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `reviewing-changes` launches one measurement sub agent when no checks sub agent runs, and records the recipe that narrows a test run for later rounds.
 - `reviewing-changes` requires a mutation to pass the type check, repeats timer and async cases with counts, reruns a check blocked by its environment once, and names each claim left unverified in the verdict line.
 - `reviewing-changes` compares builds with content-hashed file names after stripping the hashes.
+- `reviewing-changes` names its test data with a `review-` prefix and deletes it, restores the settings its test changed, and reports a path a shared environment's setting hides instead of proposing to change that setting.
+- `reviewing-changes` opens its tab group with an anchor tab, and closes every tab its sub agents leave by id, so no stray tabs stay open.
+- `reviewing-changes` compares a binary asset with its base and design source, names the base deployment it compares with, keeps a dev server running for the voters, and starts it without TLS.
 
 ## [0.3.12] - 2026-12-01
 
