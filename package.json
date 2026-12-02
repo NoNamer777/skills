@@ -14,7 +14,7 @@
         "check-skills": "node scripts/check-skill-frontmatter.ts",
         "test": "vitest --ui",
         "test-ci": "vitest run",
-        "typecheck": "tsc --project tsconfig.json"
+        "typecheck": "tsc"
     },
     "devEngines": {
         "runtime": {
