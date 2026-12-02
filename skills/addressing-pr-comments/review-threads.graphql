@@ -28,6 +28,10 @@ query ($owner: String!, $repo: String!, $number: Int!, $endCursor: String) {
                             createdAt
                             url
                             diffHunk
+                            reactionGroups {
+                                content
+                                viewerHasReacted
+                            }
                         }
                     }
                 }

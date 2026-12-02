@@ -16,6 +16,10 @@ query ($owner: String!, $repo: String!, $number: Int!, $endCursor: String) {
                         __typename
                         login
                     }
+                    reactionGroups {
+                        content
+                        viewerHasReacted
+                    }
                 }
             }
         }
