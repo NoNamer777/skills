@@ -70,11 +70,13 @@ A clean merge can still break: the base may rename what the head's new code call
 
 Fix what the merge broke, and stage the fix so it lands in the merge commit. When a check also fails on the base alone, report it and leave it. Done when the checks pass or every failure is reported as one the base already had.
 
-Then read the pull request's description, and the documentation its diff changes, against what the base brought in: a removed step, a renamed tool, or a merge order that no longer applies. Draft an edit for each statement the merge makes stale.
+Then read the pull request's description, and the documentation its diff changes, against what the base brought in: a removed step, a renamed tool, or a merge order that no longer applies. A ticked test plan item is stale too when the run it reports predates a base change it covers. Draft an edit for each statement the merge makes stale, and for a stale test plan item, unticking it or rerunning it.
+
+Last, read what the base brought in (`git log -p HEAD..<base>`) for workarounds of a problem the head fixes, such as a skipped test, a pinned version, or a retry. The merge makes each one redundant: name it, and draft its removal as a commit of its own after the merge.
 
 ## 6. Commit
 
-When the merge was clean and needed no fixes, commit it with git's message:
+When the merge was clean, needed no fixes, and step 5 drafted nothing, commit it with git's message:
 
 ```bash
 git commit --no-edit
