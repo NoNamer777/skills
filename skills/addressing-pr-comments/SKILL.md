@@ -20,7 +20,7 @@ Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to 
 Fetch the pull request and its threads on every run, including a pull request this session handled before: feedback arrives between runs, so earlier results and memory are stale.
 
 ```bash
-gh pr view <number> -R <owner>/<repo> --json author,state,baseRefName,headRefName,url,body,commits,closingIssuesReferences,reviewRequests
+gh pr view <number> -R <owner>/<repo> --json author,state,baseRefName,headRefName,url,body,commits,closingIssuesReferences,reviewRequests,mergeable,mergeStateStatus
 ```
 
 This skill serves the author. When `author.login` differs from `gh api user --jq .login`, stop and say so.
@@ -76,7 +76,7 @@ When a reviewer has approved, read what a push costs before advising a change. `
 - **Blocks the merge** when any rule has `require_last_push_approval` true, whatever its `required_approving_review_count`, 0 included: someone other than the pusher must approve the latest push. It does too when `dismiss_stale_reviews_on_push` is true and `required_approving_review_count` is above 0.
 - **Drops the approval** when `dismiss_stale_reviews_on_push` is true and no rule blocks: the merge stays open.
 
-A rewritten commit also forces a rebase of each pull request stacked on this one (`gh pr list -R <owner>/<repo> --state open --base <headRefName>`). When any of these applies, the advice names the cost, so a Nit can be weighed against it.
+A pushed Fix also leaves behind each pull request stacked on this one (`gh pr list -R <owner>/<repo> --state open --base <headRefName> --json number,headRefName,isDraft,latestReviews`), and a rewritten commit forces each one to rebase. When any of these applies, the advice names the cost, so a Nit can be weighed against it.
 
 Put each item in one category:
 
@@ -90,7 +90,7 @@ Put each item in one category:
 | Clarify           | The intent is ambiguous                                                                      | Ask the reviewer what they mean                                               |
 | Acknowledge       | It asks for nothing: an approval, or a point a thread settled                                | React, with no reply and no re-review                                         |
 
-When an Answer depends on a run not yet made, such as a workflow dispatch, list the run in the advice as an action of its own, and draft the reply once its result is in.
+When a reply or an edit would state the result of a run not yet made, such as a workflow dispatch or a rerun approved in the same answer, list the run in the advice as an action of its own. Draft that reply or edit once the run's result is in, and post it only then. When a reply promises later work, such as a change in another pull request, list that work beside the item as an action of its own or a Follow-up.
 
 Read the description too, for claims the current state contradicts, such as the stacking, the draft state, the base branch, the linked issues, or a pending test. Add each as a Fix item of its own, tagged `self-review`.
 
@@ -98,12 +98,14 @@ Done when every actionable item has a category backed by what you read, and ever
 
 ## 5. Present the advice
 
+When `mergeable` is `CONFLICTING`, open the advice with the conflict: CI does not run on the pull request until it is resolved. Recommend resolving it with `/updating-pr-branch` before any Fix is pushed, since its merge keeps the reviewers' place.
+
 Number the items and group them by category, in the table's order. For each item give:
 
 - Its link: a comment's `url`, or for a review summary the `url` from `reviews.graphql`.
 - `path:line`, its tags, and the reviewer's ask in one line.
 - The other occurrences step 4 found of a flagged pattern, so the user can bring them into scope or into a Follow-up.
-- The recommended action, and the draft reply. Write each reply as concisely as a review comment: answer the point in a sentence or two, and leave `<sha>` as a placeholder where a commit will be cited.
+- The recommended action, and the draft reply. Write each reply as concisely as a review comment, in plain words and the reviewer's own terms, with no idioms: answer the point in a sentence or two, and leave `<sha>` as a placeholder where a commit will be cited.
 - The reaction to the comment the reply answers: `THUMBS_UP` for a Fix, Already addressed, or Acknowledge item; `EYES` or none for an Answer or Clarify; none for a Push back unless the user asks for one. Approving the item approves its reaction.
 - For a Fix in the code, the draft commit message, in the commits step 8 describes.
 - For a Fix outside the code, the draft edit: the new title, the new description, or the changed part of the linked issue. Its reply cites the edit in place of a `<sha>`.
@@ -113,7 +115,9 @@ A `self-review` item gets no draft reply or reaction unless the user asks for on
 
 List the waiting-on-reviewer and handled items after the groups, one line each. End with the planned re-review: the login of each reviewer with a Fix item, other than `automated` and `self-review` items, unless their latest review approves and their Fix items push no commits. Leave out a reviewer whose review request is still open (`reviewRequests`, through a team too), and say why. An `agent` reviewer's re-review is a review run under that account, which the agent instructions describe: plan it as that, for the user to start. Approving a reviewer's Fix approves requesting their review again once it lands.
 
-Ask the user which items to act on, and in the same question whether to commit and push the drafted commits once the checks pass. When a Fix changes code and no worktree holds the head branch, ask there too where to work, offering the places step 6 names. They may approve any subset by number, change an item's category or wording, or approve everything. Items they leave out stay untouched; when an answer is ambiguous, ask again. Stop here until the user answers.
+When a Fix pushes commits and pull requests are stacked on this one (step 4), plan the stack update: rebase each stacked draft with no reviews onto the new head, and merge the new head into each reviewed one through `/updating-pr-branch`.
+
+Ask the user which items to act on, and in the same question whether to commit and push the drafted commits once the checks pass, and whether to update the stack as planned. When a Fix changes code and no worktree holds the head branch, ask there too where to work, offering the places step 6 names. They may approve any subset by number, change an item's category or wording, or approve everything. Items they leave out stay untouched; when an answer is ambiguous, ask again. Stop here until the user answers.
 
 ## 6. Check the branch
 
@@ -147,7 +151,7 @@ Co-authored-by: <name, or login when name is empty> <<id>+<login>@users.noreply.
 
 Adapted suggestions, and suggestions on `automated` or `agent` items, get no trailer. A verbatim suggestion stays in the commit of its intent, with one trailer per distinct reviewer.
 
-When the user approved committing and pushing in step 5 and the checks left each commit as its draft planned, commit without asking again. Otherwise present the drafts, marking what changed since step 5, and wait for approval before committing. Before pushing, compare each commit's diff (`git show <sha>`) with the approved draft of its items, then push. Once the push lands, make the edits step 7 held back for it.
+When the user approved committing and pushing in step 5 and the checks left each commit as its draft planned, commit without asking again. Otherwise present the drafts, marking what changed since step 5, and wait for approval before committing. Before pushing, compare every new commit with the approved draft of its items in one command (`git show --stat <sha> <sha>`, and the full diff where the stat leaves doubt), and push in a command of its own once each matches. Once the push lands, make the edits step 7 held back for it. Then update the stack as approved: rebase the unreviewed drafts onto the new head (`git rebase --update-refs --onto <headRefName> <old head> <top branch>` moves every branch in between too) and push each with `git push --force-with-lease`, and run `/updating-pr-branch` for each reviewed one.
 
 A reviewer may ask to reword a commit already pushed. Rewrite it (amend the last commit, or rebase for an earlier one) and push with `git push --force-with-lease`, after weighing it with the push cost from step 4 and the agent instructions on rewriting pushed history.
 
@@ -157,7 +161,7 @@ Fill each `<sha>` placeholder with the short SHA of the pushed commit. When a re
 
 For each approved item, in order, as one chain that stops at the first failure, so a thread is resolved only after its reply posts. A `NOT_FOUND` right after a push usually means GitHub has not caught up: fetch the threads again (step 2) and retry once before treating the comment as gone.
 
-1. **File the issue** for a Follow-up item with `gh issue create -R <owner>/<repo> --title <title> --body-file <file>`, set the fields its draft names, and read them back to confirm each one took. A field such as a class of service may be an issue field rather than a project field. Put the issue's link in the reply.
+1. **File the issue** for a Follow-up item with `gh issue create -R <owner>/<repo> --title <title> --body-file <file>`, set the fields its draft names, and read them back to confirm each one took. Read the body back too (`gh issue view <issue> -R <owner>/<repo> --json body`) and check that its Markdown survived, such as a task list's `- [ ]` that a tool escaped to `\[ \]`. A field such as a class of service may be an issue field rather than a project field. Put the issue's link in the reply.
 2. **React** to the comment the reply answers, or to an Acknowledge item, with the reaction the advice listed for it, and with none when it listed none. Pass the node `id` of the comment or review from step 2:
 
    ```bash
@@ -182,7 +186,7 @@ A `self-review` item skips the reaction and the reply unless the user approved o
 
 ## 10. Request a re-review
 
-Request another review from each reviewer in the planned re-review whose approved Fix items landed, and report who was requested. For an `agent` reviewer, say that its review runs under that account and leave starting it to the user.
+Request another review from each reviewer in the planned re-review whose approved Fix items landed, and report who was requested. While the pull request conflicts with its base (`gh pr view <number> -R <owner>/<repo> --json mergeable`), hold the request and say why: CI has not run on the head. For an `agent` reviewer, say that its review runs under that account and leave starting it to the user.
 
 ```bash
 gh pr edit <number> -R <owner>/<repo> --add-reviewer <login>,<login>

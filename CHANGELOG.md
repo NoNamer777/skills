@@ -27,6 +27,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` lists conversation comments in its summary, through a new `comments.graphql`, and treats feedback you already reacted to as handled.
 - `addressing-pr-comments` skips a bot's summary that reports no findings.
 - `addressing-pr-comments` defaults each item's reaction by its category, and adds none to a Push back unless you ask.
+- `addressing-pr-comments` opens the advice with a conflict with the base, recommends `updating-pr-branch` for it, and holds the re-review request until it is resolved.
+- `addressing-pr-comments` plans the update of the pull requests stacked on this one in the same question as the push.
+- `addressing-pr-comments` posts a reply or edit that states a run's result only after that run, including a run approved in the same answer.
+- `addressing-pr-comments` lists work a reply promises as an action of its own or a follow-up.
+- `addressing-pr-comments` compares the commits with their drafts in one command and pushes in another.
+- `addressing-pr-comments` writes replies in plain words, and checks that a follow-up issue's Markdown survived.
 
 ## [0.3.12] - 2026-12-01
 
