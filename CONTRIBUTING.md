@@ -34,6 +34,10 @@ The [CI workflow](.github/workflows/ci.yaml) runs these checks on every pull req
 
 `pnpm format` formats every file that `pnpm format-check` covers. `pnpm install` also installs Git hooks with lefthook. Before each commit, they format the staged files, fix what markdownlint can in the staged Markdown files, and add the fixes to the commit. They also lint each commit message with commitlint.
 
+## Dependencies
+
+Renovate keeps the dependencies, the pinned actions, Node.js, and pnpm current, as [`.github/renovate.json`](.github/renovate.json) configures. It merges the non-major updates of the development tools and actions once CI passes, and opens every other update for review.
+
 ## Changelog
 
 [CHANGELOG.md](CHANGELOG.md) follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Its first section is always an empty `## [Unreleased]`, which stays in place through every release. Every change that bumps `version` in `.claude-plugin/plugin.json` adds a section for that version right below it, in the same pull request:
