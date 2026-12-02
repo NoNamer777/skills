@@ -104,7 +104,7 @@ Number the items and group them by category, in the table's order. For each item
 - `path:line`, its tags, and the reviewer's ask in one line.
 - The other occurrences step 4 found of a flagged pattern, so the user can bring them into scope or into a Follow-up.
 - The recommended action, and the draft reply. Write each reply as concisely as a review comment: answer the point in a sentence or two, and leave `<sha>` as a placeholder where a commit will be cited.
-- The reaction to the comment the reply answers, when one matches the response: `THUMBS_UP`, `THUMBS_DOWN`, `LAUGH`, `HOORAY`, `CONFUSED`, `HEART`, `ROCKET`, or `EYES`. Approving the item approves its reaction.
+- The reaction to the comment the reply answers: `THUMBS_UP` for a Fix, Already addressed, or Acknowledge item; `EYES` or none for an Answer or Clarify; none for a Push back unless the user asks for one. Approving the item approves its reaction.
 - For a Fix in the code, the draft commit message, in the commits step 8 describes.
 - For a Fix outside the code, the draft edit: the new title, the new description, or the changed part of the linked issue. Its reply cites the edit in place of a `<sha>`.
 - For a Follow-up, the draft issue: its title, its body, and every field the repository's issue process sets, such as the type, labels, and project fields.
