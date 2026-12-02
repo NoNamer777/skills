@@ -76,7 +76,7 @@ When a reviewer has approved, read what a push costs before advising a change. `
 - **Blocks the merge** when any rule has `require_last_push_approval` true, whatever its `required_approving_review_count`, 0 included: someone other than the pusher must approve the latest push. It does too when `dismiss_stale_reviews_on_push` is true and `required_approving_review_count` is above 0.
 - **Drops the approval** when `dismiss_stale_reviews_on_push` is true and no rule blocks: the merge stays open.
 
-A rewritten commit also forces a rebase of each pull request stacked on this one (`gh pr list -R <owner>/<repo> --state open --base <headRefName>`). When any of these applies, the advice names the cost, so a Nit can be weighed against it.
+A pushed Fix also leaves behind each pull request stacked on this one (`gh pr list -R <owner>/<repo> --state open --base <headRefName> --json number,headRefName,isDraft,latestReviews`), and a rewritten commit forces each one to rebase. When any of these applies, the advice names the cost, so a Nit can be weighed against it.
 
 Put each item in one category:
 
@@ -115,7 +115,9 @@ A `self-review` item gets no draft reply or reaction unless the user asks for on
 
 List the waiting-on-reviewer and handled items after the groups, one line each. End with the planned re-review: the login of each reviewer with a Fix item, other than `automated` and `self-review` items, unless their latest review approves and their Fix items push no commits. Leave out a reviewer whose review request is still open (`reviewRequests`, through a team too), and say why. An `agent` reviewer's re-review is a review run under that account, which the agent instructions describe: plan it as that, for the user to start. Approving a reviewer's Fix approves requesting their review again once it lands.
 
-Ask the user which items to act on, and in the same question whether to commit and push the drafted commits once the checks pass. When a Fix changes code and no worktree holds the head branch, ask there too where to work, offering the places step 6 names. They may approve any subset by number, change an item's category or wording, or approve everything. Items they leave out stay untouched; when an answer is ambiguous, ask again. Stop here until the user answers.
+When a Fix pushes commits and pull requests are stacked on this one (step 4), plan the stack update: rebase each stacked draft with no reviews onto the new head, and merge the new head into each reviewed one through `/updating-pr-branch`.
+
+Ask the user which items to act on, and in the same question whether to commit and push the drafted commits once the checks pass, and whether to update the stack as planned. When a Fix changes code and no worktree holds the head branch, ask there too where to work, offering the places step 6 names. They may approve any subset by number, change an item's category or wording, or approve everything. Items they leave out stay untouched; when an answer is ambiguous, ask again. Stop here until the user answers.
 
 ## 6. Check the branch
 
@@ -149,7 +151,7 @@ Co-authored-by: <name, or login when name is empty> <<id>+<login>@users.noreply.
 
 Adapted suggestions, and suggestions on `automated` or `agent` items, get no trailer. A verbatim suggestion stays in the commit of its intent, with one trailer per distinct reviewer.
 
-When the user approved committing and pushing in step 5 and the checks left each commit as its draft planned, commit without asking again. Otherwise present the drafts, marking what changed since step 5, and wait for approval before committing. Before pushing, compare each commit's diff (`git show <sha>`) with the approved draft of its items, then push. Once the push lands, make the edits step 7 held back for it.
+When the user approved committing and pushing in step 5 and the checks left each commit as its draft planned, commit without asking again. Otherwise present the drafts, marking what changed since step 5, and wait for approval before committing. Before pushing, compare each commit's diff (`git show <sha>`) with the approved draft of its items, then push. Once the push lands, make the edits step 7 held back for it. Then update the stack as approved: rebase the unreviewed drafts onto the new head (`git rebase --update-refs --onto <headRefName> <old head> <top branch>` moves every branch in between too) and push each with `git push --force-with-lease`, and run `/updating-pr-branch` for each reviewed one.
 
 A reviewer may ask to reword a commit already pushed. Rewrite it (amend the last commit, or rebase for an earlier one) and push with `git push --force-with-lease`, after weighing it with the push cost from step 4 and the agent instructions on rewriting pushed history.
 
