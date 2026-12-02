@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://www.schemastore.org/github-workflow.json
+
+name: CI
+
+on:
+    pull_request:
+    push:
+        branches:
+            - main
+
+permissions: {}
+
+# A new push to a pull request cancels the run of the push before it. Runs on main always finish, so every commit there
+# gets a result.
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    checks:
+        name: Checks
+        runs-on: ubuntu-26.04
+        timeout-minutes: 5
+        permissions:
+            contents: read
+        steps:
+            - name: Check out the repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Set up pnpm and install dependencies
+              uses: ./.github/actions/setup
+
+            - name: Type-check the TypeScript files
+              run: pnpm typecheck
+              shell: bash
+
+            # The github-actions reporter annotates each failed test on the pull request.
+            - name: Run the tests
+              run: pnpm test-ci
+              shell: bash
+
+            - name: Check the frontmatter of every SKILL.md
+              run: pnpm check-skills
+              shell: bash

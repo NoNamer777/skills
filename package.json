@@ -1,0 +1,37 @@
+{
+    "name": "nonamer777-skills",
+    "description": "Agent skills for Claude Code and other coding agents.",
+    "private": true,
+    "license": "MIT",
+    "homepage": "https://github.com/NoNamer777/skills#readme",
+    "bugs": "https://github.com/NoNamer777/skills/issues",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/NoNamer777/skills.git"
+    },
+    "type": "module",
+    "scripts": {
+        "check-skills": "node scripts/check-skill-frontmatter.ts",
+        "test": "vitest",
+        "test-ci": "vitest run --reporter dot --reporter github-actions",
+        "typecheck": "tsc --project tsconfig.json"
+    },
+    "devEngines": {
+        "runtime": {
+            "name": "node",
+            "version": "26.14.0",
+            "onFail": "error"
+        },
+        "packageManager": {
+            "name": "pnpm",
+            "version": "12.24.0",
+            "onFail": "error"
+        }
+    },
+    "devDependencies": {
+        "@types/node": "catalog:node",
+        "typescript": "catalog:typescript",
+        "vitest": "catalog:vitest",
+        "yaml": "catalog:yaml"
+    }
+}
