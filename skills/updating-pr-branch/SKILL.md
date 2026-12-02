@@ -31,7 +31,9 @@ The pull request is **stacked** when its base is not the repository's default br
 
 ## 2. Check out the head branch
 
-The head branch must be checked out with a clean working tree (`git status --porcelain` prints nothing). When `git worktree list` shows it checked out in another worktree, work there. When the current checkout is on another branch, switch with `gh pr checkout <number>`, which also sets up a fork's remote; when the tree is dirty, stop and tell the user rather than stash their work.
+Work in the worktree that holds the head branch (`git worktree list --porcelain`), the current checkout included. When none does, ask the user where to work and wait for the answer: in a new worktree where the agent instructions place worktrees, or in the current checkout through `gh pr checkout <number>`, which also sets up a fork's remote. When the head branch exists locally (`git branch --list <headRefName>`), add the worktree for it without `-b`: `git worktree add <path> <headRefName>`. Otherwise add it detached (`git worktree add --detach <path>`) and run `gh pr checkout <number> -R <owner>/<repo>` inside it. A new worktree has nothing installed; step 5 installs into it.
+
+The checkout needs a clean working tree: `git status --porcelain` prints nothing. When it is dirty, stop and tell the user rather than stash their work.
 
 Bring the head up to date with its remote: run `git fetch` and read the ahead and behind counts from `git status -sb`. Fast-forward a branch that is only behind with `git merge --ff-only`. Stop and report when it has diverged.
 
