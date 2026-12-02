@@ -36,6 +36,7 @@
         "@vitest/ui": "catalog:vitest",
         "lefthook": "catalog:lefthook",
         "prettier": "catalog:prettier",
+        "prettier-plugin-organize-imports": "catalog:prettier",
         "typescript": "catalog:typescript",
         "vitest": "catalog:vitest",
         "yaml": "catalog:yaml"

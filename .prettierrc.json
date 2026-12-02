@@ -8,6 +8,7 @@
             }
         }
     ],
+    "plugins": ["prettier-plugin-organize-imports"],
     "quoteProps": "consistent",
     "singleQuote": true
 }
