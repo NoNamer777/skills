@@ -40,4 +40,4 @@ When the user calls this skill, take the rule from the argument, or ask for it, 
 
 ## Citing a lesson
 
-A lesson is a Suggestion when a reviewer cites it. It becomes Blocking only by moving into `AGENTS.md` or `CONTRIBUTING.md` in mandatory wording.
+A lesson is a Suggestion when a reviewer cites it, and the review comment quotes the lesson and names its sources. It becomes Blocking only by moving into `AGENTS.md` or `CONTRIBUTING.md` in mandatory wording.
