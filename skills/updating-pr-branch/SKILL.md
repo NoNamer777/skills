@@ -22,7 +22,7 @@ Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to 
 Fetch the pull request:
 
 ```bash
-gh pr view <number> -R <owner>/<repo> --json url,state,body,baseRefName,headRefName,isCrossRepository,maintainerCanModify,headRepositoryOwner
+gh pr view <number> -R <owner>/<repo> --json url,state,body,baseRefName,headRefName,isCrossRepository,maintainerCanModify,headRepositoryOwner,latestReviews
 ```
 
 Stop and say why when `state` is not `OPEN`, or when the head lives in a fork you cannot push to: `isCrossRepository` is true, `maintainerCanModify` is false, and `headRepositoryOwner.login` differs from `gh api user --jq .login`.
@@ -31,7 +31,9 @@ The pull request is **stacked** when its base is not the repository's default br
 
 ## 2. Check out the head branch
 
-The head branch must be checked out with a clean working tree (`git status --porcelain` prints nothing). When `git worktree list` shows it checked out in another worktree, work there. When the current checkout is on another branch, switch with `gh pr checkout <number>`, which also sets up a fork's remote; when the tree is dirty, stop and tell the user rather than stash their work.
+Work in the worktree that holds the head branch (`git worktree list --porcelain`), the current checkout included. When none does, ask the user where to work and wait for the answer: in a new worktree where the agent instructions place worktrees, or in the current checkout through `gh pr checkout <number>`, which also sets up a fork's remote. When the head branch exists locally (`git branch --list <headRefName>`), add the worktree for it without `-b`: `git worktree add <path> <headRefName>`. Otherwise add it detached (`git worktree add --detach <path>`) and run `gh pr checkout <number> -R <owner>/<repo>` inside it. A new worktree has nothing installed; step 5 installs into it.
+
+The checkout needs a clean working tree: `git status --porcelain` prints nothing. When it is dirty, stop and tell the user rather than stash their work.
 
 Bring the head up to date with its remote: run `git fetch` and read the ahead and behind counts from `git status -sb`. Fast-forward a branch that is only behind with `git merge --ff-only`. Stop and report when it has diverged.
 
@@ -64,15 +66,17 @@ Done when `git diff --name-only --diff-filter=U` prints nothing and `git diff --
 
 ## 5. Check the merge
 
-A clean merge can still break: the base may rename what the head's new code calls. Install the dependencies from the merged lockfile in its frozen mode (`pnpm install --frozen-lockfile`, `npm ci`). Then run the repository's checks that cover the files the merge changed (`git diff --cached --name-only HEAD`): lint, type check, build, and affected tests, as its scripts or contributing docs name them.
+A clean merge can still break: the base may rename what the head's new code calls. When the merge changes a lockfile or a package manifest (`git diff --cached --name-only HEAD`), or the checkout has nothing installed, install the dependencies from the merged lockfile in its frozen mode (`pnpm install --frozen-lockfile`, `npm ci`), into the checkout itself rather than linking another checkout's. Then run the repository's checks that cover the files the merge changed (`git diff --cached --name-only HEAD`): lint, type check, build, and affected tests, as its scripts or contributing docs name them.
 
 Fix what the merge broke, and stage the fix so it lands in the merge commit. When a check also fails on the base alone, report it and leave it. Done when the checks pass or every failure is reported as one the base already had.
 
-Then read the pull request's description, and the documentation its diff changes, against what the base brought in: a removed step, a renamed tool, or a merge order that no longer applies. Draft an edit for each statement the merge makes stale.
+Then read the pull request's description, and the documentation its diff changes, against what the base brought in: a removed step, a renamed tool, or a merge order that no longer applies. A ticked test plan item is stale too when the run it reports predates a base change it covers. Draft an edit for each statement the merge makes stale, and for a stale test plan item, unticking it or rerunning it.
+
+Last, read what the base brought in (`git log -p HEAD..<base>`) for workarounds of a problem the head fixes, such as a skipped test, a pinned version, or a retry. The merge makes each one redundant: name it, and draft its removal as a commit of its own after the merge.
 
 ## 6. Commit
 
-When the merge was clean and needed no fixes, commit it with git's message:
+When the merge was clean, needed no fixes, and step 5 drafted nothing, commit it with git's message:
 
 ```bash
 git commit --no-edit
@@ -81,6 +85,13 @@ git commit --no-edit
 Otherwise present each conflicted or fixed file with one line on how it was resolved, with the edits step 5 drafted, and wait for the user's approval before committing. Stage an approved documentation edit into the merge commit, and apply an approved description edit with `gh pr edit <number> -R <owner>/<repo> --body-file <file>`.
 
 ## 7. Push
+
+When `latestReviews` holds an `APPROVED` review, read what the push costs before you push. `gh api repos/<owner>/<repo>/rules/branches/<baseRefName>` lists the base branch's `pull_request` rules, and their parameters set the cost:
+
+- **Blocks the merge** when any rule has `require_last_push_approval` true, whatever its `required_approving_review_count`, 0 included: someone other than the pusher must approve the latest push. It does too when `dismiss_stale_reviews_on_push` is true and `required_approving_review_count` is above 0.
+- **Drops the approval** when `dismiss_stale_reviews_on_push` is true and no rule blocks: the merge stays open.
+
+When either applies, name the cost and wait for the user's yes.
 
 ```bash
 git push
