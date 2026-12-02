@@ -193,3 +193,15 @@ Request another review from each reviewer in the planned re-review whose approve
 ```bash
 gh pr edit <number> -R <owner>/<repo> --add-reviewer <login>,<login>
 ```
+
+## 11. Watch the push
+
+Skip this step when nothing was pushed. Watch the checks on the pushed commit until they finish:
+
+```bash
+gh pr checks <number> -R <owner>/<repo> --watch
+```
+
+Report each failure with its job and the lines of output that show it. A job that passed on the previous commit and reads nothing the change touches likely failed for a one-off reason, such as a network timeout: say so, rerun it once (`gh run rerun <run-id> --failed`), and watch it again. Advise on any other failure as step 4 does, and wait for the user's approval before acting on it.
+
+Then fetch the feedback again (step 2), and present each review, thread, or comment that arrived since the advice as a new item, as step 5 does. Done when every check has finished, and each failure and each new item is reported.
