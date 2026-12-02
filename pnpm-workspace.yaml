@@ -20,6 +20,9 @@ savePrefix: "~"
 
 # Catalogs
 catalogs:
+    commitlint:
+        "@commitlint/cli": ~21.3.0
+        "@commitlint/config-conventional": ~21.3.0
     eslint:
         "@eslint/js": ~10.0.1
         eslint: ~10.16.0

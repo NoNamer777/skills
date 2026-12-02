@@ -14,3 +14,9 @@ pre-commit:
           run: pnpm exec markdownlint-cli2 --no-globs --fix {staged_files}
           glob: "*.md"
           stage_fixed: true
+
+# Lint the commit message with commitlint.
+commit-msg:
+    jobs:
+        - name: commitlint
+          run: pnpm exec commitlint --edit {1}

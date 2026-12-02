@@ -33,6 +33,8 @@
         }
     },
     "devDependencies": {
+        "@commitlint/cli": "catalog:commitlint",
+        "@commitlint/config-conventional": "catalog:commitlint",
         "@eslint/js": "catalog:eslint",
         "@types/node": "catalog:node",
         "@vitest/coverage-v8": "catalog:vitest",

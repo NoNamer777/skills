@@ -3,14 +3,21 @@
 name: CI
 
 on:
+    # An edit to the pull request reruns the whole workflow for its title check. Skipping the other jobs on an edit would
+    # record them as skipped for the head commit, and GitHub counts a skipped required check as passing.
     pull_request:
+        types:
+            - opened
+            - synchronize
+            - reopened
+            - edited
     push:
         branches:
             - main
 
 permissions: {}
 
-# A new push to a pull request cancels the run of the push before it. Runs on main always finish, so every commit there
+# A new push to or edit of a pull request cancels the run before it. Runs on main always finish, so every commit there
 # gets a result.
 concurrency:
     group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -27,10 +34,20 @@ jobs:
             - name: Check out the repository
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
+                  # commitlint reads every commit of the pull request.
+                  fetch-depth: ${{ github.event_name == 'pull_request' && 0 || 1 }}
                   persist-credentials: false
 
             - name: Set up pnpm and install dependencies
               uses: ./.github/actions/setup
+
+            - name: Lint the commit messages
+              if: github.event_name == 'pull_request'
+              run: pnpm exec commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+              shell: bash
+              env:
+                  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 
             - name: Check the formatting
               run: pnpm format-check
@@ -64,3 +81,25 @@ jobs:
             - name: Check the frontmatter of every SKILL.md
               run: pnpm check-skills
               shell: bash
+
+    pull-request-title:
+        name: Pull request title
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-26.04
+        timeout-minutes: 5
+        permissions:
+            contents: read
+        steps:
+            - name: Check out the repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Set up pnpm and install dependencies
+              uses: ./.github/actions/setup
+
+            - name: Lint the pull request title
+              run: printf '%s\n' "$TITLE" | pnpm exec commitlint --verbose
+              shell: bash
+              env:
+                  TITLE: ${{ github.event.pull_request.title }}

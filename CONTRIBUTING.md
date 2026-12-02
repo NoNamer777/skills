@@ -20,7 +20,7 @@ Leaving a skill in `skills/` and out of `plugin.json` does not hold it back, for
 
 ## Checks
 
-The [CI workflow](.github/workflows/ci.yaml) runs these checks on every pull request and push to `main`. To run them locally, install the Node.js and pnpm versions that `devEngines` in `package.json` names, then the dependencies with `pnpm install`.
+The [CI workflow](.github/workflows/ci.yaml) runs these checks on every pull request and push to `main`. To run them locally, install the Node.js and pnpm versions that `devEngines` in `package.json` names, then the dependencies with `pnpm install`. On a pull request, CI also checks that each commit message and the title are [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), with the rules in `.commitlintrc.json`.
 
 | Command             | What it checks                                                                                                                               |
 |:--------------------|:---------------------------------------------------------------------------------------------------------------------------------------------|
@@ -31,7 +31,7 @@ The [CI workflow](.github/workflows/ci.yaml) runs these checks on every pull req
 | `pnpm typecheck`    | The types of the TypeScript files                                                                                                            |
 | `pnpm test`         | The tests of the scripts in `scripts/`, with Vitest. It runs in watch mode, opens the Vitest UI, and writes a coverage report to `coverage/` |
 
-`pnpm format` formats every file that `pnpm format-check` covers. `pnpm install` also installs a Git hook with lefthook. Before each commit, it formats the staged files, fixes what markdownlint can in the staged Markdown files, and adds the fixes to the commit.
+`pnpm format` formats every file that `pnpm format-check` covers. `pnpm install` also installs Git hooks with lefthook. Before each commit, they format the staged files, fix what markdownlint can in the staged Markdown files, and add the fixes to the commit. They also lint each commit message with commitlint.
 
 ## Changelog
 
