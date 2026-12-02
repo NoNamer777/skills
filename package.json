@@ -14,6 +14,7 @@
         "check-skills": "node scripts/check-skill-frontmatter.ts",
         "format": "prettier --write .",
         "format-check": "prettier --check .",
+        "lint": "eslint . --max-warnings 0",
         "test": "vitest --ui",
         "test-ci": "vitest run",
         "typecheck": "tsc"
@@ -31,13 +32,18 @@
         }
     },
     "devDependencies": {
+        "@eslint/js": "catalog:eslint",
         "@types/node": "catalog:node",
         "@vitest/coverage-v8": "catalog:vitest",
         "@vitest/ui": "catalog:vitest",
+        "eslint": "catalog:eslint",
+        "eslint-config-prettier": "catalog:eslint",
+        "jiti": "catalog:eslint",
         "lefthook": "catalog:lefthook",
         "prettier": "catalog:prettier",
         "prettier-plugin-organize-imports": "catalog:prettier",
         "typescript": "catalog:typescript",
+        "typescript-eslint": "catalog:eslint",
         "vitest": "catalog:vitest",
         "yaml": "catalog:yaml"
     }

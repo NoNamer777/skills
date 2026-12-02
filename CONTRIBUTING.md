@@ -26,6 +26,7 @@ The [CI workflow](.github/workflows/ci.yaml) runs these checks on every pull req
 |:--------------------|:---------------------------------------------------------------------------------------------------------------------------------------------|
 | `pnpm check-skills` | The frontmatter of every `SKILL.md` under `skills/` and `unreleased/`: valid YAML, a `name` that matches the folder, and a `description`     |
 | `pnpm format-check` | The formatting of the JSON, YAML, and TypeScript files, and the order of the imports, with Prettier                                          |
+| `pnpm lint`         | The TypeScript files, with ESLint                                                                                                            |
 | `pnpm typecheck`    | The types of the TypeScript files                                                                                                            |
 | `pnpm test`         | The tests of the scripts in `scripts/`, with Vitest. It runs in watch mode, opens the Vitest UI, and writes a coverage report to `coverage/` |
 

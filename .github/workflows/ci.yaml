@@ -36,6 +36,14 @@ jobs:
               run: pnpm format-check
               shell: bash
 
+            - name: Annotate ESLint findings on the pull request
+              run: echo "::add-matcher::.github/eslint-matcher.json"
+              shell: bash
+
+            - name: Lint the TypeScript files
+              run: pnpm lint
+              shell: bash
+
             - name: Type-check the TypeScript files
               run: pnpm typecheck
               shell: bash
