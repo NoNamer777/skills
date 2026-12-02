@@ -5,7 +5,7 @@ argument-hint: "[<number> | <url> | <owner>/<repo>#<number>]"
 disable-model-invocation: true
 ---
 
-Advise the author of a GitHub pull request on each piece of open feedback, then carry out the advice they approve. Advice leaves the repository as it found it, undoing any edit step 4 makes to try a claim; every code change, commit, push, edit, reply, issue, and review request waits for the user's approval.
+Advise the author of a GitHub pull request on each piece of open feedback, then carry out the advice they approve. Advice leaves the repository as it found it, undoing any edit step 4 makes to try a claim; every code change, commit, push, edit, reply, issue, lesson, and review request waits for the user's approval.
 
 The rules below are defaults. Where the agent instructions in effect (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` in the repository or a workspace above it) say otherwise about commits, replies, issues, or reviews, follow them.
 
@@ -96,7 +96,9 @@ When a reply or an edit would state the result of a run not yet made, such as a 
 
 Read the description too, for claims the current state contradicts, such as the stacking, the draft state, the base branch, the linked issues, or a pending test. Add each as a Fix item of its own, tagged `self-review`.
 
-Done when every actionable item has a category backed by what you read, and every flagged pattern has been searched.
+An item teaches a **lesson** when the reviewer is right (a Fix, Already addressed, or Follow-up) and its rule reaches beyond the lines it is on: it flags a pattern, or states the rule in general terms. A fix that holds for those lines alone teaches none. Load the `record-lessons` skill and read the repository's lessons, so a rule a lesson already holds gains this pull request as a source.
+
+Done when every actionable item has a category backed by what you read, every flagged pattern has been searched, and every item that teaches a lesson is marked.
 
 ## 5. Present the advice
 
@@ -112,6 +114,7 @@ Number the items and group them by category, in the table's order. For each item
 - For a Fix in the code, the draft commit message, in the commits step 8 describes.
 - For a Fix outside the code, the draft edit: the new title, the new description, or the changed part of the linked issue. Its reply cites the edit in place of a `<sha>`.
 - For a Follow-up, the draft issue: its title, its body, and every field the repository's issue process sets, such as the type, labels, and project fields.
+- For an item that teaches a lesson, the draft lesson as `record-lessons` proposes it, with this pull request as its source, and for a repository lesson the draft `docs:` commit message. Approving the item approves its lesson.
 
 A `self-review` item gets no draft reply or reaction unless the user asks for one. An Acknowledge item takes one line: its link and the reaction.
 
@@ -123,11 +126,11 @@ Ask the user which items to act on, and in the same question whether to commit a
 
 ## 6. Check the branch
 
-When an approved item changes code, work in the worktree that holds the head branch (`git worktree list --porcelain`). When none does, work in a new worktree where the agent instructions place worktrees, or in the current checkout through `gh pr checkout <number>`. The user picks one; ask and wait for the answer unless they already picked. When the head branch exists locally (`git branch --list <headRefName>`), add the worktree for it without `-b`: `git worktree add <path> <headRefName>`. A new worktree is a fresh clone: install its own dependencies from the lockfile in frozen mode (`pnpm install --frozen-lockfile`, `npm ci`) before any check, rather than link another checkout's, whose versions may differ. The checkout needs a clean working tree that is up to date with its remote: run `git status --porcelain`, then `git fetch` and read the ahead and behind counts from `git status -sb`. When a check fails, tell the user what failed and what to run, and ask again where to work.
+When an approved item changes code or adds a lesson to `docs/agents/lessons.md`, work in the worktree that holds the head branch (`git worktree list --porcelain`). When none does, work in a new worktree where the agent instructions place worktrees, or in the current checkout through `gh pr checkout <number>`. The user picks one; ask and wait for the answer unless they already picked. When the head branch exists locally (`git branch --list <headRefName>`), add the worktree for it without `-b`: `git worktree add <path> <headRefName>`. A new worktree is a fresh clone: install its own dependencies from the lockfile in frozen mode (`pnpm install --frozen-lockfile`, `npm ci`) before any check, rather than link another checkout's, whose versions may differ. The checkout needs a clean working tree that is up to date with its remote: run `git status --porcelain`, then `git fetch` and read the ahead and behind counts from `git status -sb`. When a check fails, tell the user what failed and what to run, and ask again where to work.
 
-When `state` is `MERGED` or `CLOSED`, a Fix in the code goes on a new branch off the latest base, into a new pull request drafted with the advice. Its reply cites that pull request in place of a `<sha>`, and the planned re-review is requested there.
+When `state` is `MERGED` or `CLOSED`, a Fix in the code or a repository lesson goes on a new branch off the latest base, into a new pull request drafted with the advice. Its reply cites that pull request in place of a `<sha>`, and the planned re-review is requested there.
 
-Items that change no code skip this step.
+Items that change neither code nor `docs/agents/lessons.md` skip this step.
 
 ## 7. Make the changes
 
@@ -152,6 +155,8 @@ Co-authored-by: <name, or login when name is empty> <<id>+<login>@users.noreply.
 ```
 
 Adapted suggestions, and suggestions on `automated` or `agent` items, get no trailer. A verbatim suggestion stays in the commit of its intent, with one trailer per distinct reviewer.
+
+Record each approved lesson as `record-lessons` describes: a repository lesson as a `docs:` commit of its own among these, and a local or fallback lesson in its file.
 
 When the user approved committing and pushing in step 5 and the checks left each commit as its draft planned, commit without asking again. Otherwise present the drafts, marking what changed since step 5, and wait for approval before committing. Before pushing, compare every new commit with the approved draft of its items in one command (`git show --stat <sha> <sha>`, and the full diff where the stat leaves doubt), and push in a command of its own once each matches. Once the push lands, make the edits step 7 held back for it. Then update the stack as approved: rebase the unreviewed drafts onto the new head (`git rebase --update-refs --onto <headRefName> <old head> <top branch>` moves every branch in between too) and push each with `git push --force-with-lease`, and run `/updating-pr-branch` for each reviewed one.
 
