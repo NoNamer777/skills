@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-02
+
+### Added
+
+- `implement` works without an issue: pass a description of the change, or let it take the change from the conversation. Its plan lists the acceptance criteria it drew from your description for you to confirm, and it asks you to describe the change when the conversation holds none.
+
 ## [2.0.0] - 2026-12-02
 
 ### Changed
@@ -343,7 +349,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v2.0.0...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/NoNamer777/skills/releases/tag/v2.1.0
 [2.0.0]: https://github.com/NoNamer777/skills/releases/tag/v2.0.0
 [1.5.0]: https://github.com/NoNamer777/skills/releases/tag/v1.5.0
 [1.4.0]: https://github.com/NoNamer777/skills/releases/tag/v1.4.0
