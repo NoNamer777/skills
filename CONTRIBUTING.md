@@ -22,11 +22,11 @@ Leaving a skill in `skills/` and out of `plugin.json` does not hold it back, for
 
 The [CI workflow](.github/workflows/ci.yaml) runs these checks on every pull request and push to `main`. To run them locally, install the Node.js and pnpm versions that `devEngines` in `package.json` names, then the dependencies with `pnpm install`.
 
-| Command             | What it checks                                                                                                                           |
-|:--------------------|:-----------------------------------------------------------------------------------------------------------------------------------------|
-| `pnpm check-skills` | The frontmatter of every `SKILL.md` under `skills/` and `unreleased/`: valid YAML, a `name` that matches the folder, and a `description` |
-| `pnpm typecheck`    | The types of the TypeScript files                                                                                                        |
-| `pnpm test`         | The tests of the scripts in `scripts/`, with Vitest                                                                                      |
+| Command             | What it checks                                                                                                                               |
+|:--------------------|:---------------------------------------------------------------------------------------------------------------------------------------------|
+| `pnpm check-skills` | The frontmatter of every `SKILL.md` under `skills/` and `unreleased/`: valid YAML, a `name` that matches the folder, and a `description`     |
+| `pnpm typecheck`    | The types of the TypeScript files                                                                                                            |
+| `pnpm test`         | The tests of the scripts in `scripts/`, with Vitest. It runs in watch mode, opens the Vitest UI, and writes a coverage report to `coverage/` |
 
 ## Changelog
 

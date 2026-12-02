@@ -12,7 +12,7 @@
     "type": "module",
     "scripts": {
         "check-skills": "node scripts/check-skill-frontmatter.ts",
-        "test": "vitest",
+        "test": "vitest --ui",
         "test-ci": "vitest run --reporter dot --reporter github-actions",
         "typecheck": "tsc --project tsconfig.json"
     },
@@ -30,6 +30,8 @@
     },
     "devDependencies": {
         "@types/node": "catalog:node",
+        "@vitest/coverage-v8": "catalog:vitest",
+        "@vitest/ui": "catalog:vitest",
         "typescript": "catalog:typescript",
         "vitest": "catalog:vitest",
         "yaml": "catalog:yaml"
