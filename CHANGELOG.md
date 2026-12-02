@@ -13,6 +13,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` asks where to work together with which items to act on, rather than in a second round after you approve them.
 - `addressing-pr-comments` holds back a description edit that describes a code fix until that fix is pushed.
 - `code-review` also warns that applying a Suggestion or Nit costs another approval when the base branch requires approval of the latest push, and no longer warns when a dismissed approval leaves the merge open.
+- `addressing-pr-comments` may try a claim with a temporary edit while investigating, and restores the tree afterward.
+- `addressing-pr-comments` runs checks unattended under a timeout, so a test runner in watch mode no longer hangs the run, and no longer counts a narrowed run's coverage-threshold failure against the change.
+- `addressing-pr-comments` installs a new worktree's own dependencies instead of borrowing another checkout's, and adds a worktree for a head branch that exists locally without `-b`.
 
 ## [0.3.12] - 2026-12-01
 
