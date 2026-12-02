@@ -33,15 +33,16 @@ Run the three queries that sit next to this file, `reviews.graphql`, `review-thr
 gh api graphql --paginate --slurp -F query=@<path-to>/<query>.graphql -F owner=<owner> -F repo=<repo> -F number=<number>
 ```
 
-`--slurp` prints a JSON array with one element per page, and `gh` rejects `--jq` together with it. Save each query's output as `<query>.json` in the scratch folder, and list every review, thread, and conversation comment with `summarize.jq`, which also sits next to this file:
+`--slurp` prints a JSON array with one element per page, and `gh` rejects `--jq` together with it. Save each query's output as `<query>.json` in the scratch folder. Two scripts next to this file read the saved output, and take the same arguments:
 
 ```bash
 jq -r -n --arg author <author login> --slurpfile reviews <scratch>/reviews.json --slurpfile threads <scratch>/review-threads.json --slurpfile comments <scratch>/comments.json -f <path-to>/summarize.jq
 ```
 
-It prints one line per review, thread, and conversation comment, and leaves out the empty review GitHub files for each of the author's thread replies. Its `reacted` flag marks feedback the author reacted to. A thread's `path` and `line` sit on the thread, not on its comments. Read the comments themselves from the saved output.
+- `summarize.jq` prints one line per review, thread, and conversation comment, and leaves out the empty review GitHub files for each of the author's thread replies. Its `reacted` flag marks feedback the author reacted to.
+- `details.jq` prints every open item in full: each comment's author, time, node `id`, reactions, and body, and for a thread its `path:line`, node `id`, first comment's `databaseId`, and the tail of its diff hunk. Add `--arg url <url>` to print one item.
 
-Done when every page of the three queries is read. Flag any thread whose `comments.totalCount` exceeds 100, since only its first 100 comments were read.
+Read the feedback through these scripts rather than writing filters of your own. Done when every page of the three queries is read. Flag any thread whose `comments.totalCount` exceeds 100, since only its first 100 comments were read.
 
 ## 3. Sort the feedback into items
 
