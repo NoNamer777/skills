@@ -33,6 +33,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` lists work a reply promises as an action of its own or a follow-up.
 - `addressing-pr-comments` compares the commits with their drafts in one command and pushes in another.
 - `addressing-pr-comments` writes replies in plain words, and checks that a follow-up issue's Markdown survived.
+- `addressing-pr-comments`, `code-review`, and `updating-pr-branch` quote glob and `ref:path` arguments, so their commands run in zsh as they do in bash, and `code-review` finds its scratch folders with `find` rather than a glob.
+- `addressing-pr-comments` posts each reply with a call of its own, so a loop no longer posts the reactions and drops the replies in zsh.
 
 ## [0.3.12] - 2026-12-01
 
