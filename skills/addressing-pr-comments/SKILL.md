@@ -105,7 +105,7 @@ Number the items and group them by category, in the table's order. For each item
 - Its link: a comment's `url`, or for a review summary the `url` from `reviews.graphql`.
 - `path:line`, its tags, and the reviewer's ask in one line.
 - The other occurrences step 4 found of a flagged pattern, so the user can bring them into scope or into a Follow-up.
-- The recommended action, and the draft reply. Write each reply as concisely as a review comment: answer the point in a sentence or two, and leave `<sha>` as a placeholder where a commit will be cited.
+- The recommended action, and the draft reply. Write each reply as concisely as a review comment, in plain words and the reviewer's own terms, with no idioms: answer the point in a sentence or two, and leave `<sha>` as a placeholder where a commit will be cited.
 - The reaction to the comment the reply answers: `THUMBS_UP` for a Fix, Already addressed, or Acknowledge item; `EYES` or none for an Answer or Clarify; none for a Push back unless the user asks for one. Approving the item approves its reaction.
 - For a Fix in the code, the draft commit message, in the commits step 8 describes.
 - For a Fix outside the code, the draft edit: the new title, the new description, or the changed part of the linked issue. Its reply cites the edit in place of a `<sha>`.
@@ -161,7 +161,7 @@ Fill each `<sha>` placeholder with the short SHA of the pushed commit. When a re
 
 For each approved item, in order, as one chain that stops at the first failure, so a thread is resolved only after its reply posts. A `NOT_FOUND` right after a push usually means GitHub has not caught up: fetch the threads again (step 2) and retry once before treating the comment as gone.
 
-1. **File the issue** for a Follow-up item with `gh issue create -R <owner>/<repo> --title <title> --body-file <file>`, set the fields its draft names, and read them back to confirm each one took. A field such as a class of service may be an issue field rather than a project field. Put the issue's link in the reply.
+1. **File the issue** for a Follow-up item with `gh issue create -R <owner>/<repo> --title <title> --body-file <file>`, set the fields its draft names, and read them back to confirm each one took. Read the body back too (`gh issue view <issue> -R <owner>/<repo> --json body`) and check that its Markdown survived, such as a task list's `- [ ]` that a tool escaped to `\[ \]`. A field such as a class of service may be an issue field rather than a project field. Put the issue's link in the reply.
 2. **React** to the comment the reply answers, or to an Acknowledge item, with the reaction the advice listed for it, and with none when it listed none. Pass the node `id` of the comment or review from step 2:
 
    ```bash
