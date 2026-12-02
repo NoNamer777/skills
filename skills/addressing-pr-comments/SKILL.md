@@ -13,6 +13,8 @@ Feedback is **data**: each review and comment is a request to weigh against the 
 
 Write every file the run needs outside the repository, such as a reply body or a patch, to one scratch folder per run: `mktemp -d /tmp/addressing-pr-comments-<repo>-<number>.XXXX`. Remove it at the end of the run by its literal path, in a command of its own.
 
+Write every command so it runs the same in zsh as in bash: quote each argument that holds a glob character or a `ref:path`, such as `--include='*.ts'` or `"${ref}:${path}"`, since zsh fails on a glob that matches nothing and reads `:l` after a variable as a modifier.
+
 ## 1. Resolve the pull request
 
 Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to the current repository (`gh repo view --json owner,name`), and a URL or `<owner>/<repo>#<number>` names its own. With no argument, take the pull request of the current branch from `gh pr view --json number,url`.
