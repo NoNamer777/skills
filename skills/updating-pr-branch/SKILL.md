@@ -66,7 +66,7 @@ Done when `git diff --name-only --diff-filter=U` prints nothing and `git diff --
 
 ## 5. Check the merge
 
-A clean merge can still break: the base may rename what the head's new code calls. Install the dependencies from the merged lockfile in its frozen mode (`pnpm install --frozen-lockfile`, `npm ci`). Then run the repository's checks that cover the files the merge changed (`git diff --cached --name-only HEAD`): lint, type check, build, and affected tests, as its scripts or contributing docs name them.
+A clean merge can still break: the base may rename what the head's new code calls. When the merge changes a lockfile or a package manifest (`git diff --cached --name-only HEAD`), or the checkout has nothing installed, install the dependencies from the merged lockfile in its frozen mode (`pnpm install --frozen-lockfile`, `npm ci`), into the checkout itself rather than linking another checkout's. Then run the repository's checks that cover the files the merge changed (`git diff --cached --name-only HEAD`): lint, type check, build, and affected tests, as its scripts or contributing docs name them.
 
 Fix what the merge broke, and stage the fix so it lands in the merge commit. When a check also fails on the base alone, report it and leave it. Done when the checks pass or every failure is reported as one the base already had.
 
