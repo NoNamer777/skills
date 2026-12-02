@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `addressing-pr-comments` ships `details.jq`, which prints each item's authors, times, node ids, your reactions, bodies, and diff hunk, so a run writes no filters of its own.
+
 ### Fixed
 
 - `addressing-pr-comments` tells a push that blocks the merge until a new approval apart from one that only drops the approval, reading `required_approving_review_count` alongside both push rules.
@@ -20,6 +24,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `updating-pr-branch` names what the push costs on an approved pull request and waits for your yes.
 - `updating-pr-branch` installs only when the merge changes a lockfile or manifest, or nothing is installed.
 - `updating-pr-branch` flags a ticked test plan item that predates a base change it covers, and a workaround in the base that the head's fix makes redundant.
+- `addressing-pr-comments` lists conversation comments in its summary, through a new `comments.graphql`, and treats feedback you already reacted to as handled.
+- `addressing-pr-comments` skips a bot's summary that reports no findings.
+- `addressing-pr-comments` defaults each item's reaction by its category, and adds none to a Push back unless you ask.
 
 ## [0.3.12] - 2026-12-01
 
