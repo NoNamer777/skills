@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-02
+
+### Fixed
+
+- `cleaning-up-merged-pr` quotes its description, so its frontmatter parses as YAML. In 1.1.0, the `: ` in the unquoted description broke it.
+
 ## [1.1.0] - 2026-12-02
 
 ### Added
@@ -303,7 +309,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v1.1.0...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/NoNamer777/skills/releases/tag/v1.1.1
 [1.1.0]: https://github.com/NoNamer777/skills/releases/tag/v1.1.0
 [1.0.0]: https://github.com/NoNamer777/skills/releases/tag/v1.0.0
 [0.3.12]: https://github.com/NoNamer777/skills/releases/tag/v0.3.12
