@@ -1,6 +1,6 @@
 # Contributing
 
-This file covers adding and changing skills, the changelog, and releases.
+This file covers adding and changing skills, the checks, the changelog, and releases.
 
 ## Adding or changing a skill
 
@@ -17,6 +17,16 @@ Leaving a skill in `skills/` and out of `plugin.json` does not hold it back, for
 
 - `npx skills add` searches the `skills/` folder, and the skills `plugin.json` lists, so it installs a skill in `skills/` whether it is listed or not. It does not search `unreleased/`.
 - Claude Code detects a plugin update by its `version`. While `version` stays the same, `claude plugin update` and auto-update leave an installed copy alone, but a fresh install copies the current files. A skill listed without a bump therefore reaches new users and never existing ones.
+
+## Checks
+
+The [CI workflow](.github/workflows/ci.yaml) runs these checks on every pull request and push to `main`. To run them locally, install the Node.js and pnpm versions that `devEngines` in `package.json` names, then the dependencies with `pnpm install`.
+
+| Command             | What it checks                                                                                                                           |
+|:--------------------|:-----------------------------------------------------------------------------------------------------------------------------------------|
+| `pnpm check-skills` | The frontmatter of every `SKILL.md` under `skills/` and `unreleased/`: valid YAML, a `name` that matches the folder, and a `description` |
+| `pnpm typecheck`    | The types of the TypeScript files                                                                                                        |
+| `pnpm test`         | The tests of the scripts in `scripts/`, with Vitest                                                                                      |
 
 ## Changelog
 
