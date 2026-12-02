@@ -51,6 +51,7 @@ An **item** is one unit of advice: a whole review thread, a review summary with 
 - Skip resolved threads.
 - A review summary with a body that the author submitted, or a thread the author opened, is a **self-review**: actionable, and tagged `self-review`.
 - Skip the author's other comments, except as part of a thread.
+- Skip an `automated` review summary or conversation comment that reports no findings, such as a bot's note that it has no comments.
 - A thread whose last comment is the author's, or a summary or conversation comment the author already answered later in the conversation, is **waiting on reviewer**: list it, take no action. A self-review is never waiting on reviewer.
 - A summary, conversation comment, or thread whose latest feedback the author reacted to (`reacted`), with no feedback after it, is **handled**: list it with the waiting ones, take no action.
 - Every other item is **actionable**.
@@ -87,7 +88,7 @@ Put each item in one category:
 | Already addressed | A later commit or edit handles it                                                            | Reply citing that commit or edit                                              |
 | Follow-up         | Valid, but outside this pull request                                                         | Draft an issue, reply linking it                                              |
 | Clarify           | The intent is ambiguous                                                                      | Ask the reviewer what they mean                                               |
-| Acknowledge       | It asks for nothing: an approval, a summary with no findings, or a point a thread settled    | React, with no reply and no re-review                                         |
+| Acknowledge       | It asks for nothing: an approval, or a point a thread settled                                | React, with no reply and no re-review                                         |
 
 When an Answer depends on a run not yet made, such as a workflow dispatch, list the run in the advice as an action of its own, and draft the reply once its result is in.
 
