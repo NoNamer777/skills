@@ -10,5 +10,5 @@
     "repository": "https://github.com/NoNamer777/skills",
     "license": "MIT",
     "keywords": ["skills"],
-    "skills": ["./skills/addressing-pr-comments", "./skills/code-review", "./skills/updating-pr-branch"]
+    "skills": ["./skills/addressing-pr-comments", "./skills/reviewing-changes", "./skills/updating-pr-branch"]
 }
