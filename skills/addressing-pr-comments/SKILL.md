@@ -90,7 +90,7 @@ Put each item in one category:
 | Clarify           | The intent is ambiguous                                                                      | Ask the reviewer what they mean                                               |
 | Acknowledge       | It asks for nothing: an approval, or a point a thread settled                                | React, with no reply and no re-review                                         |
 
-When a reply or an edit would state the result of a run not yet made, such as a workflow dispatch or a rerun approved in the same answer, list the run in the advice as an action of its own. Draft that reply or edit once the run's result is in, and post it only then.
+When a reply or an edit would state the result of a run not yet made, such as a workflow dispatch or a rerun approved in the same answer, list the run in the advice as an action of its own. Draft that reply or edit once the run's result is in, and post it only then. When a reply promises later work, such as a change in another pull request, list that work beside the item as an action of its own or a Follow-up.
 
 Read the description too, for claims the current state contradicts, such as the stacking, the draft state, the base branch, the linked issues, or a pending test. Add each as a Fix item of its own, tagged `self-review`.
 
