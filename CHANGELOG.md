@@ -61,6 +61,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `reviewing-changes` names its test data with a `review-` prefix and deletes it, restores the settings its test changed, and reports a path a shared environment's setting hides instead of proposing to change that setting.
 - `reviewing-changes` opens its tab group with an anchor tab, and closes every tab its sub agents leave by id, so no stray tabs stay open.
 - `reviewing-changes` compares a binary asset with its base and design source, names the base deployment it compares with, keeps a dev server running for the voters, and starts it without TLS.
+- `reviewing-changes` sub agents stop their processes by PID or scratch path rather than by tool name, set their environment on each background command, and cap a test that may hang with `timeout`.
+- `reviewing-changes` sub agents keep npm's logs in their scratch directory, query the registry from inside the checkout, and read a dependency at its lockfile version.
+- `reviewing-changes` sub agents, read-only ones included, write only inside their own scratch directory, and the main agent waits for them without scheduling wakeups.
 
 ## [0.3.12] - 2026-12-01
 
