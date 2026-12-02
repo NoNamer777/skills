@@ -20,7 +20,7 @@ Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to 
 Fetch the pull request and its threads on every run, including a pull request this session handled before: feedback arrives between runs, so earlier results and memory are stale.
 
 ```bash
-gh pr view <number> -R <owner>/<repo> --json author,state,baseRefName,headRefName,url,body,commits,closingIssuesReferences,reviewRequests
+gh pr view <number> -R <owner>/<repo> --json author,state,baseRefName,headRefName,url,body,commits,closingIssuesReferences,reviewRequests,mergeable,mergeStateStatus
 ```
 
 This skill serves the author. When `author.login` differs from `gh api user --jq .login`, stop and say so.
@@ -97,6 +97,8 @@ Read the description too, for claims the current state contradicts, such as the 
 Done when every actionable item has a category backed by what you read, and every flagged pattern has been searched.
 
 ## 5. Present the advice
+
+When `mergeable` is `CONFLICTING`, open the advice with the conflict: CI does not run on the pull request until it is resolved. Recommend resolving it with `/updating-pr-branch` before any Fix is pushed, since its merge keeps the reviewers' place.
 
 Number the items and group them by category, in the table's order. For each item give:
 
@@ -182,7 +184,7 @@ A `self-review` item skips the reaction and the reply unless the user approved o
 
 ## 10. Request a re-review
 
-Request another review from each reviewer in the planned re-review whose approved Fix items landed, and report who was requested. For an `agent` reviewer, say that its review runs under that account and leave starting it to the user.
+Request another review from each reviewer in the planned re-review whose approved Fix items landed, and report who was requested. While the pull request conflicts with its base (`gh pr view <number> -R <owner>/<repo> --json mergeable`), hold the request and say why: CI has not run on the head. For an `agent` reviewer, say that its review runs under that account and leave starting it to the user.
 
 ```bash
 gh pr edit <number> -R <owner>/<repo> --add-reviewer <login>,<login>
