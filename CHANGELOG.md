@@ -12,13 +12,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` and `updating-pr-branch` end by watching the pushed commit's checks, report each failure, and rerun once a job that likely failed for a one-off reason.
 - `addressing-pr-comments` fetches the feedback again after the push, and presents what arrived since the advice as new items.
 
+### Changed
+
+- **Breaking:** `code-review` is now `reviewing-changes`, so Claude Code's built-in `/code-review` no longer runs in its place. Call it as `/reviewing-changes`; its state files are named `reviewing-changes-<repo>-<number>.md`.
+
 ### Fixed
 
 - `addressing-pr-comments` tells a push that blocks the merge until a new approval apart from one that only drops the approval, reading `required_approving_review_count` alongside both push rules.
 - `addressing-pr-comments` lists the reaction for every item it advises, so it adds no reaction you have not approved.
 - `addressing-pr-comments` asks where to work together with which items to act on, rather than in a second round after you approve them.
 - `addressing-pr-comments` holds back a description edit that describes a code fix until that fix is pushed.
-- `code-review` also warns that applying a Suggestion or Nit costs another approval when the base branch requires approval of the latest push, and no longer warns when a dismissed approval leaves the merge open.
+- `reviewing-changes` also warns that applying a Suggestion or Nit costs another approval when the base branch requires approval of the latest push, and no longer warns when a dismissed approval leaves the merge open.
 - `addressing-pr-comments` may try a claim with a temporary edit while investigating, and restores the tree afterward.
 - `addressing-pr-comments` runs checks unattended under a timeout, so a test runner in watch mode no longer hangs the run, and no longer counts a narrowed run's coverage-threshold failure against the change.
 - `addressing-pr-comments` installs a new worktree's own dependencies instead of borrowing another checkout's, and adds a worktree for a head branch that exists locally without `-b`.
@@ -35,7 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` lists work a reply promises as an action of its own or a follow-up.
 - `addressing-pr-comments` compares the commits with their drafts in one command and pushes in another.
 - `addressing-pr-comments` writes replies in plain words, and checks that a follow-up issue's Markdown survived.
-- `addressing-pr-comments`, `code-review`, and `updating-pr-branch` quote glob and `ref:path` arguments, so their commands run in zsh as they do in bash, and `code-review` finds its scratch folders with `find` rather than a glob.
+- `addressing-pr-comments`, `reviewing-changes`, and `updating-pr-branch` quote glob and `ref:path` arguments, so their commands run in zsh as they do in bash, and `reviewing-changes` finds its scratch folders with `find` rather than a glob.
 - `addressing-pr-comments` posts each reply with a call of its own, so a loop no longer posts the reactions and drops the replies in zsh.
 - `addressing-pr-comments` reads the draft state again right before changing it.
 
