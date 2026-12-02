@@ -5,7 +5,7 @@ argument-hint: "[<number> | <url> | <owner>/<repo>#<number>]"
 disable-model-invocation: true
 ---
 
-Advise the author of a GitHub pull request on each piece of open feedback, then carry out the advice they approve. Advice changes nothing; every code change, commit, push, edit, reply, issue, and review request waits for the user's approval.
+Advise the author of a GitHub pull request on each piece of open feedback, then carry out the advice they approve. Advice leaves the repository as it found it, undoing any edit step 4 makes to try a claim; every code change, commit, push, edit, reply, issue, and review request waits for the user's approval.
 
 The rules below are defaults. Where the agent instructions in effect (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` in the repository or a workspace above it) say otherwise about commits, replies, issues, or reviews, follow them.
 
@@ -60,7 +60,11 @@ Tag a thread `outdated` when `isOutdated` is true. Tag an item by its author:
 
 ## 4. Investigate each actionable item
 
-Read the code each item points at, in the worktree that holds the head branch (`git worktree list --porcelain`), and through the diff hunk when none does. Check every factual claim the reviewer makes against what it rests on: the code, the history, a workflow run, the pull request's timeline, or an outside source. When the reviewer names a remedy, such as a tool, a command, or exact wording, check that it works on the current code too. Compare the item's timestamp (`createdAt`, or `submittedAt` for a review) with the pull request's commits, and with the edits made since to its description and linked issues, to find later changes that already handle it.
+Read the code each item points at, in the worktree that holds the head branch (`git worktree list --porcelain`), and through the diff hunk when none does. Check every factual claim the reviewer makes against what it rests on: the code, the history, a workflow run, the pull request's timeline, or an outside source. When the reviewer names a remedy, such as a tool, a command, or exact wording, check that it works on the current code too.
+
+When trying a claim or a remedy takes an edit, make it a temporary one in the worktree that holds the head branch. Note what `git status --porcelain` prints, copy each file you edit to the scratch folder first, and copy it back once the check has run. Save a tried fix with `git diff -- <path> > <scratch>/<item>.patch` before restoring, so step 7 can apply it. Done when `git status --porcelain` prints what it printed before. When no worktree holds the head branch, list in the advice each claim left untried.
+
+Compare the item's timestamp (`createdAt`, or `submittedAt` for a review) with the pull request's commits, and with the edits made since to its description and linked issues, to find later changes that already handle it.
 
 When an item flags a pattern, such as a name, an idiom, or a mistake, search the repository for its other occurrences, in the pull request's changes and beyond them.
 
@@ -118,7 +122,7 @@ Items that change no code skip this step.
 
 ## 7. Make the changes
 
-Apply every approved Fix, and every Answer that belongs in the code.
+Apply every approved Fix, and every Answer that belongs in the code. A fix step 4 saved as a patch applies with `git apply <patch>`.
 
 A comment with a `suggestion` block proposes replacement text for lines `startLine` through `line` (or `line` alone). Apply it locally, never through GitHub's "Commit suggestion" button, so the commit stays signed, reviewed, and grouped by intent. When those lines still read as the reviewer saw them, apply the suggestion **verbatim**; otherwise adapt it to the current code and say so in the reply. A formatter's rewrite of the applied lines keeps the suggestion verbatim; the reply mentions it.
 
