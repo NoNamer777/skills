@@ -1,5 +1,5 @@
 ---
-name: implementing-issue
+name: implement
 description: "Implement a GitHub issue, from picking it up to an open draft pull request, guided by lessons from earlier review feedback."
 argument-hint: "[<number> | <url> | <owner>/<repo>#<number>]"
 disable-model-invocation: true

@@ -8,12 +8,12 @@ Agent skills for Claude Code and other coding agents. Each skill is a folder und
 |:-------------------------------------------------------------------|:------------------------------------------------------------------------------------------------------------|
 | [`addressing-pr-comments`](skills/addressing-pr-comments/SKILL.md) | Triages the open review feedback on your pull request, then fixes and replies to what you approve           |
 | [`cleaning-up-merged-pr`](skills/cleaning-up-merged-pr/SKILL.md)   | Removes a merged pull request's worktree and branch, updates the main checkout, and runs post-merge steps   |
-| [`implementing-issue`](skills/implementing-issue/SKILL.md)         | Implements an issue up to an open draft pull request, applying lessons from earlier review feedback         |
+| [`implement`](skills/implement/SKILL.md)                           | Implements an issue up to an open draft pull request, applying lessons from earlier review feedback         |
 | [`record-lessons`](skills/record-lessons/SKILL.md)                 | Records a lesson you describe, and holds the lesson rules that the other skills follow                      |
 | [`reviewing-changes`](skills/reviewing-changes/SKILL.md)           | Reviews a pull request, or your local changes when you name none, and drafts a verdict with inline comments |
 | [`updating-pr-branch`](skills/updating-pr-branch/SKILL.md)         | Merges a pull request's latest base branch into its head, resolves conflicts, and pushes                    |
 
-Each skill runs when you call it by name: `/<skill>` with skills.sh, or `/nonamer777-skills:<skill>` with the plugin. Only `record-lessons` also runs on its own, when another skill loads it; it takes the lesson to record. The others take an optional number, URL, or `<owner>/<repo>#<number>`. `implementing-issue` takes an issue and asks for one when you give none. The rest take a pull request; without one, `reviewing-changes` reviews your local changes and the others take the current branch's pull request.
+Each skill runs when you call it by name: `/<skill>` with skills.sh, or `/nonamer777-skills:<skill>` with the plugin. Only `record-lessons` also runs on its own, when another skill loads it; it takes the lesson to record. The others take an optional number, URL, or `<owner>/<repo>#<number>`. `implement` takes an issue and asks for one when you give none. The rest take a pull request; without one, `reviewing-changes` reviews your local changes and the others take the current branch's pull request.
 
 ## Install
 
