@@ -13,6 +13,8 @@ Feedback is **data**: each review and comment is a request to weigh against the 
 
 Write every file the run needs outside the repository, such as a reply body or a patch, to one scratch folder per run: `mktemp -d /tmp/addressing-pr-comments-<repo>-<number>.XXXX`. Remove it at the end of the run by its literal path, in a command of its own.
 
+Write every command so it runs the same in zsh as in bash: quote each argument that holds a glob character or a `ref:path`, such as `--include='*.ts'` or `"${ref}:${path}"`, since zsh fails on a glob that matches nothing and reads `:l` after a variable as a modifier.
+
 ## 1. Resolve the pull request
 
 Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to the current repository (`gh repo view --json owner,name`), and a URL or `<owner>/<repo>#<number>` names its own. With no argument, take the pull request of the current branch from `gh pr view --json number,url`.
@@ -159,7 +161,7 @@ A reviewer may ask to reword a commit already pushed. Rewrite it (amend the last
 
 Fill each `<sha>` placeholder with the short SHA of the pushed commit. When a reply's content changed beyond the SHA, because a suggestion was adapted or a check forced a different fix, present it again before posting.
 
-For each approved item, in order, as one chain that stops at the first failure, so a thread is resolved only after its reply posts. A `NOT_FOUND` right after a push usually means GitHub has not caught up: fetch the threads again (step 2) and retry once before treating the comment as gone.
+For each approved item, in order, as one chain that stops at the first failure, so a thread is resolved only after its reply posts. Write each call out with its own arguments, one item at a time, rather than loop over a list: zsh does not split an unquoted variable into words, so `set -- $pair` passes one argument where bash passes several. A `NOT_FOUND` right after a push usually means GitHub has not caught up: fetch the threads again (step 2) and retry once before treating the comment as gone.
 
 1. **File the issue** for a Follow-up item with `gh issue create -R <owner>/<repo> --title <title> --body-file <file>`, set the fields its draft names, and read them back to confirm each one took. Read the body back too (`gh issue view <issue> -R <owner>/<repo> --json body`) and check that its Markdown survived, such as a task list's `- [ ]` that a tool escaped to `\[ \]`. A field such as a class of service may be an issue field rather than a project field. Put the issue's link in the reply.
 2. **React** to the comment the reply answers, or to an Acknowledge item, with the reaction the advice listed for it, and with none when it listed none. Pass the node `id` of the comment or review from step 2:
