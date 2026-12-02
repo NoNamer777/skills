@@ -64,6 +64,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `reviewing-changes` sub agents stop their processes by PID or scratch path rather than by tool name, set their environment on each background command, and cap a test that may hang with `timeout`.
 - `reviewing-changes` sub agents keep npm's logs in their scratch directory, query the registry from inside the checkout, and read a dependency at its lockfile version.
 - `reviewing-changes` sub agents, read-only ones included, write only inside their own scratch directory, and the main agent waits for them without scheduling wakeups.
+- `reviewing-changes` keeps one check map per repository, keyed to its workflows, instead of rebuilding it every run, and reads job logs without their color codes.
+- `reviewing-changes` caps each brief, prompt, and sub agent report at about 1,500 characters, with longer reports written to a file, and copies the checks rules into the brief file word for word.
+- `reviewing-changes` includes the width definition only when something renders, allows tracker facts in the brief with their source, and collapses earlier rounds in the state file once a round posts.
 
 ## [0.3.12] - 2026-12-01
 
