@@ -13,7 +13,7 @@
     "scripts": {
         "check-skills": "node scripts/check-skill-frontmatter.ts",
         "test": "vitest --ui",
-        "test-ci": "vitest run --reporter dot --reporter github-actions",
+        "test-ci": "vitest run",
         "typecheck": "tsc --project tsconfig.json"
     },
     "devEngines": {

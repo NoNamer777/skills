@@ -10,6 +10,8 @@ export default defineConfig({
             reportOnFailure: true,
         },
         include: ['scripts/**/*.spec.ts'],
+        // GitHub Actions sets GITHUB_ACTIONS, which adds annotations of failed tests on the pull request.
+        reporters: ['dot', ...(process.env['GITHUB_ACTIONS'] === 'true' ? ['github-actions'] : [])],
         sequence: {
             shuffle: true,
         },
