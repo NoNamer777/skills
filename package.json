@@ -12,6 +12,8 @@
     "type": "module",
     "scripts": {
         "check-skills": "node scripts/check-skill-frontmatter.ts",
+        "format": "prettier --write .",
+        "format-check": "prettier --check .",
         "test": "vitest --ui",
         "test-ci": "vitest run",
         "typecheck": "tsc"
@@ -32,6 +34,8 @@
         "@types/node": "catalog:node",
         "@vitest/coverage-v8": "catalog:vitest",
         "@vitest/ui": "catalog:vitest",
+        "lefthook": "catalog:lefthook",
+        "prettier": "catalog:prettier",
         "typescript": "catalog:typescript",
         "vitest": "catalog:vitest",
         "yaml": "catalog:yaml"

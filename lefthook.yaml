@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=./node_modules/lefthook/schema.json
+
+# Format the staged files, and add the fixes to the commit.
+pre-commit:
+    jobs:
+        # Prettier skips the files that .prettierignore leaves out, so pass it every staged file.
+        - name: format
+          run: pnpm exec prettier -w {staged_files}
+          stage_fixed: true
