@@ -1,11 +1,11 @@
 ---
 name: implement
-description: "Implement a GitHub issue, from picking it up to an open draft pull request, guided by lessons from earlier review feedback."
-argument-hint: "[<number> | <url> | <owner>/<repo>#<number>]"
+description: "Implement a GitHub issue or a change you describe, up to an open draft pull request, guided by lessons from earlier review feedback."
+argument-hint: "[<number> | <url> | <owner>/<repo>#<number> | <description>]"
 disable-model-invocation: true
 ---
 
-Implement one issue, from picking it up to an open draft pull request. Along the way, apply the **lessons**: rules that review feedback on earlier pull requests taught, so the same feedback does not come back.
+Implement one change, from picking it up to an open draft pull request. The change comes from an issue or, without one, from a **request**: the change the user describes in the argument or the conversation. Along the way, apply the **lessons**: rules that review feedback on earlier pull requests taught, so the same feedback does not come back.
 
 The rules below are defaults. Where the agent instructions in effect (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` in the repository or a workspace above it, and the guides they point to) say how to pick up an issue, slice work, branch, commit, or open a pull request, follow them rather than these steps.
 
@@ -13,9 +13,11 @@ The rules below are defaults. Where the agent instructions in effect (`AGENTS.md
 
 Load the `record-lessons` skill: it says where lessons live, how they read, and where a new one goes. Through the run, note each correction the user makes to your plan, your change, or your drafts; step 6 proposes each as a lesson.
 
-## 1. Pick up the issue
+## 1. Pick up the work
 
-Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to the current repository (`gh repo view --json owner,name`), and a URL or `<owner>/<repo>#<number>` names its own. With no argument, ask which issue.
+Read the argument. A number names an issue in the current repository (`gh repo view --json owner,name`), and a URL or `<owner>/<repo>#<number>` names an issue in its own. Any other text is the request. With no argument, take the request from the conversation; when the conversation holds no clear goal, ask the user to describe the change, and take an issue in its place when they name one.
+
+With an issue, read its state:
 
 ```bash
 gh issue view <number> -R <owner>/<repo> --json state,title,body,assignees,labels,comments,url
@@ -23,15 +25,15 @@ gh issue view <number> -R <owner>/<repo> --json state,title,body,assignees,label
 
 Stop and say so when the issue is closed. Ask before taking an issue assigned to someone else. Pick it up as the issue process in effect says; by default, assign it to the account that commits the work.
 
-## 2. Read the issue
+## 2. Read the work
 
-Read the issue's body and comments, its acceptance criteria, its parent and linked issues, the documents it links, the agent instructions, and the lessons. Then size the work: when it needs more than one pull request, cut a slice plan as the instructions in effect say. This run implements the first slice that has not merged yet; later runs pick up the next.
+For an issue, read its body and comments, its acceptance criteria, its parent and linked issues, and the documents it links. For a request, read the conversation and the documents it links, and turn the request into acceptance criteria: statements you can check against the change. Read the agent instructions and the lessons either way. Then size the work: when it needs more than one pull request, cut a slice plan as the instructions in effect say. This run implements the first slice that has not merged yet; later runs pick up the next.
 
 Done when you can name each acceptance criterion this run meets and each lesson that bears on the change.
 
 ## 3. Plan
 
-Present a short plan: the approach, the files to change, the tests to add, and the lessons that apply. For a sliced issue, add the slice plan and the slice this run implements. Make the first edit only once the user approves the plan.
+Present a short plan: the approach, the files to change, the tests to add, and the lessons that apply. For a request, list its acceptance criteria, so approving the plan confirms them. For sliced work, add the slice plan and the slice this run implements. Make the first edit only once the user approves the plan.
 
 ## 4. Make the change
 
@@ -41,13 +43,13 @@ Done when every check passes, or each failure also fails on the default branch a
 
 ## 5. Check the change
 
-Before you draft anything, check the diff against each lesson that bears on it, and against three clauses of the Blocking definition in step 4 of the `reviewing-changes` skill: a linked issue the change misses or contradicts, new logic without meaningful tests, and documentation the change makes stale.
+Before you draft anything, check the diff against each lesson that bears on it, and against three clauses of the Blocking definition in step 4 of the `reviewing-changes` skill: a linked issue the change misses or contradicts, new logic without meaningful tests, and documentation the change makes stale. For a request, its approved acceptance criteria stand in for the linked issue.
 
 Done when each lesson and clause is met, or its gap is written down for the pull request's description.
 
 ## 6. Draft
 
-Draft the commits and the pull request as the instructions in effect say, and propose each noted correction as a lesson, as `record-lessons` describes. By default, the description says what changed and why, how it was tested, and ends with `Closes #<number>`, or `Refs: #<number>` for a slice that leaves the issue open.
+Draft the commits and the pull request as the instructions in effect say, and propose each noted correction as a lesson, as `record-lessons` describes. By default, the description says what changed and why, and how it was tested. With an issue, it ends with `Closes #<number>`, or `Refs: #<number>` for a slice that leaves the issue open.
 
 Present the drafts and wait for approval. Commit what the user approves, and record each approved lesson as `record-lessons` describes.
 
