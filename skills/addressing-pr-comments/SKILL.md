@@ -20,28 +20,29 @@ Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to 
 Fetch the pull request and its threads on every run, including a pull request this session handled before: feedback arrives between runs, so earlier results and memory are stale.
 
 ```bash
-gh pr view <number> -R <owner>/<repo> --json author,state,baseRefName,headRefName,url,body,comments,commits,closingIssuesReferences,reviewRequests
+gh pr view <number> -R <owner>/<repo> --json author,state,baseRefName,headRefName,url,body,commits,closingIssuesReferences,reviewRequests
 ```
 
 This skill serves the author. When `author.login` differs from `gh api user --jq .login`, stop and say so.
 
-## 2. Fetch the reviews and threads
+## 2. Fetch the feedback
 
-Run the two queries that sit next to this file, `reviews.graphql` and `review-threads.graphql`:
+Run the three queries that sit next to this file, `reviews.graphql`, `review-threads.graphql`, and `comments.graphql` (the conversation comments):
 
 ```bash
 gh api graphql --paginate --slurp -F query=@<path-to>/<query>.graphql -F owner=<owner> -F repo=<repo> -F number=<number>
 ```
 
-`--slurp` prints a JSON array with one element per page, and `gh` rejects `--jq` together with it. Save each query's output as `<query>.json` in the scratch folder, and list every review and thread with `summarize.jq`, which also sits next to this file:
+`--slurp` prints a JSON array with one element per page, and `gh` rejects `--jq` together with it. Save each query's output as `<query>.json` in the scratch folder. Two scripts next to this file read the saved output, and take the same arguments:
 
 ```bash
-jq -r -n --arg author <author login> --slurpfile reviews <scratch>/reviews.json --slurpfile threads <scratch>/review-threads.json -f <path-to>/summarize.jq
+jq -r -n --arg author <author login> --slurpfile reviews <scratch>/reviews.json --slurpfile threads <scratch>/review-threads.json --slurpfile comments <scratch>/comments.json -f <path-to>/summarize.jq
 ```
 
-It prints one line per review and thread, and leaves out the empty review GitHub files for each of the author's thread replies. A thread's `path` and `line` sit on the thread, not on its comments. Read the comments themselves from the saved output.
+- `summarize.jq` prints one line per review, thread, and conversation comment, and leaves out the empty review GitHub files for each of the author's thread replies. Its `reacted` flag marks feedback the author reacted to.
+- `details.jq` prints every open item in full: each comment's author, time, node `id`, reactions, and body, and for a thread its `path:line`, node `id`, first comment's `databaseId`, and the tail of its diff hunk. Add `--arg url <url>` to print one item.
 
-Done when every page of both queries is read. Flag any thread whose `comments.totalCount` exceeds 100, since only its first 100 comments were read.
+Read the feedback through these scripts rather than writing filters of your own. Done when every page of the three queries is read. Flag any thread whose `comments.totalCount` exceeds 100, since only its first 100 comments were read.
 
 ## 3. Sort the feedback into items
 
@@ -50,7 +51,9 @@ An **item** is one unit of advice: a whole review thread, a review summary with 
 - Skip resolved threads.
 - A review summary with a body that the author submitted, or a thread the author opened, is a **self-review**: actionable, and tagged `self-review`.
 - Skip the author's other comments, except as part of a thread.
+- Skip an `automated` review summary or conversation comment that reports no findings, such as a bot's note that it has no comments.
 - A thread whose last comment is the author's, or a summary or conversation comment the author already answered later in the conversation, is **waiting on reviewer**: list it, take no action. A self-review is never waiting on reviewer.
+- A summary, conversation comment, or thread whose latest feedback the author reacted to (`reacted`), with no feedback after it, is **handled**: list it with the waiting ones, take no action.
 - Every other item is **actionable**.
 
 Tag a thread `outdated` when `isOutdated` is true. Tag an item by its author:
@@ -85,7 +88,7 @@ Put each item in one category:
 | Already addressed | A later commit or edit handles it                                                            | Reply citing that commit or edit                                              |
 | Follow-up         | Valid, but outside this pull request                                                         | Draft an issue, reply linking it                                              |
 | Clarify           | The intent is ambiguous                                                                      | Ask the reviewer what they mean                                               |
-| Acknowledge       | It asks for nothing: an approval, a summary with no findings, or a point a thread settled    | React, with no reply and no re-review                                         |
+| Acknowledge       | It asks for nothing: an approval, or a point a thread settled                                | React, with no reply and no re-review                                         |
 
 When an Answer depends on a run not yet made, such as a workflow dispatch, list the run in the advice as an action of its own, and draft the reply once its result is in.
 
@@ -101,14 +104,14 @@ Number the items and group them by category, in the table's order. For each item
 - `path:line`, its tags, and the reviewer's ask in one line.
 - The other occurrences step 4 found of a flagged pattern, so the user can bring them into scope or into a Follow-up.
 - The recommended action, and the draft reply. Write each reply as concisely as a review comment: answer the point in a sentence or two, and leave `<sha>` as a placeholder where a commit will be cited.
-- The reaction to the comment the reply answers, when one matches the response: `THUMBS_UP`, `THUMBS_DOWN`, `LAUGH`, `HOORAY`, `CONFUSED`, `HEART`, `ROCKET`, or `EYES`. Approving the item approves its reaction.
+- The reaction to the comment the reply answers: `THUMBS_UP` for a Fix, Already addressed, or Acknowledge item; `EYES` or none for an Answer or Clarify; none for a Push back unless the user asks for one. Approving the item approves its reaction.
 - For a Fix in the code, the draft commit message, in the commits step 8 describes.
 - For a Fix outside the code, the draft edit: the new title, the new description, or the changed part of the linked issue. Its reply cites the edit in place of a `<sha>`.
 - For a Follow-up, the draft issue: its title, its body, and every field the repository's issue process sets, such as the type, labels, and project fields.
 
 A `self-review` item gets no draft reply or reaction unless the user asks for one. An Acknowledge item takes one line: its link and the reaction.
 
-List the waiting-on-reviewer items after the groups, one line each. End with the planned re-review: the login of each reviewer with a Fix item, other than `automated` and `self-review` items, unless their latest review approves and their Fix items push no commits. Leave out a reviewer whose review request is still open (`reviewRequests`, through a team too), and say why. An `agent` reviewer's re-review is a review run under that account, which the agent instructions describe: plan it as that, for the user to start. Approving a reviewer's Fix approves requesting their review again once it lands.
+List the waiting-on-reviewer and handled items after the groups, one line each. End with the planned re-review: the login of each reviewer with a Fix item, other than `automated` and `self-review` items, unless their latest review approves and their Fix items push no commits. Leave out a reviewer whose review request is still open (`reviewRequests`, through a team too), and say why. An `agent` reviewer's re-review is a review run under that account, which the agent instructions describe: plan it as that, for the user to start. Approving a reviewer's Fix approves requesting their review again once it lands.
 
 Ask the user which items to act on, and in the same question whether to commit and push the drafted commits once the checks pass. When a Fix changes code and no worktree holds the head branch, ask there too where to work, offering the places step 6 names. They may approve any subset by number, change an item's category or wording, or approve everything. Items they leave out stay untouched; when an answer is ambiguous, ask again. Stop here until the user answers.
 
@@ -155,7 +158,7 @@ Fill each `<sha>` placeholder with the short SHA of the pushed commit. When a re
 For each approved item, in order, as one chain that stops at the first failure, so a thread is resolved only after its reply posts. A `NOT_FOUND` right after a push usually means GitHub has not caught up: fetch the threads again (step 2) and retry once before treating the comment as gone.
 
 1. **File the issue** for a Follow-up item with `gh issue create -R <owner>/<repo> --title <title> --body-file <file>`, set the fields its draft names, and read them back to confirm each one took. A field such as a class of service may be an issue field rather than a project field. Put the issue's link in the reply.
-2. **React** to the comment the reply answers, or to an Acknowledge item, with the reaction the advice listed for it, and with none when it listed none. Pass the node `id` of the comment or review from step 1 or 2:
+2. **React** to the comment the reply answers, or to an Acknowledge item, with the reaction the advice listed for it, and with none when it listed none. Pass the node `id` of the comment or review from step 2:
 
    ```bash
    gh api graphql -f query='mutation($id: ID!, $c: ReactionContent!) { addReaction(input: {subjectId: $id, content: $c}) { reaction { content } } }' -f id=<node-id> -f c=<reaction>
