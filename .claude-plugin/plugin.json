@@ -13,7 +13,7 @@
     "skills": [
         "./skills/addressing-pr-comments",
         "./skills/cleaning-up-merged-pr",
-        "./skills/implementing-issue",
+        "./skills/implement",
         "./skills/record-lessons",
         "./skills/reviewing-changes",
         "./skills/updating-pr-branch"
