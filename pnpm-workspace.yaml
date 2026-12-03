@@ -40,7 +40,7 @@ catalogs:
         prettier: ~3.10.1
         prettier-plugin-organize-imports: ~4.3.0
     typescript:
-        typescript: ~6.0.3
+        typescript: ~7.0.2
     vitest:
         "@vitest/coverage-v8": ~5.1.2
         "@vitest/ui": ~5.1.2
