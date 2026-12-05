@@ -32,6 +32,7 @@ After the draft, list for the user:
 - The findings dropped by vote, one line each with its claim and `path:line`, so the user can restore one.
 - The findings marked unverified, each with the measurement that would settle it and what it needs.
 - The paths the browser could not reach, each with the setting that hid it and the local backend or own environment that would reach it.
+- On someone else's pull request, the gaps in its title, labels, or template, which go to the user rather than into the draft.
 - The Suggestions and Nits you left out of the draft, one line each with its reason. Offer the left-out Nits as one grouped yes or no.
 - The checks skipped because they passed in the pull request's CI on `headRefOid`, or because the repository does not have them.
 - The workflows that did not run on `headRefOid`, each with the condition that kept it off and what would start it, such as adding a label. Offer to start one only when its tests cover the change; that writes to the pull request, so it waits for the user's yes. On someone else's pull request, offer instead the label that starts it, or a one-sentence comment asking the author to. Once a workflow you started finishes, take its result as CI's and redraft.
