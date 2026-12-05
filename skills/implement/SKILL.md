@@ -1,7 +1,7 @@
 ---
 name: implement
 description: "Implement a GitHub issue or a change you describe, up to an open draft pull request, guided by lessons from earlier review feedback."
-argument-hint: "[<number> | <url> | <owner>/<repo>#<number> | <description>]"
+argument-hint: "[<number> | <url> | <owner>/<repo>#<number> | <key> | <description>]"
 disable-model-invocation: true
 ---
 
@@ -15,15 +15,15 @@ Load the `record-lessons` skill: it says where lessons live, how they read, and 
 
 ## 1. Pick up the work
 
-Read the argument. A number names an issue in the current repository (`gh repo view --json owner,name`), and a URL or `<owner>/<repo>#<number>` names an issue in its own. Any other text is the request. With no argument, take the request from the conversation; when the conversation holds no clear goal, ask the user to describe the change, and take an issue in its place when they name one.
+Read the argument. A number names an issue in the current repository (`gh repo view --json owner,name`), and a URL or `<owner>/<repo>#<number>` names an issue in its own. A tracker key, such as `ABC-123`, names an issue in the tracker the agent instructions name: read it through that tracker's tools, such as its MCP server. Any other text is the request. With no argument, take the request from the conversation; when the conversation holds no clear goal, ask the user to describe the change, and take an issue in its place when they name one.
 
-With an issue, read its state:
+With a GitHub issue, read its state:
 
 ```bash
 gh issue view <number> -R <owner>/<repo> --json state,title,body,assignees,labels,comments,url
 ```
 
-Stop and say so when the issue is closed. Ask before taking an issue assigned to someone else. Pick it up as the issue process in effect says; by default, assign it to the account that commits the work.
+With a tracker issue, read the same fields through the tracker's tools. Stop and say so when the issue is closed. Ask before taking an issue assigned to someone else. Pick it up as the issue process in effect says; by default, assign it to the account that commits the work.
 
 ## 2. Read the work
 
@@ -49,7 +49,7 @@ Done when each lesson and clause is met, or its gap is written down for the pull
 
 ## 6. Draft
 
-Draft the commits and the pull request as the instructions in effect say, and propose each noted correction as a lesson, as `record-lessons` describes. By default, the description says what changed and why, and how it was tested. With an issue, it ends with `Closes #<number>`, or `Refs: #<number>` for a slice that leaves the issue open.
+Draft the commits and the pull request as the instructions in effect say, and propose each noted correction as a lesson, as `record-lessons` describes. By default, the description says what changed and why, and how it was tested. With an issue, it ends with `Closes #<number>`, or `Refs: #<number>` for a slice that leaves the issue open; a tracker issue is referenced by its key, as the instructions in effect say.
 
 Present the drafts and wait for approval. Commit what the user approves, and record each approved lesson as `record-lessons` describes.
 

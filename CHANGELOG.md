@@ -35,6 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` commits two items that change the same line separately, staging the file as saved after each item.
 - `addressing-pr-comments` checks the factual claims in its own drafts, files a follow-up where the agent instructions say issues go, and lists each follow-up left unfiled.
 - `addressing-pr-comments` offers the unreviewed pull request stacked above as the home for a Fix whose push would cost an approval.
+- `implement` takes a tracker key, such as `ABC-123`, and reads the issue through the tracker your agent instructions name.
 
 ### Changed
 
