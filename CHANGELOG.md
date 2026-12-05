@@ -62,6 +62,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` rebases a stack one branch at a time, bottom first, each in its own worktree, since `git rebase --update-refs` cannot move a branch another worktree holds.
 - `updating-pr-branch` merges the fetched remote base directly when another worktree has the base branch checked out, instead of moving that worktree's branch.
 - `addressing-pr-comments` and `implement` run checks and commits through the toolchain the repository pins, so commit hooks find its tools, and `addressing-pr-comments` installs dependencies in an existing worktree that has none.
+- `addressing-pr-comments` formats the changed files before it splits them into per-item patches, and checks every file it restores after a trial edit, ignored files included.
 
 ## [2.1.0] - 2026-12-02
 
