@@ -55,6 +55,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `cleaning-up-merged-pr` removes a worktree in the background, names ignored folders the removal deletes other than dependency folders, and waits out a removal still in progress instead of asking.
 - `reviewing-changes` reads your personal lessons on your own pull requests when a review account posts the review.
 - `reviewing-changes` reads a repository skill stored as a symlink from its target on the base branch.
+- `addressing-pr-comments` rebases a stack one branch at a time, bottom first, each in its own worktree, since `git rebase --update-refs` cannot move a branch another worktree holds.
 
 ## [2.1.0] - 2026-12-02
 
