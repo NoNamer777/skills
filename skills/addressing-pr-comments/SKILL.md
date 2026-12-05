@@ -106,6 +106,8 @@ Done when every actionable item has a category backed by what you read, every fl
 
 When `mergeable` is `CONFLICTING`, open the advice with the conflict: CI does not run on the pull request until it is resolved. Recommend resolving it with `/updating-pr-branch` before any Fix is pushed, since its merge keeps the reviewers' place.
 
+When the description or a review names a base other than `baseRefName`, the pull request was likely stacked and retargeted once its base merged, by GitHub or a repository workflow, and it may now conflict. Name the new base in the advice, and treat the stack wording as a claim step 4 checks.
+
 Number the items and group them by category, in the table's order. For each item give:
 
 - Its link: a comment's `url`, or for a review summary the `url` from `reviews.graphql`.
