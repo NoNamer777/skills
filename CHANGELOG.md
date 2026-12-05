@@ -46,6 +46,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `cleaning-up-merged-pr` updates the default branch and prunes the deleted branch's remote-tracking ref before `git branch -d`, which no longer refuses or warns after an ordinary merge.
 - `cleaning-up-merged-pr` removes a worktree in the background, names ignored folders the removal deletes other than dependency folders, and waits out a removal still in progress instead of asking.
 - `reviewing-changes` reads your personal lessons on your own pull requests when a review account posts the review.
+- `reviewing-changes` reads a repository skill stored as a symlink from its target on the base branch.
 
 ## [2.1.0] - 2026-12-02
 
