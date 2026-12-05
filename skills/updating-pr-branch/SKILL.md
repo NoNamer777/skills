@@ -103,7 +103,7 @@ When the push is rejected because the remote head moved, run `git pull --no-reba
 
 ## 8. Watch the push
 
-Watch the checks on the pushed merge commit until they finish:
+First wait until GitHub lists runs for the merge commit (`gh run list -R <owner>/<repo> --commit <sha>`), checking every 10 seconds for up to 2 minutes, since a watch started earlier reads the previous commit's checks or none. When none appear, say so and skip the watch. Retry a `gh` command that fails on a network error, such as a timeout or a reset connection, once before reporting it. Then watch the checks on the pushed merge commit until they finish:
 
 ```bash
 gh pr checks <number> -R <owner>/<repo> --watch

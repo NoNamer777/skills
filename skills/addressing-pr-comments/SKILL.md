@@ -203,7 +203,7 @@ gh pr edit <number> -R <owner>/<repo> --add-reviewer <login>,<login>
 
 ## 11. Watch the push
 
-Skip this step when nothing was pushed. Watch the checks on the pushed commit until they finish:
+Skip this step when nothing was pushed. First wait until GitHub lists runs for the pushed commit (`gh run list -R <owner>/<repo> --commit <sha>`), checking every 10 seconds for up to 2 minutes, since a watch started earlier reads the previous commit's checks or none. When none appear, say so and skip the watch. Retry a `gh` command that fails on a network error, such as a timeout or a reset connection, once before reporting it. Then watch the checks on the pushed commit until they finish:
 
 ```bash
 gh pr checks <number> -R <owner>/<repo> --watch
