@@ -53,7 +53,7 @@ gh api repos/<owner>/<repo>/pulls/<number>/reviews --input <file>
 
 The file holds `commit_id` (`headRefOid`), `event`, `body`, and `comments`, each comment with `path`, `line`, `side`, and `body`, plus `start_line` and `start_side` for a range. The label opens each `body`, since GitHub has no severity field. `event` is `APPROVE`, `REQUEST_CHANGES`, or `COMMENT`.
 
-On the user's own pull request, GitHub rejects `APPROVE` and `REQUEST_CHANGES`, so submit `COMMENT` and say that the verdict stays advice.
+When `author.login` equals the login that posts (step 1), GitHub rejects `APPROVE` and `REQUEST_CHANGES`, so submit `COMMENT` and say that the verdict stays advice.
 
 Then resolve the threads the user approved in step 6, from the same account. When their answer said nothing about the threads step 6 offered, ask once after the post. When the user asks, also reply to a thread or resolve another, each reply approved as a draft first. Reply to a thread's first comment, to a summary or conversation comment with a new comment that quotes the point (`gh api repos/<owner>/<repo>/issues/<number>/comments -F body=@<file>`), and resolve a thread by its `id` from step 3:
 
