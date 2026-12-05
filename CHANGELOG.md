@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `reviewing-changes` keeps steps 4 to 8 and its re-review rules in reference files, which it reads in full when each step starts, so a session resumed after compaction still has them.
+
 ### Fixed
 
 - `reviewing-changes` removes its scratch folders on macOS, where `/tmp` is a symlink, and checks that none are left.
