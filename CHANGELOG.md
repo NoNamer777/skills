@@ -66,6 +66,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` and `implement` run checks and commits through the toolchain the repository pins, so commit hooks find its tools, and `addressing-pr-comments` installs dependencies in an existing worktree that has none.
 - `addressing-pr-comments` formats the changed files before it splits them into per-item patches, and checks every file it restores after a trial edit, ignored files included.
 - `addressing-pr-comments` checks that every Fix has a commit draft before it asks, and drafts replies with an `<issue>` placeholder for a Follow-up issue not yet filed.
+- `addressing-pr-comments` reads a linked issue again right before editing it, so an edit made in the meantime survives.
 
 ## [2.1.0] - 2026-12-02
 
