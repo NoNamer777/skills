@@ -53,7 +53,7 @@ gh pr view <number> -R <owner>/<repo> --json author,state,title,body,url,baseRef
 gh api repos/<owner>/<repo>/pulls/<number> --jq .author_association
 ```
 
-The second command reads `authorAssociation`, which `gh pr view` has no field for.
+The second command reads `authorAssociation`, which `gh pr view` has no field for. After every `gh pr view`, `gh pr checks`, and `gh api`, not only a `--watch`, `gh` may print a hint on stderr to try `gh event listen`: ignore the hint, and keep stderr visible, since it also carries `gh`'s errors.
 
 Stop and say why when `state` is not `OPEN`, and remove the pull request's state file if one is left, with the worktree it records, as step 8 describes. When `mergeable` is `CONFLICTING`, say so, and name the conflicting files in the summary. A finding that holds only once the base is merged in is still a finding of this change; it is measured in a scratch clone with the base merged in. Reading and drafting use the user's own account. A separate account for reviews comes from the user's own instructions, or from the repository's when the user confirms it here; step 7 switches to it just before posting, and back right after. Note whether `author.login` equals the login that will post: the review account when one is named, else the result of `gh api user --jq .login`. The user may review their own pull request, which changes only how step 7 posts.
 
@@ -205,7 +205,7 @@ After the draft, list for the user:
 - The Suggestions and Nits you left out of the draft, one line each with its reason.
 - The checks skipped because they passed in the pull request's CI on `headRefOid`, or because the repository does not have them.
 - The workflows that did not run on `headRefOid`, each with the condition that kept it off and what would start it, such as adding a label. Offer to start one only when its tests cover the change; that writes to the pull request, so it waits for the user's yes. On someone else's pull request, offer instead the label that starts it, or a one-sentence comment asking the author to. Once a workflow you started finishes, take its result as CI's and redraft.
-- The checks still pending on `headRefOid`, each with how long its last completed run took, and an offer to wait for them (`timeout <seconds> gh pr checks <number> -R <owner>/<repo> --watch`) and redraft on their result, or to post now. Ignore the hint `gh` prints on stderr to try `gh event listen`. Start that watch in the background while you present the draft, where the harness allows. When the verdict is Approve, say that it rests on those checks passing.
+- The checks still pending on `headRefOid`, each with how long its last completed run took, and an offer to wait for them (`timeout <seconds> gh pr checks <number> -R <owner>/<repo> --watch`) and redraft on their result, or to post now. Start that watch in the background while you present the draft, where the harness allows. When the verdict is Approve, say that it rests on those checks passing.
 - The unresolved review threads whose fix holds on `headRefOid` (step 3), each with who opened it and the commit that fixes it. Offer to resolve them after the post; resolving waits for the user's yes per thread.
 - The unresolved threads the author declined with a reason that holds, as a second group, each with the evidence for the reason. Offer to resolve them too; a yes to resolving all threads covers both groups.
 
