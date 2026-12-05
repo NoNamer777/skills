@@ -25,7 +25,7 @@ Fetch the pull request and its threads on every run, including a pull request th
 gh pr view <number> -R <owner>/<repo> --json author,state,baseRefName,headRefName,url,body,commits,closingIssuesReferences,reviewRequests,mergeable,mergeStateStatus
 ```
 
-This skill serves the author. When `author.login` differs from `gh api user --jq .login`, stop and say so.
+This skill serves the author. When `author.login` differs from `gh api user --jq .login`, stop and say so. When `state` is `MERGED`, say so, and end the run by suggesting `/cleaning-up-merged-pr <number>`: only the user can start it, and it runs checks that cleaning up by hand skips.
 
 ## 2. Fetch the feedback
 

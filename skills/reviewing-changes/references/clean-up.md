@@ -1,6 +1,6 @@
 # 8. Clean up
 
-Before you report on the pull request or remove anything, read its state (`gh pr view <number> -R <owner>/<repo> --json state,mergedAt`) and report it.
+Before you report on the pull request or remove anything, read its state (`gh pr view <number> -R <owner>/<repo> --json state,mergedAt`) and report it. When it has merged, end the run by suggesting `/cleaning-up-merged-pr <number>` for the rest of the local work on it, such as the user's own branch and the main checkout. Only the user can start it, and it runs checks that cleaning up by hand skips.
 
 Keep the state file while the pull request is open, whatever the verdict and whether or not the worktree stays, so a re-review starts from what earlier rounds settled. Before you remove it, report from it what the review leaves open: each Suggestion and Nit left out of every draft and never offered, and each follow-up named but never offered. Report too the commits pushed after the last reviewed head (`git log --oneline <reviewed commit>..<headRefOid>`), which no review covered. Keep the evidence of each observation the user has not filed yet, in a file of its own beside the state file (`reviewing-changes-<repo>-<number>-observations.md`), and name its path. Then remove the state file without asking, and say so, once the pull request has merged or closed, when the user decides to post nothing, and for local changes once step 6 presents the findings. Otherwise name its path, which step 1 of a later run removes once the pull request is no longer open.
 

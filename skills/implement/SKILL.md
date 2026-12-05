@@ -57,6 +57,6 @@ Present the drafts and wait for approval. Commit what the user approves, and rec
 
 Push the branch and open the pull request as a draft. In the Claude desktop app, bind it to the session with the `ccd_pr` tools.
 
-Report the pull request's URL, the checks you ran, the lessons you added, and the slices still to come. Suggest reviewing it with `/reviewing-changes`.
+Report the pull request's URL, the checks you ran, the lessons you added, and the slices still to come. Suggest reviewing it with `/reviewing-changes`, and once it merges, cleaning up with `/cleaning-up-merged-pr <number>`. Only the user can start either, and the clean-up runs checks that cleaning up by hand skips.
 
 A correction after the pull request opens becomes a lesson the same way: propose it, and once approved, push its commit and update the description to cover it.
