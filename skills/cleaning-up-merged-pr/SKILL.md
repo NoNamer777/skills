@@ -17,7 +17,7 @@ Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to 
 gh pr view <number> -R <owner>/<repo> --json state,mergedAt,url,body,baseRefName,headRefName,headRefOid,closingIssuesReferences
 ```
 
-Go on when `state` is `MERGED`. When it is `OPEN`, stop and say so. When it is `CLOSED` without a merge, the branch may hold work that exists nowhere else: say so, and remove nothing until the user confirms.
+Go on when `state` is `MERGED`. When it is `OPEN`, stop and say so. When it is `CLOSED` without a merge, the branch may hold work that exists nowhere else: say so, and remove nothing until the user confirms. When the pull request belongs to a stack, clean up the stack as [Stacks](#stacks) describes.
 
 ## 2. Find the worktree and the branch
 
@@ -72,3 +72,9 @@ List the repository's other worktrees (`git worktree list --porcelain`) and loca
 ## 8. Report
 
 Report what was removed and what stays, with the reason each stays, the main checkout's state, and each linked issue's state, and the post-merge steps run or left to the user.
+
+## Stacks
+
+A pull request belongs to a **stack** when its base is not the default branch, or when another pull request is based on its head (`gh pr list -R <owner>/<repo> --state all --base <headRefName> --json number,state,headRefName`). Once a stacked base merges and its branch is deleted, GitHub retargets each open pull request above it, so also look for local branches built on the merged head: `git branch --contains <headRefOid>`. After a squash merge, such a branch still carries the squashed commits.
+
+Walk down through the pull request of each base branch and up through each pull request based on a head, to both ends of the stack. Clean up every merged pull request in it as steps 2 and 3 describe, and run step 4 once, after the last. Leave each open pull request's worktree and branch in place: name it, say whether GitHub retargeted it, and suggest `/updating-pr-branch <number>`, which merges its new base into it. Name each local branch built on a merged head that has no open pull request, with its commits beyond the default branch, and leave it to the user.
