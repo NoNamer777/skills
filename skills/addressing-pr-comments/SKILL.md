@@ -80,7 +80,7 @@ When a reviewer's standing verdict is `APPROVED`, read what a push costs before 
 - **Blocks the merge** when any rule has `require_last_push_approval` true, whatever its `required_approving_review_count`, 0 included: someone other than the pusher must approve the latest push. It does too when `dismiss_stale_reviews_on_push` is true and `required_approving_review_count` is above 0.
 - **Drops the approval** when `dismiss_stale_reviews_on_push` is true and no rule blocks: the merge stays open.
 
-A pushed Fix also leaves behind each pull request stacked on this one (`gh pr list -R <owner>/<repo> --state open --base <headRefName> --json number,headRefName,isDraft,reviews`), and a rewritten commit forces each one to rebase. When any of these applies, the advice names the cost, so a Nit can be weighed against it.
+A pushed Fix also leaves behind each pull request stacked on this one (`gh pr list -R <owner>/<repo> --state open --base <headRefName> --json number,headRefName,isDraft,reviews`), and a rewritten commit forces each one to rebase. When any of these applies, the advice names the cost, so a Nit can be weighed against it. When a push would cost an approval and a pull request stacked on this one has no review yet, offer that one as the home for the Fix, so this pull request keeps its approval.
 
 Put each item in one category:
 
