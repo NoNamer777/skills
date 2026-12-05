@@ -73,6 +73,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` reads a linked issue again right before editing it, so an edit made in the meantime survives.
 - `updating-pr-branch` holds the merge commit only for edits staged into it, unticks a stale test plan item before the push, and reruns and ticks it again after, naming the base it ran against.
 - `updating-pr-branch` keeps the files a run writes, such as a description body, in a scratch folder of its own and removes it at the end.
+- `addressing-pr-comments` breaks each operand of a condition separately before a reply claims tests guard it.
 
 ## [2.1.0] - 2026-12-02
 
