@@ -117,7 +117,7 @@ Number the items and group them by category, in the table's order. For each item
 - The reaction to the comment the reply answers: `THUMBS_UP` for a Fix, Already addressed, or Acknowledge item; `EYES` or none for an Answer or Clarify; none for a Push back unless the user asks for one. Approving the item approves its reaction.
 - For a Fix in the code, the draft commit message, in the commits step 8 describes.
 - For a Fix outside the code, the draft edit: the new title, the new description, or the changed part of the linked issue. Its reply cites the edit in place of a `<sha>`.
-- For a Follow-up, the draft issue: its title, its body, and every field the repository's issue process sets, such as the type, labels, and project fields.
+- For a Follow-up, the draft issue: where it goes, as the agent instructions say issues go (another repository or a tracker, say), its title, its body, and every field the repository's issue process sets, such as the type, labels, and project fields.
 - For an item that teaches a lesson, the draft lesson as `record-lessons` proposes it, with this pull request as its source, and for a repository lesson the draft `docs:` commit message. Approving the item approves its lesson.
 
 A `self-review` item gets no draft reply or reaction unless the user asks for one. An Acknowledge item takes one line: its link and the reaction.
@@ -126,7 +126,7 @@ List the waiting-on-reviewer and handled items after the groups, one line each. 
 
 When a Fix pushes commits and pull requests are stacked on this one (step 4), plan the stack update: rebase each stacked draft with no reviews onto the new head, and merge the new head into each reviewed one through `/updating-pr-branch`. Offer to update the stack once this pull request merges instead, so a review round does not force-push the whole stack; GitHub may even rebase the stack itself on the merge. Updating now stays the default.
 
-Before you ask, check that every Fix that changes the repository has a commit draft, or names the commit it shares with another item. Ask the user which items to act on, and in the same question whether to commit and push the drafted commits once the checks pass, and whether to update the stack as planned, now or after the merge. When a Fix changes code and no worktree holds the head branch, ask there too where to work, offering the places step 6 names. They may approve any subset by number, change an item's category or wording, or approve everything. Items they leave out stay untouched; when an answer is ambiguous, ask again. Stop here until the user answers.
+Before you ask, check that every Fix that changes the repository has a commit draft, or names the commit it shares with another item. Check each factual claim in your own drafts too, the replies, commit messages, and description edits, against what it rests on, as step 4 checks a reviewer's. Ask the user which items to act on, and in the same question whether to commit and push the drafted commits once the checks pass, and whether to update the stack as planned, now or after the merge. When a Fix changes code and no worktree holds the head branch, ask there too where to work, offering the places step 6 names. They may approve any subset by number, change an item's category or wording, or approve everything. Items they leave out stay untouched; when an answer is ambiguous, ask again. Stop here until the user answers.
 
 ## 6. Check the branch
 
@@ -193,7 +193,7 @@ For each approved item, in order, as one chain that stops at the first failure, 
    gh api graphql -f query='mutation($id: ID!) { resolveReviewThread(input: {threadId: $id}) { thread { isResolved } } }' -f id=<thread-id>
    ```
 
-A `self-review` item skips the reaction and the reply unless the user approved one, and an Acknowledge item skips the reply. Done when every approved item has its reply or reaction posted.
+A `self-review` item skips the reaction and the reply unless the user approved one, and an Acknowledge item skips the reply. Done when every approved item has its reply or reaction posted. List each Follow-up left unfiled in the final report, so it is not lost.
 
 ## 10. Request a re-review
 

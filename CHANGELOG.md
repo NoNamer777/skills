@@ -33,6 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` asks before running tests against a shared environment, and offers one rerun for a test that fails in a step the change cannot reach.
 - `addressing-pr-comments` gives a change to build, task-runner, or CI config no automatic rerun, and after a passing rerun drafts a comment on the issue that tracks the flaky test, or a new issue.
 - `addressing-pr-comments` commits two items that change the same line separately, staging the file as saved after each item.
+- `addressing-pr-comments` checks the factual claims in its own drafts, files a follow-up where the agent instructions say issues go, and lists each follow-up left unfiled.
 
 ### Changed
 
