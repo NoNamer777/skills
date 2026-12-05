@@ -35,6 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `reviewing-changes` sizes a re-review by lines changed with whitespace ignored, reviews small fixes and lesson commits for raised points itself, and checks each fix's twins and the author's mutation claims.
 - `reviewing-changes` checks findings harder: one concrete risk each, ties shown rather than assumed, named fixes that exist, and unvoted findings checked against the checks' results. A low-impact wording error in documentation is a Suggestion, and gaps in the title, labels, or template of someone else's pull request go to you rather than into the draft.
 - `reviewing-changes` reports a failure unrelated to the change as an observation, apart from the findings, with an offer to file an issue, rather than as an unvoted Suggestion.
+- `record-lessons` writes sources in the format a lessons file already uses, and words a lesson commit like the repository's earlier ones.
 
 ### Fixed
 
