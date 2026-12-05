@@ -36,6 +36,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` checks the factual claims in its own drafts, files a follow-up where the agent instructions say issues go, and lists each follow-up left unfiled.
 - `addressing-pr-comments` offers the unreviewed pull request stacked above as the home for a Fix whose push would cost an approval.
 - `implement` takes a tracker key, such as `ABC-123`, and reads the issue through the tracker your agent instructions name.
+- `implement` plans with the approaches that fit and a recommendation, follows how the repository already does the same thing, and says when the working tree already holds the change or when the change meets none of the issue's criteria.
 
 ### Changed
 

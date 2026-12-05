@@ -27,13 +27,13 @@ With a tracker issue, read the same fields through the tracker's tools. Stop and
 
 ## 2. Read the work
 
-For an issue, read its body and comments, its acceptance criteria, its parent and linked issues, and the documents it links. For a request, read the conversation and the documents it links, and turn the request into acceptance criteria: statements you can check against the change. Read the agent instructions and the lessons either way. Then size the work: when it needs more than one pull request, cut a slice plan as the instructions in effect say. This run implements the first slice that has not merged yet; later runs pick up the next.
+For an issue, read its body and comments, its acceptance criteria, its parent and linked issues, and the documents it links. For a request, read the conversation and the documents it links, and turn the request into acceptance criteria: statements you can check against the change. Read the agent instructions and the lessons either way. Find how the repository already does the same kind of thing, such as its test helpers, its names, and its issue title style, so the change follows it. When the change meets none of an issue's acceptance criteria, such as groundwork the issue does not name, treat it as a request with criteria of its own that refers to the issue. When the working tree already holds the change, such as edits made earlier in the conversation, check that its base is still the latest default branch before you carry it onto the branch. Then size the work: when it needs more than one pull request, cut a slice plan as the instructions in effect say. This run implements the first slice that has not merged yet; later runs pick up the next.
 
 Done when you can name each acceptance criterion this run meets and each lesson that bears on the change.
 
 ## 3. Plan
 
-Present a short plan: the approach, the files to change, the tests to add, and the lessons that apply. For a request, list its acceptance criteria, so approving the plan confirms them. For sliced work, add the slice plan and the slice this run implements. Make the first edit only once the user approves the plan.
+Present a short plan: the approaches that fit, with the one you recommend and why, the files to change, the tests to add, the existing patterns the change follows, and the lessons that apply. Say when the working tree already holds the change, and when the change meets none of the issue's acceptance criteria, so its description ends with `Refs:`. For a request, list its acceptance criteria, so approving the plan confirms them. For sliced work, add the slice plan and the slice this run implements. Make the first edit only once the user approves the plan.
 
 ## 4. Make the change
 
