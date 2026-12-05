@@ -17,10 +17,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `cleaning-up-merged-pr` cleans up every merged pull request of a stack, points each open one, retargeted or not, to `/updating-pr-branch`, and names local branches built on a squash-merged head.
 - `updating-pr-branch` updates a pull request that GitHub retargeted once the one below it merged, and drafts removing the stack wording from its description.
 - `addressing-pr-comments` notices a stacked pull request whose base merged after the review, names the new base, and checks the stack wording in the description.
+- `reviewing-changes` recommends a short Approve that names what settled each point once a round settles them all, covers a standing approval on an older commit and a standing comment-only review, and lists only blocking open points on an Approve.
+- `reviewing-changes` records a gap you accept as unassessed, so later rounds can still approve and name it.
 
 ### Changed
 
 - `reviewing-changes` keeps steps 4 to 8 and its re-review rules in reference files, which it reads in full when each step starts, so a session resumed after compaction still has them.
+- `reviewing-changes` says a push costs one approval however many Suggestions it applies, that a description-only fix costs none, and offers left-out Nits as one grouped yes or no.
 
 ### Fixed
 
