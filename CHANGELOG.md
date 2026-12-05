@@ -29,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `reviewing-changes` reports data a browser test's delete only moved to a trash and offers to purge it, says whether a changed setting is shared, opens its anchor tab at the preview so a sign-in comes up early, and tries a code read and every preview before calling a claim unverified.
 - `record-lessons` suggests moving a lesson into `AGENTS.md` or `CONTRIBUTING.md` once it has five sources.
 - `addressing-pr-comments` and `updating-pr-branch` propose a reset when a diverged branch's local commits all match the rebased remote, instead of stopping.
+- `addressing-pr-comments` offers to update a stack after the pull request merges, rather than force-push the whole stack each review round.
 
 ### Changed
 
