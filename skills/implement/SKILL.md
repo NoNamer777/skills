@@ -33,7 +33,7 @@ Done when you can name each acceptance criterion this run meets and each lesson 
 
 ## 3. Plan
 
-Present a short plan: the approaches that fit, with the one you recommend and why, the files to change, the tests to add, the existing patterns the change follows, and the lessons that apply. Say when the working tree already holds the change, and when the change meets none of the issue's acceptance criteria, so its description ends with `Refs:`. For a request, list its acceptance criteria, so approving the plan confirms them. For sliced work, add the slice plan and the slice this run implements. Make the first edit only once the user approves the plan.
+Present a short plan: the approaches that fit, with the one you recommend and why, the files to change, the tests to add, the existing patterns the change follows, and the lessons that apply. Say when the working tree already holds the change, and when the change meets none of the issue's acceptance criteria, so its description ends with `Refs:`. For a request, list its acceptance criteria, so approving the plan confirms them. For sliced work, add the slice plan, with each acceptance criterion assigned to the slice that meets it, and the slice this run implements. Make the first edit only once the user approves the plan.
 
 ## 4. Make the change
 
@@ -45,7 +45,7 @@ Done when every check passes, or each failure also fails on the default branch a
 
 ## 5. Check the change
 
-Before you draft anything, check the diff against each lesson that bears on it, and against three clauses of the Blocking definition in step 4 of the `reviewing-changes` skill: a linked issue the change misses or contradicts, new logic without meaningful tests, and documentation the change makes stale. For a request, its approved acceptance criteria stand in for the linked issue. For each docs line the diff adds, name the code or test line behind each claim it makes, and cut or reword a claim that has none. Keep the linked issue in step: draft an update for a criterion the change reshapes, or one that names something that does not exist, and record each gap the change declares in the issue before it closes.
+Before you draft anything, check the diff against each lesson that bears on it, and against three clauses of the Blocking definition in step 4 of the `reviewing-changes` skill: a linked issue the change misses or contradicts, new logic without meaningful tests, and documentation the change makes stale. For a request, its approved acceptance criteria stand in for the linked issue. For sliced work, check the criteria step 3 assigned to this slice, so a criterion no slice owns is caught. For each docs line the diff adds, name the code or test line behind each claim it makes, and cut or reword a claim that has none. Keep the linked issue in step: draft an update for a criterion the change reshapes, or one that names something that does not exist, and record each gap the change declares in the issue before it closes.
 
 Done when each lesson and clause is met, or its gap is written down for the pull request's description.
 
