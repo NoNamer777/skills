@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `cleaning-up-merged-pr` offers to sweep the repository's other worktrees and branches whose pull request merged or closed, or that hold no commits and no pull request.
 - `cleaning-up-merged-pr` reports each linked issue's state and open acceptance criteria, and offers to close one whose criteria are all met, since a merge closes neither a Jira issue nor a GitHub issue the pull request only refers to.
 - `cleaning-up-merged-pr` cleans up every merged pull request of a stack, points each open one, retargeted or not, to `/updating-pr-branch`, and names local branches built on a squash-merged head.
+- `updating-pr-branch` updates a pull request that GitHub retargeted once the one below it merged, and drafts removing the stack wording from its description.
 
 ### Changed
 

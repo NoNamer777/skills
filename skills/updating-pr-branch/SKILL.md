@@ -31,6 +31,8 @@ Stop and say why when `state` is not `OPEN`, or when the head lives in a fork yo
 
 The pull request is **stacked** when its base is not the repository's default branch (`gh repo view -R <owner>/<repo> --json defaultBranchRef`), or when an open pull request is based on its head (`gh pr list -R <owner>/<repo> --state open --base <headRefName>`). Then update the stack as [Stacks](#stacks) describes.
 
+When the pull request below this one merged since this one was opened, GitHub, or a repository workflow, has retargeted this one to that pull request's base, usually the default branch. Its head still carries the merged base's commits, and after a squash merge they differ from the ones the default branch holds. Merge the new base as usual, and in step 5 draft an edit that removes the stack wording from the description, such as a line naming the pull request below or a merge order.
+
 ## 2. Check out the head branch
 
 Work in the worktree that holds the head branch (`git worktree list --porcelain`), the current checkout included. When none does, ask the user where to work and wait for the answer: in a new worktree where the agent instructions place worktrees, or in the current checkout through `gh pr checkout <number>`, which also sets up a fork's remote. When the head branch exists locally (`git branch --list <headRefName>`), add the worktree for it without `-b`: `git worktree add <path> <headRefName>`. Otherwise add it detached (`git worktree add --detach <path>`) and run `gh pr checkout <number> -R <owner>/<repo>` inside it. A new worktree has nothing installed; step 5 installs into it.
