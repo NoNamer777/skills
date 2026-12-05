@@ -45,7 +45,7 @@ Done when every check passes, or each failure also fails on the default branch a
 
 ## 5. Check the change
 
-Before you draft anything, check the diff against each lesson that bears on it, and against three clauses of the Blocking definition in step 4 of the `reviewing-changes` skill: a linked issue the change misses or contradicts, new logic without meaningful tests, and documentation the change makes stale. For a request, its approved acceptance criteria stand in for the linked issue. For sliced work, check the criteria step 3 assigned to this slice, so a criterion no slice owns is caught. For each docs line the diff adds, name the code or test line behind each claim it makes, and cut or reword a claim that has none. Keep the linked issue in step: draft an update for a criterion the change reshapes, or one that names something that does not exist, and record each gap the change declares in the issue before it closes.
+Before you draft anything, check the diff against each lesson that bears on it, and against three clauses of the Blocking definition in step 4 of the `review` skill: a linked issue the change misses or contradicts, new logic without meaningful tests, and documentation the change makes stale. For a request, its approved acceptance criteria stand in for the linked issue. For sliced work, check the criteria step 3 assigned to this slice, so a criterion no slice owns is caught. For each docs line the diff adds, name the code or test line behind each claim it makes, and cut or reword a claim that has none. Keep the linked issue in step: draft an update for a criterion the change reshapes, or one that names something that does not exist, and record each gap the change declares in the issue before it closes.
 
 Done when each lesson and clause is met, or its gap is written down for the pull request's description.
 
@@ -59,7 +59,7 @@ Present the drafts and wait for approval. Commit what the user approves, and rec
 
 Push the branch and open the pull request as a draft. In the Claude desktop app, bind it to the session with the `ccd_pr` tools.
 
-Report the pull request's URL, the checks you ran, the lessons you added, and the slices still to come. Suggest reviewing it with `/reviewing-changes`, and once it merges, cleaning up with `/cleaning-up-merged-pr <number>`. Only the user can start either, and the clean-up runs checks that cleaning up by hand skips.
+Report the pull request's URL, the checks you ran, the lessons you added, and the slices still to come. Suggest reviewing it with `/review`, and once it merges, cleaning up with `/clean-up <number>`. Only the user can start either, and the clean-up runs checks that cleaning up by hand skips.
 
 A correction after the pull request opens becomes a lesson the same way: propose it, and once approved, push its commit and update the description to cover it.
 
