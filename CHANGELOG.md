@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `reviewing-changes` removes its scratch folders on macOS, where `/tmp` is a symlink, and checks that none are left.
+
 ## [2.1.0] - 2026-12-02
 
 ### Added
