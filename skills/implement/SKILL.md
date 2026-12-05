@@ -45,13 +45,13 @@ Done when every check passes, or each failure also fails on the default branch a
 
 ## 5. Check the change
 
-Before you draft anything, check the diff against each lesson that bears on it, and against three clauses of the Blocking definition in step 4 of the `reviewing-changes` skill: a linked issue the change misses or contradicts, new logic without meaningful tests, and documentation the change makes stale. For a request, its approved acceptance criteria stand in for the linked issue.
+Before you draft anything, check the diff against each lesson that bears on it, and against three clauses of the Blocking definition in step 4 of the `reviewing-changes` skill: a linked issue the change misses or contradicts, new logic without meaningful tests, and documentation the change makes stale. For a request, its approved acceptance criteria stand in for the linked issue. For each docs line the diff adds, name the code or test line behind each claim it makes, and cut or reword a claim that has none. Keep the linked issue in step: draft an update for a criterion the change reshapes, or one that names something that does not exist, and record each gap the change declares in the issue before it closes.
 
 Done when each lesson and clause is met, or its gap is written down for the pull request's description.
 
 ## 6. Draft
 
-Draft the commits and the pull request as the instructions in effect say, and propose each noted correction as a lesson, as `record-lessons` describes. By default, the description says what changed and why, and how it was tested. With an issue, it ends with `Closes #<number>`, or `Refs: #<number>` for a slice that leaves the issue open; a tracker issue is referenced by its key, as the instructions in effect say.
+Draft the commits and the pull request as the instructions in effect say, and propose each noted correction as a lesson, as `record-lessons` describes. By default, the description says what changed and why, and how it was tested, naming the test jobs CI runs on the change. Before you present it, check it against the diff: it covers every part of the change, and each testing claim stays within what the tests check. With an issue, it ends with `Closes #<number>`, or `Refs: #<number>` for a slice that leaves the issue open; a tracker issue is referenced by its key, as the instructions in effect say.
 
 Present the drafts and wait for approval. Commit what the user approves, and record each approved lesson as `record-lessons` describes.
 
