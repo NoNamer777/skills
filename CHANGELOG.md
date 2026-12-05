@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `reviewing-changes` removes its scratch folders on macOS, where `/tmp` is a symlink, and checks that none are left.
 - `reviewing-changes` and `cleaning-up-merged-pr` check for processes in a worktree without `pgrep` where it is missing, as in Git Bash on Windows.
 - `reviewing-changes` ignores the `gh event listen` hint after every `gh` read, not only a watch, and keeps `gh`'s errors visible.
+- `reviewing-changes` applies its zsh rules to its own commands too, passes lists as arrays since zsh does not split an unquoted variable, and recommends waiting for pending checks before posting.
 
 ## [2.1.0] - 2026-12-02
 
