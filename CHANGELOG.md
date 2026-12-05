@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `reviewing-changes` records a gap you accept as unassessed, so later rounds can still approve and name it.
 - `reviewing-changes` records each check's local recipe in its check map, the setup steps and the exact command, so a later review runs it without working it out again.
 - `reviewing-changes` checks a lockfile change by the packages it really adds, removes, or re-versions, runs a resolving check for install-time claims, takes a dependency bot's scope from the manifest, and builds what changed tests import even when CI passed.
+- `reviewing-changes` reads CI logs while other jobs still run, and counts a test the change adds or renames as covered by CI only once it finds the test in the job's output.
 
 ### Changed
 
