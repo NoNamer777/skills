@@ -30,6 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `record-lessons` suggests moving a lesson into `AGENTS.md` or `CONTRIBUTING.md` once it has five sources.
 - `addressing-pr-comments` and `updating-pr-branch` propose a reset when a diverged branch's local commits all match the rebased remote, instead of stopping.
 - `addressing-pr-comments` offers to update a stack after the pull request merges, rather than force-push the whole stack each review round.
+- `addressing-pr-comments` asks before running tests against a shared environment, and offers one rerun for a test that fails in a step the change cannot reach.
 
 ### Changed
 
