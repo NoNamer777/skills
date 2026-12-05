@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `cleaning-up-merged-pr` also removes what a `reviewing-changes` review left: its detached worktree and its state file.
+
 ### Changed
 
 - `reviewing-changes` keeps steps 4 to 8 and its re-review rules in reference files, which it reads in full when each step starts, so a session resumed after compaction still has them.

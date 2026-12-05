@@ -23,6 +23,8 @@ Go on when `state` is `MERGED`. When it is `OPEN`, stop and say so. When it is `
 
 Find the worktree that holds `headRefName` in `git worktree list --porcelain`, and the local branch in `git branch --list <headRefName>`. Either may be missing; skip what is.
 
+Also find what a `reviewing-changes` review of the pull request left behind: its state file, `reviewing-changes-<repo>-<number>.md`, in the folder the agent instructions name for notes or else in the git common dir (`git rev-parse --git-common-dir`), and its worktree. That worktree is detached, so it does not show under `headRefName`: take the path the state file records, else a worktree the porcelain list shows `detached` at `headRefOid`. Check and remove it like the head branch's worktree below; its tip is part of what merged when it equals `headRefOid` or is an ancestor of it.
+
 Check that the worktree holds nothing the merge left behind: `git -C <path> status --porcelain` prints nothing, and the branch's tip is part of what merged. That holds when `git merge-base --is-ancestor <headRefName> <remote>/<default branch>` succeeds after a `git fetch --prune <remote>`, or when `git rev-parse <headRefName>` equals `headRefOid`, as after a squash or rebase merge. Check against the default branch (`gh repo view -R <owner>/<repo> --json defaultBranchRef`) rather than `baseRefName`, since a stacked base branch is often deleted once it merges, and the check errors without it. When `baseRefName` is not the default branch and the first check fails, the pull request merged into `<baseRefName>` only: report that its work has not reached the default branch yet. When `<baseRefName>` is gone from the remote too, that work may exist nowhere else: ask before going on. When the tree is not clean or the tip is not part of what merged, list what would be lost, the changed files or `git log --oneline <headRefOid>..<headRefName>`, and ask before going on.
 
 Then check that nothing else uses the worktree: `git worktree list` still lists it, and `pgrep -fl <path>` finds no process in it, another session's included. Where `pgrep` is missing, as in Git Bash on Windows, run `powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object CommandLine -like '*<path>*' | Select-Object ProcessId, CommandLine"`, with the path in Windows form (`cygpath -w <path>`). Ignore the lines for the check itself and the shell that runs it. When a process runs there, name it and leave the worktree.
@@ -45,7 +47,7 @@ Before deleting the branch, update the main checkout as step 4 describes. `git b
 git branch -d <headRefName>
 ```
 
-When `git branch -d` still refuses a branch step 2 found merged, as it does after a squash or rebase merge or while the main checkout is busy, delete it with `git branch -D <headRefName>` and say why. Run `git worktree prune` when the worktree folder was already gone.
+When `git branch -d` still refuses a branch step 2 found merged, as it does after a squash or rebase merge or while the main checkout is busy, delete it with `git branch -D <headRefName>` and say why. Run `git worktree prune` when the worktree folder was already gone. Remove the review's state file once its worktree is gone or there was none, and say so.
 
 Done when the worktree and the branch are gone, or the reason each stays is reported.
 
