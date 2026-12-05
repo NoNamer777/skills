@@ -25,7 +25,7 @@ Find the worktree that holds `headRefName` in `git worktree list --porcelain`, a
 
 Check that the worktree holds nothing the merge left behind: `git -C <path> status --porcelain` prints nothing, and the branch's tip is part of what merged. That holds when `git merge-base --is-ancestor <headRefName> <remote>/<baseRefName>` succeeds after a `git fetch <remote>`, or when `git rev-parse <headRefName>` equals `headRefOid`, as after a squash or rebase merge. When either check fails, list what would be lost, the changed files or `git log --oneline <headRefOid>..<headRefName>`, and ask before going on.
 
-Then check that nothing else uses the worktree: `git worktree list` still lists it, and `pgrep -fl <path>` finds no process in it, another session's included. When a process runs there, name it and leave the worktree.
+Then check that nothing else uses the worktree: `git worktree list` still lists it, and `pgrep -fl <path>` finds no process in it, another session's included. Where `pgrep` is missing, as in Git Bash on Windows, run `powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object CommandLine -like '*<path>*' | Select-Object ProcessId, CommandLine"`, with the path in Windows form (`cygpath -w <path>`). Ignore the lines for the check itself and the shell that runs it. When a process runs there, name it and leave the worktree.
 
 ## 3. Remove the worktree and the branch
 

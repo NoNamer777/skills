@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - `reviewing-changes` removes its scratch folders on macOS, where `/tmp` is a symlink, and checks that none are left.
+- `reviewing-changes` and `cleaning-up-merged-pr` check for processes in a worktree without `pgrep` where it is missing, as in Git Bash on Windows.
 
 ## [2.1.0] - 2026-12-02
 
