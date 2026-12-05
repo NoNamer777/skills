@@ -39,7 +39,7 @@ Work in the worktree that holds the head branch (`git worktree list --porcelain`
 
 The checkout needs a clean working tree: `git status --porcelain` prints nothing. When it is dirty, stop and tell the user rather than stash their work.
 
-Bring the head up to date with its remote: run `git fetch` and read the ahead and behind counts from `git status -sb`. Fast-forward a branch that is only behind with `git merge --ff-only`. Stop and report when it has diverged.
+Bring the head up to date with its remote: run `git fetch` and read the ahead and behind counts from `git status -sb`. Fast-forward a branch that is only behind with `git merge --ff-only`. When it has diverged and `git range-diff @{u}...HEAD` pairs each local commit with an equal one on the remote (`=`), the remote was rebased, and the local commits are stale copies. Propose `git reset --hard @{u}`, and wait for the user's yes. Stop and report any other divergence.
 
 ## 3. Pull the base branch
 
