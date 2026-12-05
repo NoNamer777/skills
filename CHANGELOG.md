@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `reviewing-changes` applies its zsh rules to its own commands too, passes lists as arrays since zsh does not split an unquoted variable, and recommends waiting for pending checks before posting.
 - `addressing-pr-comments` reads approvals from every review, so a pull request whose approver was asked to review again, or a stacked pull request above it, still counts as approved.
 - `updating-pr-branch` reads approvals from every review, so it names a push's cost even after the approver was asked to review again.
+- `updating-pr-branch` lists each approved pull request's push cost with the stack, so one yes covers the whole update.
 
 ## [2.1.0] - 2026-12-02
 

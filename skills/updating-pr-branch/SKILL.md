@@ -93,7 +93,7 @@ When any reviewer's latest review whose state is `APPROVED`, `CHANGES_REQUESTED`
 - **Blocks the merge** when any rule has `require_last_push_approval` true, whatever its `required_approving_review_count`, 0 included: someone other than the pusher must approve the latest push. It does too when `dismiss_stale_reviews_on_push` is true and `required_approving_review_count` is above 0.
 - **Drops the approval** when `dismiss_stale_reviews_on_push` is true and no rule blocks: the merge stays open.
 
-When either applies, name the cost and wait for the user's yes.
+When either applies, name the cost and wait for the user's yes, unless their yes to the stack already covered it ([Stacks](#stacks)).
 
 ```bash
 git push
@@ -113,6 +113,6 @@ Report each failure with its job and the lines of output that show it. A job tha
 
 ## Stacks
 
-Update a stack from the bottom up, so each branch merges a base that is already current. Walk down from this pull request through each open one whose head is the next base, until a base is the default branch, and up through each open one based on the branch above. List the stack to the user, bottom first, and wait for their yes before updating more than the pull request they named.
+Update a stack from the bottom up, so each branch merges a base that is already current. Walk down from this pull request through each open one whose head is the next base, until a base is the default branch, and up through each open one based on the branch above. List the stack to the user, bottom first, with what a push costs (step 7) for each pull request with an approval, and wait for their yes before updating more than the pull request they named. That yes covers each cost listed, so step 7 asks again only for a cost that changed since.
 
 Run steps 2 to 8 for each pull request in that order. Step 3 pulls the default branch only for the lowest one; for each one above, the base is the branch just pushed, already current. A pull request whose head already contains its base needs no merge: go on to the next. Done when every pull request in the stack has its base merged and pushed, or the first stop is reported with the pull requests above it left as they were.
