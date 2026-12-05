@@ -37,7 +37,7 @@ Present a short plan: the approach, the files to change, the tests to add, and t
 
 ## 4. Make the change
 
-Create the branch or worktree as the instructions in effect say; by default, a `<type>/<slug>` branch off the latest default branch. Make the change, with tests for its new logic, and run the checks the repository's CI runs, through its own scripts.
+Create the branch or worktree as the instructions in effect say; by default, a `<type>/<slug>` branch off the latest default branch. Make the change, with tests for its new logic, and run the checks the repository's CI runs, through its own scripts. Resolve the toolchain once first: compare the version each tool reports (`node --version`, `pnpm --version`, and the like) with the repository's pins. Find the invocation that resolves the pinned versions, such as `mise exec --`, and run every check and every `git commit` through it, since the commit hooks call the project's tools too.
 
 Done when every check passes, or each failure also fails on the default branch and you can show it.
 
