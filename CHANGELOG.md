@@ -6,6 +6,80 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-05
+
+### Added
+
+- `clean-up` also removes what a `review` review left: its detached worktree and its state file.
+- `review` reports what a review leaves open before it removes its state file: left-out Suggestions, follow-ups never offered, and commits pushed after the last reviewed head. It keeps the evidence of unfiled observations, deletes the merged local branch its worktree held, and offers to clean up the state files of other merged pull requests.
+- `address-comments` offers the worktree a `review` review left, and puts it on the head branch.
+- `implement`, `review`, and `address-comments` suggest `/clean-up <number>` once a pull request merges.
+- `clean-up` offers to sweep the repository's other worktrees and branches whose pull request merged or closed, or that hold no commits and no pull request.
+- `clean-up` reports each linked issue's state and open acceptance criteria, and offers to close one whose criteria are all met, since a merge closes neither a Jira issue nor a GitHub issue the pull request only refers to.
+- `clean-up` cleans up every merged pull request of a stack, points each open one, retargeted or not, to `/update-branch`, and names local branches built on a squash-merged head.
+- `update-branch` updates a pull request that GitHub retargeted once the one below it merged, and drafts removing the stack wording from its description.
+- `address-comments` notices a stacked pull request whose base merged after the review, names the new base, and checks the stack wording in the description.
+- `review` recommends a short Approve that names what settled each point once a round settles them all, covers a standing approval on an older commit and a standing comment-only review, and lists only blocking open points on an Approve.
+- `review` records a gap you accept as unassessed, so later rounds can still approve and name it.
+- `review` records each check's local recipe in its check map, the setup steps and the exact command, so a later review runs it without working it out again.
+- `review` checks a lockfile change by the packages it really adds, removes, or re-versions, runs a resolving check for install-time claims, takes a dependency bot's scope from the manifest, and builds what changed tests import even when CI passed.
+- `review` reads CI logs while other jobs still run, and counts a test the change adds or renames as covered by CI only once it finds the test in the job's output.
+- `review` also reads the default branch's rules for a stacked pull request, which apply once it is retargeted, and checks each related pull request against the base before blaming a conflict on this one.
+- `review` searches the issues before naming a follow-up or calling a failure new, offers a rerun for a failure that matches a tracked flaky test, and reads another pull request's current head before naming follow-up work on it.
+- `review` writes its sub agents' brief from a template it ships, `brief-template.md`, and allows a short brief for a lone measurement sub agent.
+- `review` measures layouts at a 200% root font size too, which shows overflow the default size hides.
+- `review` reports data a browser test's delete only moved to a trash and offers to purge it, says whether a changed setting is shared, opens its anchor tab at the preview so a sign-in comes up early, and tries a code read and every preview before calling a claim unverified.
+- `record-lessons` suggests moving a lesson into `AGENTS.md` or `CONTRIBUTING.md` once it has five sources.
+- `address-comments` and `update-branch` propose a reset when a diverged branch's local commits all match the rebased remote, instead of stopping.
+- `address-comments` offers to update a stack after the pull request merges, rather than force-push the whole stack each review round.
+- `address-comments` asks before running tests against a shared environment, and offers one rerun for a test that fails in a step the change cannot reach.
+- `address-comments` gives a change to build, task-runner, or CI config no automatic rerun, and after a passing rerun drafts a comment on the issue that tracks the flaky test, or a new issue.
+- `address-comments` commits two items that change the same line separately, staging the file as saved after each item.
+- `address-comments` checks the factual claims in its own drafts, files a follow-up where the agent instructions say issues go, and lists each follow-up left unfiled.
+- `address-comments` offers the unreviewed pull request stacked above as the home for a Fix whose push would cost an approval.
+- `implement` takes a tracker key, such as `ABC-123`, and reads the issue through the tracker your agent instructions name.
+- `implement` plans with the approaches that fit and a recommendation, follows how the repository already does the same thing, and says when the working tree already holds the change or when the change meets none of the issue's criteria.
+- `implement` proves each new test fails without the code it covers, breaking each operand of a condition separately, tests logic wherever it lives, and counts a check that runs no tests as failed.
+- `implement` backs each docs line it adds with code or a test, checks the description against the change, names the CI test jobs that cover it, and keeps the linked issue's criteria in step with the change.
+- `implement` builds, checks, and opens a whole stack in one run when you ask, with drafts approved per slice, and words stacking notes so they still hold once the base merges.
+- `implement` assigns each acceptance criterion to a slice in its plan, and checks the current slice's share before drafting.
+
+### Changed
+
+- **Breaking:** the skills have imperative names: `reviewing-changes` is now `review`, `addressing-pr-comments` is now `address-comments`, `updating-pr-branch` is now `update-branch`, and `cleaning-up-merged-pr` is now `clean-up`. Call them as `/review`, or `/nonamer777-skills:review` with the plugin, and the others the same way. A review's state files take the new name too, so a re-review of a pull request reviewed under the old name rebuilds its state from the pull request's reviews.
+- `review` keeps steps 4 to 8 and its re-review rules in reference files, which it reads in full when each step starts, so a session resumed after compaction still has them.
+- `review` says a push costs one approval however many Suggestions it applies, that a description-only fix costs none, and offers left-out Nits as one grouped yes or no.
+- `review` sizes a re-review by lines changed with whitespace ignored, reviews small fixes and lesson commits for raised points itself, and checks each fix's twins and the author's mutation claims.
+- `review` checks findings harder: one concrete risk each, ties shown rather than assumed, named fixes that exist, and unvoted findings checked against the checks' results. A low-impact wording error in documentation is a Suggestion, and gaps in the title, labels, or template of someone else's pull request go to you rather than into the draft.
+- `review` reports a failure unrelated to the change as an observation, apart from the findings, with an offer to file an issue, rather than as an unvoted Suggestion.
+- `record-lessons` writes sources in the format a lessons file already uses, and words a lesson commit like the repository's earlier ones.
+
+### Fixed
+
+- `review` removes its scratch folders on macOS, where `/tmp` is a symlink, and checks that none are left.
+- `review` and `clean-up` check for processes in a worktree without `pgrep` where it is missing, as in Git Bash on Windows.
+- `review` ignores the `gh event listen` hint after every `gh` read, not only a watch, and keeps `gh`'s errors visible.
+- `review` applies its zsh rules to its own commands too, passes lists as arrays since zsh does not split an unquoted variable, and recommends waiting for pending checks before posting.
+- `address-comments` reads approvals from every review, so a pull request whose approver was asked to review again, or a stacked pull request above it, still counts as approved.
+- `update-branch` reads approvals from every review, so it names a push's cost even after the approver was asked to review again.
+- `update-branch` lists each approved pull request's push cost with the stack, so one yes covers the whole update.
+- `address-comments` and `update-branch` wait until GitHub lists runs for a pushed commit before watching its checks, and retry a `gh` network error once.
+- `address-comments`, `update-branch`, and `review` leave the watch to a host that watches checks itself and forbids polling, such as the Claude desktop app, and say who watches.
+- `clean-up` checks a merge against the default branch, so it works once a stacked base branch is deleted, and reports a pull request whose work reached only another branch.
+- `clean-up` updates the default branch and prunes the deleted branch's remote-tracking ref before `git branch -d`, which no longer refuses or warns after an ordinary merge.
+- `clean-up` removes a worktree in the background, names ignored folders the removal deletes other than dependency folders, and waits out a removal still in progress instead of asking.
+- `review` reads your personal lessons on your own pull requests when a review account posts the review.
+- `review` reads a repository skill stored as a symlink from its target on the base branch.
+- `address-comments` rebases a stack one branch at a time, bottom first, each in its own worktree, since `git rebase --update-refs` cannot move a branch another worktree holds.
+- `update-branch` merges the fetched remote base directly when another worktree has the base branch checked out, instead of moving that worktree's branch.
+- `address-comments` and `implement` run checks and commits through the toolchain the repository pins, so commit hooks find its tools, and `address-comments` installs dependencies in an existing worktree that has none.
+- `address-comments` formats the changed files before it splits them into per-item patches, and checks every file it restores after a trial edit, ignored files included.
+- `address-comments` checks that every Fix has a commit draft before it asks, and drafts replies with an `<issue>` placeholder for a Follow-up issue not yet filed.
+- `address-comments` reads a linked issue again right before editing it, so an edit made in the meantime survives.
+- `update-branch` holds the merge commit only for edits staged into it, unticks a stale test plan item before the push, and reruns and ticks it again after, naming the base it ran against.
+- `update-branch` keeps the files a run writes, such as a description body, in a scratch folder of its own and removes it at the end.
+- `address-comments` breaks each operand of a condition separately before a reply claims tests guard it.
+
 ## [2.1.0] - 2026-12-02
 
 ### Added
@@ -349,7 +423,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v2.1.0...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/NoNamer777/skills/releases/tag/v3.0.0
 [2.1.0]: https://github.com/NoNamer777/skills/releases/tag/v2.1.0
 [2.0.0]: https://github.com/NoNamer777/skills/releases/tag/v2.0.0
 [1.5.0]: https://github.com/NoNamer777/skills/releases/tag/v1.5.0

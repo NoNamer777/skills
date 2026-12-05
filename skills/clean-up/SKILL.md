@@ -1,0 +1,80 @@
+---
+name: clean-up
+description: "Clean up after a GitHub pull request merges: remove its worktree and branch, and bring the main checkout up to date."
+argument-hint: "[<number> | <url> | <owner>/<repo>#<number>]"
+disable-model-invocation: true
+---
+
+Clean up the local work of a merged pull request: its worktree, its branch, and the main checkout. Cleanup removes only what the merge made redundant; work that exists nowhere else stays, and the user decides about it.
+
+The rules below are defaults. Where the agent instructions in effect (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` in the repository or a workspace above it, and the guides they point to) say how to remove worktrees or what to run after a merge, follow them rather than these steps.
+
+## 1. Confirm the merge
+
+Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to the current repository (`gh repo view --json owner,name`), and a URL or `<owner>/<repo>#<number>` names its own. With no argument, take the pull request of the current branch from `gh pr view --json number,url`.
+
+```bash
+gh pr view <number> -R <owner>/<repo> --json state,mergedAt,url,body,baseRefName,headRefName,headRefOid,closingIssuesReferences
+```
+
+Go on when `state` is `MERGED`. When it is `OPEN`, stop and say so. When it is `CLOSED` without a merge, the branch may hold work that exists nowhere else: say so, and remove nothing until the user confirms. When the pull request belongs to a stack, clean up the stack as [Stacks](#stacks) describes.
+
+## 2. Find the worktree and the branch
+
+Find the worktree that holds `headRefName` in `git worktree list --porcelain`, and the local branch in `git branch --list <headRefName>`. Either may be missing; skip what is.
+
+Also find what the `review` skill left behind for the pull request: its state file, `review-<repo>-<number>.md`, in the folder the agent instructions name for notes or else in the git common dir (`git rev-parse --git-common-dir`), and its worktree. That worktree is detached, so it does not show under `headRefName`: take the path the state file records, else a worktree the porcelain list shows `detached` at `headRefOid`. Check and remove it like the head branch's worktree below; its tip is part of what merged when it equals `headRefOid` or is an ancestor of it.
+
+Check that the worktree holds nothing the merge left behind: `git -C <path> status --porcelain` prints nothing, and the branch's tip is part of what merged. That holds when `git merge-base --is-ancestor <headRefName> <remote>/<default branch>` succeeds after a `git fetch --prune <remote>`, or when `git rev-parse <headRefName>` equals `headRefOid`, as after a squash or rebase merge. Check against the default branch (`gh repo view -R <owner>/<repo> --json defaultBranchRef`) rather than `baseRefName`, since a stacked base branch is often deleted once it merges, and the check errors without it. When `baseRefName` is not the default branch and the first check fails, the pull request merged into `<baseRefName>` only: report that its work has not reached the default branch yet. When `<baseRefName>` is gone from the remote too, that work may exist nowhere else: ask before going on. When the tree is not clean or the tip is not part of what merged, list what would be lost, the changed files or `git log --oneline <headRefOid>..<headRefName>`, and ask before going on.
+
+Then check that nothing else uses the worktree: `git worktree list` still lists it, and `pgrep -fl <path>` finds no process in it, another session's included. Where `pgrep` is missing, as in Git Bash on Windows, run `powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object CommandLine -like '*<path>*' | Select-Object ProcessId, CommandLine"`, with the path in Windows form (`cygpath -w <path>`). Ignore the lines for the check itself and the shell that runs it. When a process runs there, name it and leave the worktree.
+
+When `git -C <path> status --porcelain` lists only deletions, a removal may still be running there, from this session or another. Check for a process in the worktree as above, wait a few seconds, and check the status again rather than ask. Also list the ignored files (`git -C <path> status --ignored --porcelain`) and name each ignored folder other than a dependency folder, such as downloaded browser binaries or a local `.env`, since removing the worktree deletes them. Ask before going on when one may hold something that exists nowhere else.
+
+## 3. Remove the worktree and the branch
+
+From the main checkout, since a worktree cannot remove the folder you stand in:
+
+```bash
+git worktree remove <path>
+```
+
+Run it in the background and wait for it to finish, since a worktree with its own dependency folder, such as `node_modules`, can take minutes to remove. Remove only a clean worktree: when git refuses because of uncommitted or untracked files, report it and leave the worktree, rather than pass `--force`.
+
+Before deleting the branch, update the main checkout as step 4 describes. `git branch -d` checks the branch against the checked-out branch, so against a stale default branch it refuses even after an ordinary merge. The `--prune` of step 2's fetch has already dropped the branch's remote-tracking ref, which `-d` would otherwise warn about. Then:
+
+```bash
+git branch -d <headRefName>
+```
+
+When `git branch -d` still refuses a branch step 2 found merged, as it does after a squash or rebase merge or while the main checkout is busy, delete it with `git branch -D <headRefName>` and say why. Run `git worktree prune` when the worktree folder was already gone. Remove the review's state file once its worktree is gone or there was none, and say so.
+
+Done when the worktree and the branch are gone, or the reason each stays is reported.
+
+## 4. Update the main checkout
+
+Skip what step 3 already ran. When the main checkout is on the default branch with a clean tree, fast-forward it (`git pull --ff-only`), and install from the lockfile in frozen mode (`pnpm install --frozen-lockfile`, `npm ci`) when the pull brought a lockfile or manifest change.
+
+When it is on another branch or has uncommitted changes, it is busy: leave it as it is, and tell the user what to run once it is free. When an install changes the lockfile, report the drift and what would settle it, and leave the stash to the user.
+
+## 5. Run the post-merge steps
+
+Run the steps the agent instructions name for after a merge, such as tagging a release, in the order they give. Ask before any step that writes outside the local checkout, such as pushing a tag or publishing a release, unless the instructions already make it part of every merge.
+
+## 6. Check the linked issues
+
+Read the issues the pull request names: `closingIssuesReferences`, and each issue its description or commits refer to, such as with a `Refs:` line or a tracker key. A merge closes only a GitHub issue the pull request closes with a keyword, so a Jira issue, or a GitHub issue the pull request only refers to, stays open. Report each one's state and its acceptance criteria still unticked. When one is still open and its criteria are all met, offer to close it, through the tracker's own tools for a tracker issue; closing waits for the user's yes.
+
+## 7. Offer a sweep
+
+List the repository's other worktrees (`git worktree list --porcelain`) and local branches, and find each branch's pull request (`gh pr list -R <owner>/<repo> --state all --head <branch> --json number,state`). Offer to clean up each one whose pull request merged or closed, and each branch with no pull request and no commits beyond the default branch (`git log --oneline <remote>/<default branch>..<branch>` prints nothing), listed by number. Clean up each one the user picks as steps 2 and 3 describe, and leave the rest. Leave out the main checkout and every worktree a process runs in.
+
+## 8. Report
+
+Report what was removed and what stays, with the reason each stays, the main checkout's state, and each linked issue's state, and the post-merge steps run or left to the user.
+
+## Stacks
+
+A pull request belongs to a **stack** when its base is not the default branch, or when another pull request is based on its head (`gh pr list -R <owner>/<repo> --state all --base <headRefName> --json number,state,headRefName`). Once a stacked base merges and its branch is deleted, GitHub retargets each open pull request above it, so also look for local branches built on the merged head: `git branch --contains <headRefOid>`. After a squash merge, such a branch still carries the squashed commits.
+
+Walk down through the pull request of each base branch and up through each pull request based on a head, to both ends of the stack. Clean up every merged pull request in it as steps 2 and 3 describe, and run step 4 once, after the last. Leave each open pull request's worktree and branch in place: name it, say whether GitHub retargeted it, and suggest `/update-branch <number>`, which merges its new base into it. Name each local branch built on a merged head that has no open pull request, with its commits beyond the default branch, and leave it to the user.

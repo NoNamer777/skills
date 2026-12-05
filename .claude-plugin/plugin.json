@@ -1,6 +1,6 @@
 {
     "name": "nonamer777-skills",
-    "version": "2.1.0",
+    "version": "3.0.0",
     "description": "Agent skills for Claude Code and other coding agents.",
     "author": {
         "name": "NoNamer777",
@@ -11,11 +11,11 @@
     "license": "MIT",
     "keywords": ["skills"],
     "skills": [
-        "./skills/addressing-pr-comments",
-        "./skills/cleaning-up-merged-pr",
+        "./skills/address-comments",
+        "./skills/clean-up",
         "./skills/implement",
         "./skills/record-lessons",
-        "./skills/reviewing-changes",
-        "./skills/updating-pr-branch"
+        "./skills/review",
+        "./skills/update-branch"
     ]
 }

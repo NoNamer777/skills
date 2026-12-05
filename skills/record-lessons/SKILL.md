@@ -16,7 +16,7 @@ Read every one of these that exists:
 
 ## Format
 
-Group lessons under area headings, such as Tests, Stories, Styles, or Docs. Write each as one bullet: an imperative rule, a short reason, and its sources, the pull requests whose review taught it. Write each source bare, as `<owner>/<repo>#<number>` outside a code span. When a lesson comes back, add the new source to its bullet.
+Group lessons under area headings, such as Tests, Stories, Styles, or Docs. Write each as one bullet: an imperative rule, a short reason, and its sources, the pull requests whose review taught it. In an existing file, write sources the way its lessons already do, such as after a `Sources:` label or in code spans, which keep GitHub from cross-referencing each pull request. In a new file, write each source bare, as `<owner>/<repo>#<number>` outside a code span. When a lesson comes back, add the new source to its bullet.
 
 ```markdown
 ## Tests
@@ -28,9 +28,11 @@ Group lessons under area headings, such as Tests, Stories, Styles, or Docs. Writ
 
 Before proposing, read the lessons: a rule a lesson already holds adds a source to that bullet rather than a new one. Propose each lesson as a draft, with its area heading and the file it goes in, the first that fits:
 
-1. `docs/agents/lessons.md`, when it is a rule for the repository rather than a personal preference, and the repository has that file or the user approves adding it. An approved lesson gets its own `docs:` commit on the pull request's branch.
+1. `docs/agents/lessons.md`, when it is a rule for the repository rather than a personal preference, and the repository has that file or the user approves adding it. An approved lesson gets its own `docs:` commit on the pull request's branch. Word it like the repository's earlier lesson commits (`git log --format=%s -- docs/agents/lessons.md`), such as `docs: cite another source of the lesson on <topic>` for an added source.
 2. `docs/agents/lessons.local.md`, when it is a personal preference and `git check-ignore -q docs/agents/lessons.local.md` succeeds.
 3. `~/.agents/lessons/<owner>/<repo>.md` otherwise.
+
+When a source you add brings a lesson to five sources or more, suggest moving it into `AGENTS.md` or `CONTRIBUTING.md` in mandatory wording, as [Citing a lesson](#citing-a-lesson) describes, in a change of its own.
 
 Write a lesson only once the user approves it. Done when each approved lesson is committed or written to its file.
 
