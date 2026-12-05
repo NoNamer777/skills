@@ -23,7 +23,7 @@ Go on when `state` is `MERGED`. When it is `OPEN`, stop and say so. When it is `
 
 Find the worktree that holds `headRefName` in `git worktree list --porcelain`, and the local branch in `git branch --list <headRefName>`. Either may be missing; skip what is.
 
-Check that the worktree holds nothing the merge left behind: `git -C <path> status --porcelain` prints nothing, and the branch's tip is part of what merged. That holds when `git merge-base --is-ancestor <headRefName> <remote>/<default branch>` succeeds after a `git fetch <remote>`, or when `git rev-parse <headRefName>` equals `headRefOid`, as after a squash or rebase merge. Check against the default branch (`gh repo view -R <owner>/<repo> --json defaultBranchRef`) rather than `baseRefName`, since a stacked base branch is often deleted once it merges, and the check errors without it. When `baseRefName` is not the default branch and the first check fails, the pull request merged into `<baseRefName>` only: report that its work has not reached the default branch yet. When `<baseRefName>` is gone from the remote too, that work may exist nowhere else: ask before going on. When the tree is not clean or the tip is not part of what merged, list what would be lost, the changed files or `git log --oneline <headRefOid>..<headRefName>`, and ask before going on.
+Check that the worktree holds nothing the merge left behind: `git -C <path> status --porcelain` prints nothing, and the branch's tip is part of what merged. That holds when `git merge-base --is-ancestor <headRefName> <remote>/<default branch>` succeeds after a `git fetch --prune <remote>`, or when `git rev-parse <headRefName>` equals `headRefOid`, as after a squash or rebase merge. Check against the default branch (`gh repo view -R <owner>/<repo> --json defaultBranchRef`) rather than `baseRefName`, since a stacked base branch is often deleted once it merges, and the check errors without it. When `baseRefName` is not the default branch and the first check fails, the pull request merged into `<baseRefName>` only: report that its work has not reached the default branch yet. When `<baseRefName>` is gone from the remote too, that work may exist nowhere else: ask before going on. When the tree is not clean or the tip is not part of what merged, list what would be lost, the changed files or `git log --oneline <headRefOid>..<headRefName>`, and ask before going on.
 
 Then check that nothing else uses the worktree: `git worktree list` still lists it, and `pgrep -fl <path>` finds no process in it, another session's included. Where `pgrep` is missing, as in Git Bash on Windows, run `powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object CommandLine -like '*<path>*' | Select-Object ProcessId, CommandLine"`, with the path in Windows form (`cygpath -w <path>`). Ignore the lines for the check itself and the shell that runs it. When a process runs there, name it and leave the worktree.
 
@@ -33,16 +33,23 @@ From the main checkout, since a worktree cannot remove the folder you stand in:
 
 ```bash
 git worktree remove <path>
+```
+
+Remove only a clean worktree: when git refuses because of uncommitted or untracked files, report it and leave the worktree, rather than pass `--force`.
+
+Before deleting the branch, update the main checkout as step 4 describes. `git branch -d` checks the branch against the checked-out branch, so against a stale default branch it refuses even after an ordinary merge. The `--prune` of step 2's fetch has already dropped the branch's remote-tracking ref, which `-d` would otherwise warn about. Then:
+
+```bash
 git branch -d <headRefName>
 ```
 
-Remove only a clean worktree: when git refuses because of uncommitted or untracked files, report it and leave the worktree, rather than pass `--force`. When `git branch -d` refuses a branch step 2 found merged, as it does after a squash merge, delete it with `git branch -D <headRefName>` and say why. Run `git worktree prune` when the worktree folder was already gone.
+When `git branch -d` still refuses a branch step 2 found merged, as it does after a squash or rebase merge or while the main checkout is busy, delete it with `git branch -D <headRefName>` and say why. Run `git worktree prune` when the worktree folder was already gone.
 
 Done when the worktree and the branch are gone, or the reason each stays is reported.
 
 ## 4. Update the main checkout
 
-When the main checkout is on the default branch with a clean tree, fast-forward it (`git pull --ff-only`), and install from the lockfile in frozen mode (`pnpm install --frozen-lockfile`, `npm ci`) when the pull brought a lockfile or manifest change.
+Skip what step 3 already ran. When the main checkout is on the default branch with a clean tree, fast-forward it (`git pull --ff-only`), and install from the lockfile in frozen mode (`pnpm install --frozen-lockfile`, `npm ci`) when the pull brought a lockfile or manifest change.
 
 When it is on another branch or has uncommitted changes, it is busy: leave it as it is, and tell the user what to run once it is free. When an install changes the lockfile, report the drift and what would settle it, and leave the stash to the user.
 

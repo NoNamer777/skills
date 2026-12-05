@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` and `updating-pr-branch` wait until GitHub lists runs for a pushed commit before watching its checks, and retry a `gh` network error once.
 - `addressing-pr-comments`, `updating-pr-branch`, and `reviewing-changes` leave the watch to a host that watches checks itself and forbids polling, such as the Claude desktop app, and say who watches.
 - `cleaning-up-merged-pr` checks a merge against the default branch, so it works once a stacked base branch is deleted, and reports a pull request whose work reached only another branch.
+- `cleaning-up-merged-pr` updates the default branch and prunes the deleted branch's remote-tracking ref before `git branch -d`, which no longer refuses or warns after an ordinary merge.
 
 ## [2.1.0] - 2026-12-02
 
