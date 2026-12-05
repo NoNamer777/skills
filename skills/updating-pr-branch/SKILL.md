@@ -74,19 +74,19 @@ A clean merge can still break: the base may rename what the head's new code call
 
 Fix what the merge broke, and stage the fix so it lands in the merge commit. When a check also fails on the base alone, report it and leave it. Done when the checks pass or every failure is reported as one the base already had.
 
-Then read the pull request's description, and the documentation its diff changes, against what the base brought in: a removed step, a renamed tool, or a merge order that no longer applies. A ticked test plan item is stale too when the run it reports predates a base change it covers. Draft an edit for each statement the merge makes stale, and for a stale test plan item, unticking it or rerunning it.
+Then read the pull request's description, and the documentation its diff changes, against what the base brought in: a removed step, a renamed tool, or a merge order that no longer applies. A ticked test plan item is stale too when the run it reports predates a base change it covers; a merge that changes no file the run covers leaves it valid. Draft an edit for each statement the merge makes stale. For a stale test plan item, draft the order: untick it before the push, rerun it after, then tick it again naming the base it ran against.
 
 Last, read what the base brought in (`git log -p HEAD..<base>`) for workarounds of a problem the head fixes, such as a skipped test, a pinned version, or a retry. The merge makes each one redundant: name it, and draft its removal as a commit of its own after the merge.
 
 ## 6. Commit
 
-When the merge was clean, needed no fixes, and step 5 drafted nothing, commit it with git's message:
+When the merge was clean, needed no fixes, and step 5 drafted no edit to a file, commit it with git's message:
 
 ```bash
 git commit --no-edit
 ```
 
-Otherwise present each conflicted or fixed file with one line on how it was resolved, with the edits step 5 drafted, and wait for the user's approval before committing. Stage an approved documentation edit into the merge commit, and apply an approved description edit with `gh pr edit <number> -R <owner>/<repo> --body-file <file>`.
+Otherwise present each conflicted or fixed file with one line on how it was resolved, with the file edits step 5 drafted, and wait for the user's approval before committing. Stage each approved file edit into the merge commit. Description edits and reruns never hold the commit: step 7 handles them around the push.
 
 ## 7. Push
 
@@ -95,13 +95,13 @@ When any reviewer's latest review whose state is `APPROVED`, `CHANGES_REQUESTED`
 - **Blocks the merge** when any rule has `require_last_push_approval` true, whatever its `required_approving_review_count`, 0 included: someone other than the pusher must approve the latest push. It does too when `dismiss_stale_reviews_on_push` is true and `required_approving_review_count` is above 0.
 - **Drops the approval** when `dismiss_stale_reviews_on_push` is true and no rule blocks: the merge stays open.
 
-When either applies, name the cost and wait for the user's yes, unless their yes to the stack already covered it ([Stacks](#stacks)).
+When either applies, name the cost and wait for the user's yes, unless their yes to the stack already covered it ([Stacks](#stacks)). Ask to untick each stale test plan item step 5 found, in the same question as the cost when there is one. Untick the approved ones before the push (`gh pr edit <number> -R <owner>/<repo> --body-file <file>`), so the description never claims a run on the new head.
 
 ```bash
 git push
 ```
 
-When the push is rejected because the remote head moved, run `git pull --no-rebase`, handle any conflicts as step 4 does and the result as steps 5 and 6 do, then push again. Done when `git status -sb` shows the branch neither ahead nor behind its remote. Report the merge commit's short SHA and the pull request's URL.
+When the push is rejected because the remote head moved, run `git pull --no-rebase`, handle any conflicts as step 4 does and the result as steps 5 and 6 do, then push again. Done when `git status -sb` shows the branch neither ahead nor behind its remote. Report the merge commit's short SHA and the pull request's URL. Then present the other description edits step 5 drafted and the rerun of each unticked item, and make each the user approves: rerun the item, then tick it again naming the base it ran against.
 
 ## 8. Watch the push
 
