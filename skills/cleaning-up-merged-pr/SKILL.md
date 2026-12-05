@@ -14,7 +14,7 @@ The rules below are defaults. Where the agent instructions in effect (`AGENTS.md
 Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to the current repository (`gh repo view --json owner,name`), and a URL or `<owner>/<repo>#<number>` names its own. With no argument, take the pull request of the current branch from `gh pr view --json number,url`.
 
 ```bash
-gh pr view <number> -R <owner>/<repo> --json state,mergedAt,url,baseRefName,headRefName,headRefOid
+gh pr view <number> -R <owner>/<repo> --json state,mergedAt,url,body,baseRefName,headRefName,headRefOid,closingIssuesReferences
 ```
 
 Go on when `state` is `MERGED`. When it is `OPEN`, stop and say so. When it is `CLOSED` without a merge, the branch may hold work that exists nowhere else: say so, and remove nothing until the user confirms.
@@ -61,10 +61,14 @@ When it is on another branch or has uncommitted changes, it is busy: leave it as
 
 Run the steps the agent instructions name for after a merge, such as tagging a release, in the order they give. Ask before any step that writes outside the local checkout, such as pushing a tag or publishing a release, unless the instructions already make it part of every merge.
 
-## 6. Offer a sweep
+## 6. Check the linked issues
+
+Read the issues the pull request names: `closingIssuesReferences`, and each issue its description or commits refer to, such as with a `Refs:` line or a tracker key. A merge closes only a GitHub issue the pull request closes with a keyword, so a Jira issue, or a GitHub issue the pull request only refers to, stays open. Report each one's state and its acceptance criteria still unticked. When one is still open and its criteria are all met, offer to close it, through the tracker's own tools for a tracker issue; closing waits for the user's yes.
+
+## 7. Offer a sweep
 
 List the repository's other worktrees (`git worktree list --porcelain`) and local branches, and find each branch's pull request (`gh pr list -R <owner>/<repo> --state all --head <branch> --json number,state`). Offer to clean up each one whose pull request merged or closed, and each branch with no pull request and no commits beyond the default branch (`git log --oneline <remote>/<default branch>..<branch>` prints nothing), listed by number. Clean up each one the user picks as steps 2 and 3 describe, and leave the rest. Leave out the main checkout and every worktree a process runs in.
 
-## 7. Report
+## 8. Report
 
-Report what was removed and what stays, with the reason each stays, the main checkout's state, and the post-merge steps run or left to the user.
+Report what was removed and what stays, with the reason each stays, the main checkout's state, and each linked issue's state, and the post-merge steps run or left to the user.

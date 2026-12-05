@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` offers the worktree a `reviewing-changes` review left, and puts it on the head branch.
 - `implement`, `reviewing-changes`, and `addressing-pr-comments` suggest `/cleaning-up-merged-pr <number>` once a pull request merges.
 - `cleaning-up-merged-pr` offers to sweep the repository's other worktrees and branches whose pull request merged or closed, or that hold no commits and no pull request.
+- `cleaning-up-merged-pr` reports each linked issue's state and open acceptance criteria, and offers to close one whose criteria are all met, since a merge closes neither a Jira issue nor a GitHub issue the pull request only refers to.
 
 ### Changed
 
