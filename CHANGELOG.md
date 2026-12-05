@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `reviewing-changes` checks a lockfile change by the packages it really adds, removes, or re-versions, runs a resolving check for install-time claims, takes a dependency bot's scope from the manifest, and builds what changed tests import even when CI passed.
 - `reviewing-changes` reads CI logs while other jobs still run, and counts a test the change adds or renames as covered by CI only once it finds the test in the job's output.
 - `reviewing-changes` also reads the default branch's rules for a stacked pull request, which apply once it is retargeted, and checks each related pull request against the base before blaming a conflict on this one.
+- `reviewing-changes` searches the issues before naming a follow-up or calling a failure new, offers a rerun for a failure that matches a tracked flaky test, and reads another pull request's current head before naming follow-up work on it.
 
 ### Changed
 

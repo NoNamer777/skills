@@ -25,6 +25,8 @@ Write each comment so the author can act on it at a glance:
 - When the fix renames, moves, or removes something, list every other place that names it: search the checkout, the description, and the title for the old name.
 - List Blocking comments first. Leave Nits out when anything is Blocking, and keep them few otherwise.
 
+Before you name a follow-up or call a failure new, search the repository's issues for it (`gh issue list -R <owner>/<repo> --state all --search <terms>`), and link the issue that tracks it. For a failure outside the diff that matches a tracked flaky test, offer to rerun the failed jobs (`gh run rerun <run-id> --failed`), which waits for the user's yes. A rerun that passes on the same head counts as that check passing. Before you name follow-up work on another pull request, read its current head again, since it may already hold the work.
+
 After the draft, list for the user:
 
 - The findings dropped by vote, one line each with its claim and `path:line`, so the user can restore one.
