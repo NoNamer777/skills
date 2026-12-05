@@ -39,6 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `implement` plans with the approaches that fit and a recommendation, follows how the repository already does the same thing, and says when the working tree already holds the change or when the change meets none of the issue's criteria.
 - `implement` proves each new test fails without the code it covers, breaking each operand of a condition separately, tests logic wherever it lives, and counts a check that runs no tests as failed.
 - `implement` backs each docs line it adds with code or a test, checks the description against the change, names the CI test jobs that cover it, and keeps the linked issue's criteria in step with the change.
+- `implement` builds, checks, and opens a whole stack in one run when you ask, with drafts approved per slice, and words stacking notes so they still hold once the base merges.
 
 ### Changed
 
