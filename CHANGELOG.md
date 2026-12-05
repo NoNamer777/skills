@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments`, `updating-pr-branch`, and `reviewing-changes` leave the watch to a host that watches checks itself and forbids polling, such as the Claude desktop app, and say who watches.
 - `cleaning-up-merged-pr` checks a merge against the default branch, so it works once a stacked base branch is deleted, and reports a pull request whose work reached only another branch.
 - `cleaning-up-merged-pr` updates the default branch and prunes the deleted branch's remote-tracking ref before `git branch -d`, which no longer refuses or warns after an ordinary merge.
+- `cleaning-up-merged-pr` removes a worktree in the background, names ignored folders the removal deletes other than dependency folders, and waits out a removal still in progress instead of asking.
 
 ## [2.1.0] - 2026-12-02
 

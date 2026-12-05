@@ -27,6 +27,8 @@ Check that the worktree holds nothing the merge left behind: `git -C <path> stat
 
 Then check that nothing else uses the worktree: `git worktree list` still lists it, and `pgrep -fl <path>` finds no process in it, another session's included. Where `pgrep` is missing, as in Git Bash on Windows, run `powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object CommandLine -like '*<path>*' | Select-Object ProcessId, CommandLine"`, with the path in Windows form (`cygpath -w <path>`). Ignore the lines for the check itself and the shell that runs it. When a process runs there, name it and leave the worktree.
 
+When `git -C <path> status --porcelain` lists only deletions, a removal may still be running there, from this session or another. Check for a process in the worktree as above, wait a few seconds, and check the status again rather than ask. Also list the ignored files (`git -C <path> status --ignored --porcelain`) and name each ignored folder other than a dependency folder, such as downloaded browser binaries or a local `.env`, since removing the worktree deletes them. Ask before going on when one may hold something that exists nowhere else.
+
 ## 3. Remove the worktree and the branch
 
 From the main checkout, since a worktree cannot remove the folder you stand in:
@@ -35,7 +37,7 @@ From the main checkout, since a worktree cannot remove the folder you stand in:
 git worktree remove <path>
 ```
 
-Remove only a clean worktree: when git refuses because of uncommitted or untracked files, report it and leave the worktree, rather than pass `--force`.
+Run it in the background and wait for it to finish, since a worktree with its own dependency folder, such as `node_modules`, can take minutes to remove. Remove only a clean worktree: when git refuses because of uncommitted or untracked files, report it and leave the worktree, rather than pass `--force`.
 
 Before deleting the branch, update the main checkout as step 4 describes. `git branch -d` checks the branch against the checked-out branch, so against a stale default branch it refuses even after an ordinary merge. The `--prune` of step 2's fetch has already dropped the branch's remote-tracking ref, which `-d` would otherwise warn about. Then:
 
