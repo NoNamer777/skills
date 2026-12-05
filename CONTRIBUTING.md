@@ -7,7 +7,7 @@ This file covers adding and changing skills, the checks, the changelog, and rele
 - Put each skill in its own folder, `skills/<name>/`, with a `SKILL.md` at its root. Name the folder after the `name` in the frontmatter of `SKILL.md`, in kebab-case.
 - List each skill folder in the `skills` array of `.claude-plugin/plugin.json`, as `./skills/<name>`, in the same change that adds, renames, or removes it, except for a skill you hold back in `unreleased/`, as [Unreleased skills](#unreleased-skills) describes.
 - Keep the [Skills](README.md#skills) table in `README.md` in step with `plugin.json`: add, rename, or remove its row in the same change, and update the row when a skill's purpose changes.
-- Bump `version` in `.claude-plugin/plugin.json` in every change that ships to users, since installed copies update only when it changes. Follow semver: a major bump for a removed or renamed skill, a minor bump for a new skill, and a patch bump for a fix to an existing one. Add the version's section to `CHANGELOG.md` in the same change, as [Changelog](#changelog) describes.
+- Bump `version` in `.claude-plugin/plugin.json` in every change that ships to users, since installed copies update only when it changes. Follow semver: a major bump for a removed or renamed skill, a minor bump for a new skill, and a patch bump for a fix to an existing one. Add the version's section to `CHANGELOG.md` in the same change, as [Changelog](#changelog) describes. A [release series](#release-series) bumps `version` once, in its last change.
 
 ## Unreleased skills
 
@@ -40,14 +40,24 @@ Renovate keeps the dependencies, the pinned actions, Node.js, and pnpm current, 
 
 ## Changelog
 
-[CHANGELOG.md](CHANGELOG.md) follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Its first section is always an empty `## [Unreleased]`, which stays in place through every release. Every change that bumps `version` in `.claude-plugin/plugin.json` adds a section for that version right below it, in the same pull request:
+[CHANGELOG.md](CHANGELOG.md) follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Its first section is always `## [Unreleased]`, which stays in place through every release and stays empty unless a [release series](#release-series) is collecting its entries there. Every change that bumps `version` in `.claude-plugin/plugin.json` adds a section for that version right below it, in the same pull request:
 
 - Head the section `## [<version>] - <date>`, with the date the pull request merges in `YYYY-MM-DD` form.
 - Group the entries under `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed`, or `### Security`. Write each entry for someone who uses the skills.
 - Add a link reference for the version at the bottom of the file, below `[unreleased]` and above the older ones: `[<version>]: https://github.com/NoNamer777/skills/releases/tag/v<version>`.
 - Point the `[unreleased]` link reference at the new tag: `[unreleased]: https://github.com/NoNamer777/skills/compare/v<version>...HEAD`.
 
-Changes that leave the version alone, such as edits to this file, get no entry.
+Changes that leave the version alone, such as edits to this file, get no entry, except in a release series.
+
+## Release series
+
+Work split across several pull requests can ship as one version instead of one per pull request, when its pull requests can wait for each other. Track the series in an issue, and in each pull request:
+
+- Say in the description that it belongs to the series, and link the issue.
+- Until the last pull request, leave `version` alone and add the change's entries under `## [Unreleased]`, grouped as [Changelog](#changelog) describes.
+- In the last pull request, bump `version` once, by the largest change in the series, and move the entries from `## [Unreleased]` into the version's section, leaving `## [Unreleased]` empty again.
+
+Until the last pull request merges, `main` holds changes that no version marks. `npx skills add` and fresh plugin installs copy them, while existing plugin installs keep the last version, as [Unreleased skills](#unreleased-skills) explains.
 
 ## Releasing
 
