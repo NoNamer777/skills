@@ -61,6 +61,10 @@ When it is on another branch or has uncommitted changes, it is busy: leave it as
 
 Run the steps the agent instructions name for after a merge, such as tagging a release, in the order they give. Ask before any step that writes outside the local checkout, such as pushing a tag or publishing a release, unless the instructions already make it part of every merge.
 
-## 6. Report
+## 6. Offer a sweep
+
+List the repository's other worktrees (`git worktree list --porcelain`) and local branches, and find each branch's pull request (`gh pr list -R <owner>/<repo> --state all --head <branch> --json number,state`). Offer to clean up each one whose pull request merged or closed, and each branch with no pull request and no commits beyond the default branch (`git log --oneline <remote>/<default branch>..<branch>` prints nothing), listed by number. Clean up each one the user picks as steps 2 and 3 describe, and leave the rest. Leave out the main checkout and every worktree a process runs in.
+
+## 7. Report
 
 Report what was removed and what stays, with the reason each stays, the main checkout's state, and the post-merge steps run or left to the user.

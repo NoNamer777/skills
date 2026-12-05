@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `reviewing-changes` reports what a review leaves open before it removes its state file: left-out Suggestions, follow-ups never offered, and commits pushed after the last reviewed head. It keeps the evidence of unfiled observations, deletes the merged local branch its worktree held, and offers to clean up the state files of other merged pull requests.
 - `addressing-pr-comments` offers the worktree a `reviewing-changes` review left, and puts it on the head branch.
 - `implement`, `reviewing-changes`, and `addressing-pr-comments` suggest `/cleaning-up-merged-pr <number>` once a pull request merges.
+- `cleaning-up-merged-pr` offers to sweep the repository's other worktrees and branches whose pull request merged or closed, or that hold no commits and no pull request.
 
 ### Changed
 
