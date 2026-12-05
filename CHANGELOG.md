@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` notices a stacked pull request whose base merged after the review, names the new base, and checks the stack wording in the description.
 - `reviewing-changes` recommends a short Approve that names what settled each point once a round settles them all, covers a standing approval on an older commit and a standing comment-only review, and lists only blocking open points on an Approve.
 - `reviewing-changes` records a gap you accept as unassessed, so later rounds can still approve and name it.
+- `reviewing-changes` records each check's local recipe in its check map, the setup steps and the exact command, so a later review runs it without working it out again.
 
 ### Changed
 
