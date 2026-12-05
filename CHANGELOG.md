@@ -37,6 +37,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `addressing-pr-comments` offers the unreviewed pull request stacked above as the home for a Fix whose push would cost an approval.
 - `implement` takes a tracker key, such as `ABC-123`, and reads the issue through the tracker your agent instructions name.
 - `implement` plans with the approaches that fit and a recommendation, follows how the repository already does the same thing, and says when the working tree already holds the change or when the change meets none of the issue's criteria.
+- `implement` proves each new test fails without the code it covers, breaking each operand of a condition separately, tests logic wherever it lives, and counts a check that runs no tests as failed.
 
 ### Changed
 

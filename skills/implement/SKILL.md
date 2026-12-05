@@ -39,7 +39,9 @@ Present a short plan: the approaches that fit, with the one you recommend and wh
 
 Create the branch or worktree as the instructions in effect say; by default, a `<type>/<slug>` branch off the latest default branch. Make the change, with tests for its new logic, and run the checks the repository's CI runs, through its own scripts. Resolve the toolchain once first: compare the version each tool reports (`node --version`, `pnpm --version`, and the like) with the repository's pins. Find the invocation that resolves the pinned versions, such as `mise exec --`, and run every check and every `git commit` through it, since the commit hooks call the project's tools too.
 
-Done when every check passes, or each failure also fails on the default branch and you can show it.
+Count logic wherever it lives, docs pages and templates included, and give each branch and edge case of new logic a test. Move logic no test can reach into a module a test can reach, and check it against every input the data's type or its producer allows, not only today's data. Prove each new test: remove or mutate the code it covers once, see the test fail, and restore the code. For a condition, break each operand separately.
+
+Done when every check passes, or each failure also fails on the default branch and you can show it. A check that runs zero projects or tests has failed.
 
 ## 5. Check the change
 
