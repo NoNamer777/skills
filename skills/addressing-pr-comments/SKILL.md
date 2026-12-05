@@ -73,12 +73,14 @@ Compare the item's timestamp (`createdAt`, or `submittedAt` for a review) with t
 
 When an item flags a pattern, such as a name, an idiom, or a mistake, search the repository for its other occurrences, in the pull request's changes and beyond them.
 
-When a reviewer has approved, read what a push costs before advising a change. `gh api repos/<owner>/<repo>/rules/branches/<baseRefName>` lists the base branch's `pull_request` rules, and their parameters set the cost:
+A reviewer's **standing verdict** is their latest review whose state is `APPROVED`, `CHANGES_REQUESTED`, or `DISMISSED`; a later `COMMENTED` review leaves it in place. Read it from every review (`reviews.graphql`, or `reviews` from `gh`), never from `latestReviews`, which drops a reviewer once their review is requested again, as step 10 does.
+
+When a reviewer's standing verdict is `APPROVED`, read what a push costs before advising a change. `gh api repos/<owner>/<repo>/rules/branches/<baseRefName>` lists the base branch's `pull_request` rules, and their parameters set the cost:
 
 - **Blocks the merge** when any rule has `require_last_push_approval` true, whatever its `required_approving_review_count`, 0 included: someone other than the pusher must approve the latest push. It does too when `dismiss_stale_reviews_on_push` is true and `required_approving_review_count` is above 0.
 - **Drops the approval** when `dismiss_stale_reviews_on_push` is true and no rule blocks: the merge stays open.
 
-A pushed Fix also leaves behind each pull request stacked on this one (`gh pr list -R <owner>/<repo> --state open --base <headRefName> --json number,headRefName,isDraft,latestReviews`), and a rewritten commit forces each one to rebase. When any of these applies, the advice names the cost, so a Nit can be weighed against it.
+A pushed Fix also leaves behind each pull request stacked on this one (`gh pr list -R <owner>/<repo> --state open --base <headRefName> --json number,headRefName,isDraft,reviews`), and a rewritten commit forces each one to rebase. When any of these applies, the advice names the cost, so a Nit can be weighed against it.
 
 Put each item in one category:
 
@@ -118,7 +120,7 @@ Number the items and group them by category, in the table's order. For each item
 
 A `self-review` item gets no draft reply or reaction unless the user asks for one. An Acknowledge item takes one line: its link and the reaction.
 
-List the waiting-on-reviewer and handled items after the groups, one line each. End with the planned re-review: the login of each reviewer with a Fix item, other than `automated` and `self-review` items, unless their latest review approves and their Fix items push no commits. Leave out a reviewer whose review request is still open (`reviewRequests`, through a team too), and say why. An `agent` reviewer's re-review is a review run under that account, which the agent instructions describe: plan it as that, for the user to start. Approving a reviewer's Fix approves requesting their review again once it lands.
+List the waiting-on-reviewer and handled items after the groups, one line each. End with the planned re-review: the login of each reviewer with a Fix item, other than `automated` and `self-review` items, unless their standing verdict (step 4) is `APPROVED` and their Fix items push no commits. Leave out a reviewer whose review request is still open (`reviewRequests`, through a team too), and say why. An `agent` reviewer's re-review is a review run under that account, which the agent instructions describe: plan it as that, for the user to start. Approving a reviewer's Fix approves requesting their review again once it lands.
 
 When a Fix pushes commits and pull requests are stacked on this one (step 4), plan the stack update: rebase each stacked draft with no reviews onto the new head, and merge the new head into each reviewed one through `/updating-pr-branch`.
 
