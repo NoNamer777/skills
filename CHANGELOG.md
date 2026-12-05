@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `updating-pr-branch` reads approvals from every review, so it names a push's cost even after the approver was asked to review again.
 - `updating-pr-branch` lists each approved pull request's push cost with the stack, so one yes covers the whole update.
 - `addressing-pr-comments` and `updating-pr-branch` wait until GitHub lists runs for a pushed commit before watching its checks, and retry a `gh` network error once.
+- `addressing-pr-comments`, `updating-pr-branch`, and `reviewing-changes` leave the watch to a host that watches checks itself and forbids polling, such as the Claude desktop app, and say who watches.
 
 ## [2.1.0] - 2026-12-02
 
