@@ -113,7 +113,7 @@ Number the items and group them by category, in the table's order. For each item
 - Its link: a comment's `url`, or for a review summary the `url` from `reviews.graphql`.
 - `path:line`, its tags, and the reviewer's ask in one line.
 - The other occurrences step 4 found of a flagged pattern, so the user can bring them into scope or into a Follow-up.
-- The recommended action, and the draft reply. Write each reply as concisely as a review comment, in plain words and the reviewer's own terms, with no idioms: answer the point in a sentence or two, and leave `<sha>` as a placeholder where a commit will be cited.
+- The recommended action, and the draft reply. Write each reply as concisely as a review comment, in plain words and the reviewer's own terms, with no idioms: answer the point in a sentence or two, and leave `<sha>` as a placeholder where a commit will be cited, and `<issue>` where the link of an issue step 9 files will go.
 - The reaction to the comment the reply answers: `THUMBS_UP` for a Fix, Already addressed, or Acknowledge item; `EYES` or none for an Answer or Clarify; none for a Push back unless the user asks for one. Approving the item approves its reaction.
 - For a Fix in the code, the draft commit message, in the commits step 8 describes.
 - For a Fix outside the code, the draft edit: the new title, the new description, or the changed part of the linked issue. Its reply cites the edit in place of a `<sha>`.
@@ -126,7 +126,7 @@ List the waiting-on-reviewer and handled items after the groups, one line each. 
 
 When a Fix pushes commits and pull requests are stacked on this one (step 4), plan the stack update: rebase each stacked draft with no reviews onto the new head, and merge the new head into each reviewed one through `/updating-pr-branch`. Offer to update the stack once this pull request merges instead, so a review round does not force-push the whole stack; GitHub may even rebase the stack itself on the merge. Updating now stays the default.
 
-Ask the user which items to act on, and in the same question whether to commit and push the drafted commits once the checks pass, and whether to update the stack as planned, now or after the merge. When a Fix changes code and no worktree holds the head branch, ask there too where to work, offering the places step 6 names. They may approve any subset by number, change an item's category or wording, or approve everything. Items they leave out stay untouched; when an answer is ambiguous, ask again. Stop here until the user answers.
+Before you ask, check that every Fix that changes the repository has a commit draft, or names the commit it shares with another item. Ask the user which items to act on, and in the same question whether to commit and push the drafted commits once the checks pass, and whether to update the stack as planned, now or after the merge. When a Fix changes code and no worktree holds the head branch, ask there too where to work, offering the places step 6 names. They may approve any subset by number, change an item's category or wording, or approve everything. Items they leave out stay untouched; when an answer is ambiguous, ask again. Stop here until the user answers.
 
 ## 6. Check the branch
 
@@ -168,7 +168,7 @@ A reviewer may ask to reword a commit already pushed. Rewrite it (amend the last
 
 ## 9. Reply
 
-Fill each `<sha>` placeholder with the short SHA of the pushed commit. When a reply's content changed beyond the SHA, because a suggestion was adapted or a check forced a different fix, present it again before posting.
+Fill each `<sha>` placeholder with the short SHA of the pushed commit, and each `<issue>` with the issue its item files below. When a reply's content changed beyond the SHA, because a suggestion was adapted or a check forced a different fix, present it again before posting.
 
 For each approved item, in order, as one chain that stops at the first failure, so a thread is resolved only after its reply posts. Write each call out with its own arguments, one item at a time, rather than loop over a list: zsh does not split an unquoted variable into words, so `set -- $pair` passes one argument where bash passes several. A `NOT_FOUND` right after a push usually means GitHub has not caught up: fetch the threads again (step 2) and retry once before treating the comment as gone.
 
