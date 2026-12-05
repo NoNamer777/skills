@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `reviewing-changes` also reads the default branch's rules for a stacked pull request, which apply once it is retargeted, and checks each related pull request against the base before blaming a conflict on this one.
 - `reviewing-changes` searches the issues before naming a follow-up or calling a failure new, offers a rerun for a failure that matches a tracked flaky test, and reads another pull request's current head before naming follow-up work on it.
 - `reviewing-changes` writes its sub agents' brief from a template it ships, `brief-template.md`, and allows a short brief for a lone measurement sub agent.
+- `reviewing-changes` measures layouts at a 200% root font size too, which shows overflow the default size hides.
 
 ### Changed
 
