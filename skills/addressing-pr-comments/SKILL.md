@@ -138,7 +138,7 @@ Items that change neither code nor `docs/agents/lessons.md` skip this step.
 
 ## 7. Make the changes
 
-Apply every approved Fix, and every Answer that belongs in the code. A fix step 4 saved as a patch applies with `git apply <patch>`.
+Apply every approved Fix, and every Answer that belongs in the code. When two approved items change the same line, make their edits one item at a time, and after each one save the file to the scratch folder (`<scratch>/<item>-<file name>`), for step 8. A fix step 4 saved as a patch applies with `git apply <patch>`.
 
 A comment with a `suggestion` block proposes replacement text for lines `startLine` through `line` (or `line` alone). Apply it locally, never through GitHub's "Commit suggestion" button, so the commit stays signed, reviewed, and grouped by intent. When those lines still read as the reviewer saw them, apply the suggestion **verbatim**; otherwise adapt it to the current code and say so in the reply. A formatter's rewrite of the applied lines keeps the suggestion verbatim; the reply mentions it.
 
@@ -150,7 +150,7 @@ Done when the checks pass. A run narrowed to a few tests that fails only on the 
 
 ## 8. Commit and push
 
-Group the code changes into commits by intent, one commit per intent. Two items that change one file still get a commit each: write the hunks of one item to a patch in the scratch folder and stage it with `git apply --cached <patch>`. Draft each message in the repository's convention (its commitlint config or contributing docs), falling back to [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
+Group the code changes into commits by intent, one commit per intent. Two items that change one file still get a commit each: write the hunks of one item to a patch in the scratch folder and stage it with `git apply --cached <patch>`. Two items that change the same line cannot be split by a patch. Stage the file as step 7 saved it after each item instead, in order, one commit each: `git update-index --cacheinfo <mode>,$(git hash-object -w <saved file>),<path>`, with the mode `git ls-files -s <path>` prints. Draft each message in the repository's convention (its commitlint config or contributing docs), falling back to [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
 
 For every reviewer whose suggestion a commit applies verbatim, add a trailer with their noreply address, looking up `id` and `name` with `gh api users/<login>`:
 
