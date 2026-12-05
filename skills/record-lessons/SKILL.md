@@ -32,6 +32,8 @@ Before proposing, read the lessons: a rule a lesson already holds adds a source 
 2. `docs/agents/lessons.local.md`, when it is a personal preference and `git check-ignore -q docs/agents/lessons.local.md` succeeds.
 3. `~/.agents/lessons/<owner>/<repo>.md` otherwise.
 
+When a source you add brings a lesson to five sources or more, suggest moving it into `AGENTS.md` or `CONTRIBUTING.md` in mandatory wording, as [Citing a lesson](#citing-a-lesson) describes, in a change of its own.
+
 Write a lesson only once the user approves it. Done when each approved lesson is committed or written to its file.
 
 ## Recording a lesson directly
