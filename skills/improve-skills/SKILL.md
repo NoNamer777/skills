@@ -17,22 +17,26 @@ Each skill repository has one inbox, `skill-feedback/<owner>/<repo>.md`, shared 
 ## implement: plan step skips the slice plan for a request
 
 - Status: open
-- Seen: 2026-12-06 in NoNamer777/skills, at 1b9d499
+- Seen: 2026-12-06 in NoNamer777/skills, at 1b9d499, session 5f0c2e8a-41b7-4d3e-9a6f-2c8e1b7d4a90
 - Evidence: The user had to ask for the slice plan; step 3 names it only for an issue.
 - Change: Name the slice plan for requests in step 3 too.
 ```
 
 - **Heading**: the skill's name and the finding, in a few words.
 - **Status**: `open`, `applied <pull request URL>`, or `rejected: <reason>`.
-- **Seen**: the date, the repository the skill ran in, and the installed commit or version. Add a `Seen` line each time the finding comes back, so recurring findings stand out.
+- **Seen**: the date, the repository the skill ran in, the installed commit or version, and the session: `${CLAUDE_SESSION_ID}`, or the identifier your agent gives the session when that reads as a literal placeholder. Add a `Seen` line each time the finding comes back in another session, so recurring findings stand out.
 - **Evidence**: what the skill says, or leaves unsaid, and what happened in the session because of it. Quote the skill's line when one is to blame.
 - **Change**: the edit you propose, as a rule the skill could state.
 
 Leave out the names, links, and content of work the session handled: the evidence describes what the skill did, which holds in any repository.
 
+## The span
+
+A run covers the **span**: the part of the session since the last recording run in it, or since its start when none ran. Find that run in the conversation, or, after a compaction, by the inbox entries whose `Seen` lines carry this session. A compaction summary inside the span stands in for what it replaced: walk it like the rest, and say in the report which part of the span only a summary covered, since its details are lost.
+
 ## 1. Find the skills
 
-List each skill the session loaded, whether the user typed its name or another skill or the agent invoked it. This skill counts too, when an earlier run of it in the session caused friction. Find where each came from:
+List each skill loaded in the span, whether the user typed its name or another skill or the agent invoked it. This skill counts too, when an earlier run of it caused friction in the span. Find where each came from:
 
 - Installed with skills.sh: `~/.agents/.skill-lock.json` gives its `source` (`<owner>/<repo>`), its `skillPath`, and the installed `commit`.
 - Installed as a Claude Code plugin: the plugin's repository and the `version` in its installed `.claude-plugin/plugin.json`.
@@ -43,7 +47,7 @@ Done when each skill has a source repository and an installed commit or version,
 
 ## 2. Find the friction
 
-Walk the session from the start, and for each skill, look for friction it caused:
+Walk the span, and for each skill, look for friction it caused:
 
 - A correction from the user to something the skill prescribed, or to something it left to the agent.
 - A step the agent misread, skipped, or had to work out, where one line in the skill would have settled it.
@@ -53,11 +57,11 @@ Walk the session from the start, and for each skill, look for friction it caused
 
 Attribute each to the skill only when the skill could have prevented it. Friction from the task, the repository, or the tools belongs to them; name it in the report rather than the inbox.
 
-Done when each correction the user made is either a finding or named in the report with the reason it is not the skill's.
+Done when each correction the user made in the span is either a finding or named in the report with the reason it is not the skill's.
 
 ## 3. Check against the inbox and the source
 
-Read the inbox of each source repository. A finding an entry already holds adds a `Seen` line to it. A finding that matches a `rejected` entry goes into the report with that entry's reason, and back into the inbox only when the session adds evidence the reason did not weigh.
+Read the inbox of each source repository. A finding an entry already holds adds a `Seen` line to it, unless the entry has one for this session already. A finding that matches a `rejected` entry goes into the report with that entry's reason, and back into the inbox only when the session adds evidence the reason did not weigh.
 
 When the source has moved past the installed commit or version, read the skill as it is on the default branch (`gh api repos/<owner>/<repo>/contents/<skillPath> -H "Accept: application/vnd.github.raw"`). Drop each finding the current skill already settles, and name it in the report.
 
