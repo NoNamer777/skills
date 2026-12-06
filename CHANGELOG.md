@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-06
+
+### Added
+
+- `improve-skills` records where a session's skills fell short in an inbox per skill repository, so the session can be archived without losing its feedback. With `apply`, run in the skill repository, it triages the inbox and turns what you approve into pull requests.
+
 ## [3.0.0] - 2026-12-05
 
 ### Added
@@ -423,7 +429,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.0.0...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/NoNamer777/skills/releases/tag/v3.1.0
 [3.0.0]: https://github.com/NoNamer777/skills/releases/tag/v3.0.0
 [2.1.0]: https://github.com/NoNamer777/skills/releases/tag/v2.1.0
 [2.0.0]: https://github.com/NoNamer777/skills/releases/tag/v2.0.0
