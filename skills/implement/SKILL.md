@@ -25,6 +25,8 @@ gh issue view <number> -R <owner>/<repo> --json state,title,body,assignees,label
 
 With a tracker issue, read the same fields through the tracker's tools. Stop and say so when the issue is closed. Ask before taking an issue assigned to someone else. Pick it up as the issue process in effect says; by default, assign it to the account that commits the work.
 
+In the Claude desktop app, title the session `[<issue>]: <slug>` with `set_session_title`, as in `[ABC-98]: retry-expired-tokens`. `<issue>` is `#98` or a tracker key, and `<slug>` is the one the branch will get in step 4. For a request without an issue, the title is the slug alone. When the title is refused, here or in step 7, say so and go on.
+
 ## 2. Read the work
 
 For an issue, read its body and comments, its acceptance criteria, its parent and linked issues, and the documents it links. For a request, read the conversation and the documents it links, and turn the request into acceptance criteria: statements you can check against the change. Read the agent instructions and the lessons either way. Find how the repository already does the same kind of thing, such as its test helpers, its names, and its issue title style, so the change follows it. When the change meets none of an issue's acceptance criteria, such as groundwork the issue does not name, treat it as a request with criteria of its own that refers to the issue. When the working tree already holds the change, such as edits made earlier in the conversation, check that its base is still the latest default branch before you carry it onto the branch. Then size the work: when it needs more than one pull request, cut a slice plan as the instructions in effect say. This run implements the first slice that has not merged yet, and later runs pick up the next, unless the user asks for the whole stack: then this run builds every slice, as [Stacks](#stacks) describes.
@@ -57,7 +59,7 @@ Present the drafts and wait for approval. Commit what the user approves, and rec
 
 ## 7. Open the draft pull request
 
-Push the branch and open the pull request as a draft. In the Claude desktop app, bind it to the session with the `ccd_pr` tools.
+Push the branch and open the pull request as a draft. In the Claude desktop app, bind it to the session with the `ccd_pr` tools, and put its number in the session title: `PR #<number> [<issue>]: <slug>`, or `PR #<number>: <slug>` without an issue.
 
 Report the pull request's URL, the checks you ran, the lessons you added, and the slices still to come. Suggest reviewing it with `/review`, and once it merges, cleaning up with `/clean-up <number>`. Only the user can start either, and the clean-up runs checks that cleaning up by hand skips.
 
