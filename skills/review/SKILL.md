@@ -44,7 +44,7 @@ Stop and say why when `state` is not `OPEN`, and remove the pull request's state
 
 In the Claude desktop app, title the session after the open pull request and bind the pull request to it, on every run. When either is refused, say so and go on.
 
-- **Title:** `Review #<number> [<issue>]: <slug>`, set with `set_session_title`, as in `Review #124 [ABC-98]: retry-expired-tokens`. `<issue>` is the issue the pull request closes, else the one its title, description, or branch name refers to: `#98`, or a tracker key. Without one, drop the brackets: `Review #124: retry-expired-tokens`. `<slug>` is the part of `headRefName` after its last `/`, without the issue.
+- **Title:** `Review #<number> <issue>: <slug>`, set with `set_session_title`, as in `Review #124 ABC-98: retry-expired-tokens`. `<issue>` is the issue the pull request closes, else the one its title, description, or branch name refers to: `#98`, or a tracker key. Without one, leave it out: `Review #124: retry-expired-tokens`. `<slug>` is the part of `headRefName` after its last `/`, without the issue.
 - **Binding:** bind the pull request's `url` with the `ccd_pr` tools.
 
 ## 2. Get the code

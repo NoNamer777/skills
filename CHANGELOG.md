@@ -10,8 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- `review` titles the Claude desktop app session after the pull request, as in `Review #124 [#98]: retry-expired-tokens`, and binds the pull request to the session.
-- `implement` titles the session after the issue, as in `[#98]: retry-expired-tokens`, and adds the pull request once it opens, as in `PR #124 [#98]: retry-expired-tokens`.
+- `review` titles the Claude desktop app session after the pull request, as in `Review #124 #98: retry-expired-tokens`, and binds the pull request to the session.
+- `implement` titles the session after the issue, as in `#98: retry-expired-tokens`, and adds the pull request once it opens, as in `PR #124 #98: retry-expired-tokens`.
 
 ### Changed
 

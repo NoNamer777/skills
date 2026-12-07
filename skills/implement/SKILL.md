@@ -25,7 +25,7 @@ gh issue view <number> -R <owner>/<repo> --json state,title,body,assignees,label
 
 With a tracker issue, read the same fields through the tracker's tools. Stop and say so when the issue is closed. Ask before taking an issue assigned to someone else. Pick it up as the issue process in effect says; by default, assign it to the account that commits the work.
 
-In the Claude desktop app, title the session `[<issue>]: <slug>` with `set_session_title`, as in `[ABC-98]: retry-expired-tokens`. `<issue>` is `#98` or a tracker key, and `<slug>` is the one the branch will get in step 4. For a request without an issue, the title is the slug alone. When the title is refused, here or in step 7, say so and go on.
+In the Claude desktop app, title the session `<issue>: <slug>` with `set_session_title`, as in `ABC-98: retry-expired-tokens`. `<issue>` is `#98` or a tracker key, and `<slug>` is the one the branch will get in step 4. For a request without an issue, the title is the slug alone. When the title is refused, here or in step 7, say so and go on.
 
 ## 2. Read the work
 
@@ -59,7 +59,7 @@ Present the drafts and wait for approval. Commit what the user approves, and rec
 
 ## 7. Open the pull request
 
-Push the branch and open the pull request ready for review. Open it as a draft only when its base is another pull request's branch, where the default branch's rules do not keep it from merging unreviewed. Once GitHub retargets it to the default branch, it can be marked ready (`gh pr ready <number>`). In the Claude desktop app, bind it to the session with the `ccd_pr` tools, and put its number in the session title: `PR #<number> [<issue>]: <slug>`, or `PR #<number>: <slug>` without an issue.
+Push the branch and open the pull request ready for review. Open it as a draft only when its base is another pull request's branch, where the default branch's rules do not keep it from merging unreviewed. Once GitHub retargets it to the default branch, it can be marked ready (`gh pr ready <number>`). In the Claude desktop app, bind it to the session with the `ccd_pr` tools, and put its number in the session title: `PR #<number> <issue>: <slug>`, or `PR #<number>: <slug>` without an issue.
 
 Report the pull request's URL, the checks you ran, the lessons you added, and the slices still to come. Suggest reviewing it with `/review`, and once it merges, cleaning up with `/clean-up <number>`. Only the user can start either, and the clean-up runs checks that cleaning up by hand skips.
 
