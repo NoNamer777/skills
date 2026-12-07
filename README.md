@@ -8,7 +8,7 @@ Agent skills for Claude Code and other coding agents. Each skill is a folder und
 |:-------------------------------------------------------|:------------------------------------------------------------------------------------------------------------|
 | [`address-comments`](skills/address-comments/SKILL.md) | Triages the open review feedback on your pull request, then fixes and replies to what you approve           |
 | [`clean-up`](skills/clean-up/SKILL.md)                 | Removes a merged pull request's worktree and branch, updates the main checkout, and runs post-merge steps   |
-| [`implement`](skills/implement/SKILL.md)               | Implements an issue or a change you describe up to an open draft pull request, applying review lessons      |
+| [`implement`](skills/implement/SKILL.md)               | Implements an issue or a change you describe up to an open pull request, applying review lessons            |
 | [`improve-skills`](skills/improve-skills/SKILL.md)     | Records where a session's skills fell short in an inbox, and turns the inbox into pull requests             |
 | [`record-lessons`](skills/record-lessons/SKILL.md)     | Records a lesson you describe, and holds the lesson rules that the other skills follow                      |
 | [`review`](skills/review/SKILL.md)                     | Reviews a pull request, or your local changes when you name none, and drafts a verdict with inline comments |

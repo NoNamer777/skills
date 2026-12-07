@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- `implement` opens its pull request ready for review by default, and as a draft only when it is stacked on another pull request.
 - `review` leaves watching the checks to the Claude desktop app only while auto-fix is on for the pull request, since the app reports them to the session only then.
 
 ## [3.1.0] - 2026-12-06
