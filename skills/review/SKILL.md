@@ -42,6 +42,11 @@ The second command reads `authorAssociation`, which `gh pr view` has no field fo
 
 Stop and say why when `state` is not `OPEN`, and remove the pull request's state file if one is left, with the worktree it records, as step 8 describes. When `mergeable` is `CONFLICTING`, say so, and name the conflicting files in the summary. A finding that holds only once the base is merged in is still a finding of this change; it is measured in a scratch clone with the base merged in. Reading and drafting use the user's own account. A separate account for reviews comes from the user's own instructions, or from the repository's when the user confirms it here; step 7 switches to it just before posting, and back right after. Note whether `author.login` equals the user's own login (`gh api user --jq .login`), which decides whether step 3 reads personal lessons. Note too whether it equals the login that will post: the review account when one is named, else the user's own. The user may review their own pull request, which changes only how step 7 posts.
 
+In the Claude desktop app, title the session after the open pull request and bind the pull request to it, on every run. When either is refused, say so and go on.
+
+- **Title:** `Review #<number> <issue>: <slug>`, set with `set_session_title`, as in `Review #124 ABC-98: retry-expired-tokens`. `<issue>` is the issue the pull request closes, else the one its title, description, or branch name refers to: `#98`, or a tracker key. Without one, leave it out: `Review #124: retry-expired-tokens`. `<slug>` is the part of `headRefName` after its last `/`, without the issue.
+- **Binding:** bind the pull request's `url` with the `ccd_pr` tools.
+
 ## 2. Get the code
 
 Local changes are reviewed in place; skip to step 3.
