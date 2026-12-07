@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-07
+
+### Added
+
+- `review` titles the Claude desktop app session after the pull request, as in `Review #124 [#98]: retry-expired-tokens`, and binds the pull request to the session.
+- `implement` titles the session after the issue, as in `[#98]: retry-expired-tokens`, and adds the pull request once it opens, as in `PR #124 [#98]: retry-expired-tokens`.
+
+### Changed
+
+- `review` leaves watching the checks to the Claude desktop app only while auto-fix is on for the pull request, since the app reports them to the session only then.
+
 ## [3.1.0] - 2026-12-06
 
 ### Added
@@ -429,7 +440,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.1.0...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.0...HEAD
+[3.2.0]: https://github.com/NoNamer777/skills/releases/tag/v3.2.0
 [3.1.0]: https://github.com/NoNamer777/skills/releases/tag/v3.1.0
 [3.0.0]: https://github.com/NoNamer777/skills/releases/tag/v3.0.0
 [2.1.0]: https://github.com/NoNamer777/skills/releases/tag/v2.1.0
