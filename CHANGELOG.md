@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `review` rates as Blocking only complexity that hides behavior or makes the code harder to change safely, and only duplication the change introduces. One more copy of a pattern the base already repeats, or a small dead branch, is a Suggestion. Text sent to a model, such as a prompt, is judged by its effect on behavior rather than as documentation.
 - `review` has a finding that rests on a codebase convention cite a search for uses that break it, has the voter that measures a finding measure the reviewer's fix too, and lets a vote keep a blocking Question's label, which can call a third voter.
 - `review` takes a pre-existing failure, and a check that fails in the pull request's own CI, to you rather than into the draft: the change did not cause the first, and the author already sees the second. The summary names only the gap a pre-existing failure leaves.
+- `review` runs a selected check that CI does not run, or whose result CI does not show, in the measurement sub agent, and counts a test CI ran as covered once its name shows in the job's output. It reads the required checks from the branch rules rather than from documentation, and reuses a check map when only workflows it does not map changed.
 
 ## [3.2.0] - 2026-12-07
 
