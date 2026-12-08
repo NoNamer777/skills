@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `review` rates as Blocking only complexity that hides behavior or makes the code harder to change safely, and only duplication the change introduces. One more copy of a pattern the base already repeats, or a small dead branch, is a Suggestion. Text sent to a model, such as a prompt, is judged by its effect on behavior rather than as documentation.
+
 ## [3.2.0] - 2026-12-07
 
 ### Added
