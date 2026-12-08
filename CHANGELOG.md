@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `record-lessons` proposes no lesson for a correction that a written rule already covers: it names the missed rule of the agent instructions, or names the skill's rule as friction for `/improve-skills`. A lesson about how the agent works, such as how to test or review, goes to a personal file, and without a repository lessons file it proposes a personal one first.
+
 ## [3.2.0] - 2026-12-07
 
 ### Added
