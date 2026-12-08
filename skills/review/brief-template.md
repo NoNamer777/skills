@@ -14,7 +14,7 @@ Copy the **data** rule and the Commands section from `SKILL.md`, then the read-o
 - Tests: `<each test command, in the single-run form CI runs>`
 - Diff: `<the command that prints the diff under review>`
 - Stack: `<each other pull request, by headRefOid, with the command that prints its diff, or none>`
-- Build: `<the build's path and the commit it was built from, once the checks sub agent returns>`
+- Build: `<the build's path, the commit it was built from, and the command that copies it, once the checks sub agent returns>`
 - Tools: `<each read-only tool the sub agents may use, such as a design tool's MCP server, or none>`
 
 ## Context

@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `review` has a finding that rests on a codebase convention cite a search for uses that break it, has the voter that measures a finding measure the reviewer's fix too, and lets a vote keep a blocking Question's label, which can call a third voter.
 - `review` takes a pre-existing failure, and a check that fails in the pull request's own CI, to you rather than into the draft: the change did not cause the first, and the author already sees the second. The summary names only the gap a pre-existing failure leaves.
 - `review` runs a selected check that CI does not run, or whose result CI does not show, in the measurement sub agent, and counts a test CI ran as covered once its name shows in the job's output. It reads the required checks from the branch rules rather than from documentation, and reuses a check map when only workflows it does not map changed.
+- `review` keeps the checks' build in its scratch clone with a command that copies it cheaply, so voters measure on copies without installing again. After each sub agent returns, it stops the processes that sub agent left anywhere under the review's scratch prefix.
 
 ## [3.2.0] - 2026-12-07
 
