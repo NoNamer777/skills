@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- `record-lessons` proposes no lesson for a correction that a written rule already covers: it names the missed rule of the agent instructions, or names the skill's rule as friction for `/improve-skills`. A lesson about how the agent works, such as how to test or review, goes to a personal file, and without a repository lessons file it proposes a personal one first.
+- `implement` names the branch and where it is checked out in its plan, so approving the plan confirms both. It drafts a tick for each acceptance criterion of the issue the change meets, and makes the approved ticks once the pull request opens.
+- `address-comments` drafts the description edit that a repository lesson's commit needs, and makes it after the push. When an approved fix cites the issue a follow-up files, it files that issue before committing, so the code and the commit message link to it.
+- `improve-skills` records no findings for a skill whose source repository the user does not own, since only the owner can apply them. It finds a skill the session loaded under an earlier name through the rename in its source's history, and records the findings under the current name.
 - `clean-up` matches a detached review worktree to its pull request through the review's state file, the worktree's commit, or its folder name, and counts a review worktree the author rebased away as merged when `git cherry` finds its commits on the default branch. It offers to remove leftover review notes of merged pull requests.
 - `clean-up` reports what a review left open before removing its state file: points never offered, commits no review covered, and the author's replies to the review's threads.
 - `clean-up` cleans up only the named pull request of a stack, and lists the others for the user to pick, since each may belong to a session of its own. It finds open pull requests GitHub already retargeted, and waits for another session's removal of the same worktree rather than skipping it.
