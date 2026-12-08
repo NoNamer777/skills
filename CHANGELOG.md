@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `clean-up` reports what a review left open before removing its state file: points never offered, commits no review covered, and the author's replies to the review's threads.
 - `clean-up` cleans up only the named pull request of a stack, and lists the others for the user to pick, since each may belong to a session of its own. It finds open pull requests GitHub already retargeted, and waits for another session's removal of the same worktree rather than skipping it.
 - `clean-up` installs from the lockfile whenever it is newer than the install, not only when this run's pull changed it.
+- `clean-up` reads only the issues a pull request ships, not every key its description cites, and checks a closed issue's parent once all its sub-issues are closed. It checks criteria written as plain bullets against the code, offers to close only an issue the user owns, and offers a tracker issue the transition its workflow gives a merged change. It also runs the post-merge steps the guides for issues name.
 
 ## [3.2.0] - 2026-12-07
 
