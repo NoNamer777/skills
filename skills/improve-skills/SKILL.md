@@ -40,8 +40,9 @@ List each skill loaded in the span, whether the user typed its name or another s
 
 - Installed with skills.sh: `~/.agents/.skill-lock.json` gives its `source` (`<owner>/<repo>`), its `skillPath`, and the installed `commit`.
 - Installed as a Claude Code plugin: the plugin's repository and the `version` in its installed `.claude-plugin/plugin.json`.
+- Installed under an earlier name, which neither lists: find the rename in a clone of each listed source (`git log --diff-filter=R --name-status -- <the folder that holds its skills>`). Record its findings under the current name, and add `installed as <old name>` to the `Seen` line.
 
-Skip a skill with no source repository, such as a built-in or a local one, and name it in the report.
+Skip a skill with no source repository, such as a built-in or a local one, and one whose source the user does not own: its owner is neither the user's GitHub login (`gh api user --jq .login`) nor an owner the agent instructions in effect name as theirs. Name each skipped skill in the report.
 
 Done when each skill has a source repository and an installed commit or version, or is named as skipped.
 
