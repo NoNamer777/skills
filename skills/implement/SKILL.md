@@ -35,7 +35,7 @@ Done when you can name each acceptance criterion this run meets and each lesson 
 
 ## 3. Plan
 
-Present a short plan: the approaches that fit, with the one you recommend and why, the files to change, the tests to add, the existing patterns the change follows, and the lessons that apply. Say when the working tree already holds the change, and when the change meets none of the issue's acceptance criteria, so its description ends with `Refs:`. For a request, list its acceptance criteria, so approving the plan confirms them. For sliced work, add the slice plan, with each acceptance criterion assigned to the slice that meets it, and the slice this run implements. Make the first edit only once the user approves the plan.
+Present a short plan: the approaches that fit, with the one you recommend and why, the files to change, the tests to add, the existing patterns the change follows, the lessons that apply, and the branch with where it is checked out (a new worktree, or the current checkout), as the instructions in effect say. Say when the working tree already holds the change, and when the change meets none of the issue's acceptance criteria, so its description ends with `Refs:`. For a request, list its acceptance criteria, so approving the plan confirms them. For sliced work, add the slice plan, with each acceptance criterion assigned to the slice that meets it, and the slice this run implements. Make the first edit only once the user approves the plan.
 
 ## 4. Make the change
 
@@ -47,7 +47,7 @@ Done when every check passes, or each failure also fails on the default branch a
 
 ## 5. Check the change
 
-Before you draft anything, check the diff against each lesson that bears on it, and against three clauses of the Blocking definition in step 4 of the `review` skill: a linked issue the change misses or contradicts, new logic without meaningful tests, and documentation the change makes stale. For a request, its approved acceptance criteria stand in for the linked issue. For sliced work, check the criteria step 3 assigned to this slice, so a criterion no slice owns is caught. For each docs line the diff adds, name the code or test line behind each claim it makes, and cut or reword a claim that has none. Keep the linked issue in step: draft an update for a criterion the change reshapes, or one that names something that does not exist, and record each gap the change declares in the issue before it closes.
+Before you draft anything, check the diff against each lesson that bears on it, and against three clauses of the Blocking definition in step 4 of the `review` skill: a linked issue the change misses or contradicts, new logic without meaningful tests, and documentation the change makes stale. For a request, its approved acceptance criteria stand in for the linked issue. For sliced work, check the criteria step 3 assigned to this slice, so a criterion no slice owns is caught. For each docs line the diff adds, name the code or test line behind each claim it makes, and cut or reword a claim that has none. Keep the linked issue in step: draft an update for a criterion the change reshapes, or one that names something that does not exist, and record each gap the change declares in the issue before it closes. Draft a tick for each acceptance criterion of the issue the change meets, or the same update through a tracker's tools.
 
 Done when each lesson and clause is met, or its gap is written down for the pull request's description.
 
@@ -55,11 +55,11 @@ Done when each lesson and clause is met, or its gap is written down for the pull
 
 Draft the commits and the pull request as the instructions in effect say, and propose each noted correction as a lesson, as `record-lessons` describes. By default, the description says what changed and why, and how it was tested, naming the test jobs CI runs on the change. Before you present it, check it against the diff: it covers every part of the change, and each testing claim stays within what the tests check. Word each stacking note, such as the base a slice builds on or a promise about a later slice, so it still holds once the base merges and GitHub retargets the pull request. List each one that cannot in step 7's report, for the update after that merge. With an issue, it ends with `Closes #<number>`, or `Refs: #<number>` for a slice that leaves the issue open; a tracker issue is referenced by its key, as the instructions in effect say.
 
-Present the drafts and wait for approval. Commit what the user approves, and record each approved lesson as `record-lessons` describes.
+Present the drafts and wait for approval, with the issue's updates and ticks from step 5, so approving the drafts approves them. Commit what the user approves, and record each approved lesson as `record-lessons` describes.
 
 ## 7. Open the pull request
 
-Push the branch and open the pull request ready for review. Open it as a draft only when its base is another pull request's branch, where the default branch's rules do not keep it from merging unreviewed. Once GitHub retargets it to the default branch, it can be marked ready (`gh pr ready <number>`). In the Claude desktop app, bind it to the session with the `ccd_pr` tools, and put its number in the session title: `PR #<number> <issue>: <slug>`, or `PR #<number>: <slug>` without an issue.
+Push the branch and open the pull request ready for review, then make the approved updates and ticks to the issue. Open it as a draft only when its base is another pull request's branch, where the default branch's rules do not keep it from merging unreviewed. Once GitHub retargets it to the default branch, it can be marked ready (`gh pr ready <number>`). In the Claude desktop app, bind it to the session with the `ccd_pr` tools, and put its number in the session title: `PR #<number> <issue>: <slug>`, or `PR #<number>: <slug>` without an issue.
 
 Report the pull request's URL, the checks you ran, the lessons you added, and the slices still to come. Suggest reviewing it with `/review`, and once it merges, cleaning up with `/clean-up <number>`. Only the user can start either, and the clean-up runs checks that cleaning up by hand skips.
 
