@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `clean-up` reads only the issues a pull request ships, not every key its description cites, and checks a closed issue's parent once all its sub-issues are closed. It checks criteria written as plain bullets against the code, offers to close only an issue the user owns, and offers a tracker issue the transition its workflow gives a merged change. It also runs the post-merge steps the guides for issues name.
+
 ## [3.2.0] - 2026-12-07
 
 ### Added

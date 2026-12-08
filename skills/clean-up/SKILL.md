@@ -59,11 +59,13 @@ When it is on another branch or has uncommitted changes, it is busy: leave it as
 
 ## 5. Run the post-merge steps
 
-Run the steps the agent instructions name for after a merge, such as tagging a release, in the order they give. Ask before any step that writes outside the local checkout, such as pushing a tag or publishing a release, unless the instructions already make it part of every merge.
+Run the steps the agent instructions, and the guides they point to for merges and for issues, name for after a merge, such as tagging a release or unassigning a closed issue, in the order they give. Ask before any step that writes outside the local checkout, such as pushing a tag or publishing a release, unless the instructions already make it part of every merge.
 
 ## 6. Check the linked issues
 
-Read the issues the pull request names: `closingIssuesReferences`, and each issue its description or commits refer to, such as with a `Refs:` line or a tracker key. A merge closes only a GitHub issue the pull request closes with a keyword, so a Jira issue, or a GitHub issue the pull request only refers to, stays open. Report each one's state and its acceptance criteria still unticked. When one is still open and its criteria are all met, offer to close it, through the tracker's own tools for a tracker issue; closing waits for the user's yes.
+Read the issues the pull request ships: `closingIssuesReferences`, the `Refs:` lines of its description and commits, and the tracker key in its title or branch name. A key or number the description cites only as background, such as an earlier issue or a test case's ID, is no linked issue. A merge closes only a GitHub issue the pull request closes with a keyword, so a Jira issue, or a GitHub issue the pull request only refers to, stays open. Read each closed issue's parent too, and include it when every sub-issue of it is closed.
+
+Report each one's state and its acceptance criteria not yet met: the unticked boxes, or, when the criteria are plain bullets, each one checked against the default branch where the code can show it, as met, not met, or not checkable from the code. When one is still open and its criteria are all met, offer to close it only when it is assigned to the user or they opened it; otherwise report it and leave it to its assignee. For a tracker issue, read its available transitions through the tracker's tools, and offer the one its workflow gives a merged change, which closes it only when the workflow ends there. Each offer waits for the user's yes.
 
 ## 7. Offer a sweep
 
