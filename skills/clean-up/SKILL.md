@@ -47,7 +47,9 @@ Before deleting the branch, update the main checkout as step 4 describes. `git b
 git branch -d <headRefName>
 ```
 
-When `git branch -d` still refuses a branch step 2 found merged, as it does after a squash or rebase merge or while the main checkout is busy, delete it with `git branch -D <headRefName>` and say why. Run `git worktree prune` when the worktree folder was already gone. Remove the review's state file once its worktree is gone or there was none, and say so.
+When `git branch -d` still refuses a branch step 2 found merged, as it does after a squash or rebase merge or while the main checkout is busy, delete it with `git branch -D <headRefName>` and say why. Run `git worktree prune` when the worktree folder was already gone.
+
+Before you remove the review's state file, report from it what the review leaves open, as the review's step 8 does: each Suggestion and Nit never offered, each follow-up never offered, and the commits pushed after the last reviewed head (`git log --oneline <reviewed commit>..<headRefOid>`). Read the replies on the threads the posting login opened. Check each claimed fix against the merged code, and report each declined point with its reason. Offer to resolve the settled threads, and to file an issue for a fix that does not hold, since the pull request can no longer take it. When a point was declined or applied differently for a reason that holds beyond this pull request, propose it through `record-lessons` as a personal lesson, worded as what to check before raising that kind of point. Then remove the state file once its worktree is gone or there was none, and the observations file beside it (`review-<repo>-<number>-observations.md`) once you have named each observation never filed, and say so.
 
 Done when the worktree and the branch are gone, or the reason each stays is reported.
 
