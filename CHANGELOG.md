@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- `record-lessons` proposes no lesson for a correction that a written rule already covers: it names the missed rule of the agent instructions, or names the skill's rule as friction for `/improve-skills`. A lesson about how the agent works, such as how to test or review, goes to a personal file, and without a repository lessons file it proposes a personal one first.
 - `implement` names the branch and where it is checked out in its plan, so approving the plan confirms both. It drafts a tick for each acceptance criterion of the issue the change meets, and makes the approved ticks once the pull request opens.
 
 ## [3.2.0] - 2026-12-07
