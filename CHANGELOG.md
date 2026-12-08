@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `implement` names the branch and where it is checked out in its plan, so approving the plan confirms both. It drafts a tick for each acceptance criterion of the issue the change meets, and makes the approved ticks once the pull request opens.
+
 ## [3.2.0] - 2026-12-07
 
 ### Added
