@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `improve-skills` records no findings for a skill whose source repository the user does not own, since only the owner can apply them. It finds a skill the session loaded under an earlier name through the rename in its source's history, and records the findings under the current name.
+
 ## [3.2.0] - 2026-12-07
 
 ### Added
