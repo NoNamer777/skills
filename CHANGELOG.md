@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `review` reads your personal lessons on every review. On someone else's pull request they guide how it reviews and tests, and no finding cites them.
 - `review` searches for follow-ups in the tracker the repository uses rather than always in GitHub issues, and gives the command that finds open pull requests changing the same files.
+- `review` leaves another reviewer's points and threads to them, and reports a claim in their thread only when its verdict rests on it.
 
 ## [3.2.0] - 2026-12-07
 
