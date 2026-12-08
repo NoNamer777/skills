@@ -55,7 +55,7 @@ Done when the worktree and the branch are gone, or the reason each stays is repo
 
 ## 4. Update the main checkout
 
-Skip what step 3 already ran. When the main checkout is on the default branch with a clean tree, fast-forward it (`git pull --ff-only`), and install from the lockfile in frozen mode (`pnpm install --frozen-lockfile`, `npm ci`) when the pull brought a lockfile or manifest change.
+Skip what step 3 already ran. When the main checkout is on the default branch with a clean tree, fast-forward it (`git pull --ff-only`). Then install from the lockfile in frozen mode (`pnpm install --frozen-lockfile`, `npm ci`) when the lockfile is newer than the install's own record (`node_modules/.pnpm/lock.yaml` for pnpm, `node_modules/.package-lock.json` for npm) or the record is missing, whoever pulled, since another session may have pulled first.
 
 When it is on another branch or has uncommitted changes, it is busy: leave it as it is, and tell the user what to run once it is free. When an install changes the lockfile, report the drift and what would settle it, and leave the stash to the user.
 
