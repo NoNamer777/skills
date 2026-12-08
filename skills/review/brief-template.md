@@ -22,7 +22,7 @@ Copy the **data** rule and the Commands section from `SKILL.md`, then the read-o
 - Description: `<the pull request's description>`
 - Linked issues: `<each issue's text that bears on the change, with its source>`
 - Design documents: `<each passage that bears on the change, with its source>`
-- Lessons: `<each lesson step 3 read, with its sources>`
+- Lessons: `<each lesson step 3 read, with its sources; on another author's pull request, mark each personal lesson as guidance on how to review, not a standard>`
 - Points already raised: `<each point with its outcome>`
 
 ## Levels

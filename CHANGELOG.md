@@ -24,6 +24,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `review` keeps the checks' build in its scratch clone with a command that copies it cheaply, so voters measure on copies without installing again. After each sub agent returns, it stops the processes that sub agent left anywhere under the review's scratch prefix.
 - `review` measures larger text by the method the claim names: a root font size, the browser's font size setting, or browser zoom. Before calling a path behind a shared toggle unreachable, it looks for an override that applies to one browser.
 - `review` covers a markup-only change with one or two reviewers, has mutations keep every declaration in use so they pass the type check, and resolves the toolchain only when a sub agent will run the repository's tools.
+- `review` reads your personal lessons on every review. On someone else's pull request they guide how it reviews and tests, and no finding cites them.
+- `review` searches for follow-ups in the tracker the repository uses rather than always in GitHub issues, and gives the command that finds open pull requests changing the same files.
+- `review` leaves another reviewer's points and threads to them, and reports a claim in their thread only when its verdict rests on it.
+- A `review` re-review proposes a personal lesson from an author's reason that holds beyond the pull request, treats a dismissed verdict like a comment, and loads `record-lessons` only when the session has not loaded it yet.
 
 ## [3.2.0] - 2026-12-07
 
