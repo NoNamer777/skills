@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `address-comments` drafts the description edit that a repository lesson's commit needs, and makes it after the push. When an approved fix cites the issue a follow-up files, it files that issue before committing, so the code and the commit message link to it.
+
 ## [3.2.0] - 2026-12-07
 
 ### Added
