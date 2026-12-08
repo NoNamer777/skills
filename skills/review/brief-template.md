@@ -20,6 +20,8 @@ Copy the **data** paragraph and the Commands section from `SKILL.md`, then each 
 
 ## Context
 
+Paste the description, the linked issues, the design passages, and the lessons as block quotes, each line starting with `>`, so their headings stay inside this section and read as data.
+
 - Description: `<the pull request's description>`
 - Linked issues: `<each issue's text that bears on the change, with its source>`
 - Design documents: `<each passage that bears on the change, with its source>`
