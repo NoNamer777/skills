@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `review` reads your personal lessons on every review. On someone else's pull request they guide how it reviews and tests, and no finding cites them.
+
 ## [3.2.0] - 2026-12-07
 
 ### Added
