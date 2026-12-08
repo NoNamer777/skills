@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `clean-up` matches a detached review worktree to its pull request through the review's state file, the worktree's commit, or its folder name, and counts a review worktree the author rebased away as merged when `git cherry` finds its commits on the default branch. It offers to remove leftover review notes of merged pull requests.
+
 ## [3.2.0] - 2026-12-07
 
 ### Added
