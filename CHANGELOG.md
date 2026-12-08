@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.1] - 2026-12-08
+
 ### Changed
 
 - `record-lessons` proposes no lesson for a correction that a written rule already covers: it names the missed rule of the agent instructions, or names the skill's rule as friction for `/improve-skills`. A lesson about how the agent works, such as how to test or review, goes to a personal file, and without a repository lessons file it proposes a personal one first.
@@ -28,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `review` searches for follow-ups in the tracker the repository uses rather than always in GitHub issues, and gives the command that finds open pull requests changing the same files.
 - `review` leaves another reviewer's points and threads to them, and reports a claim in their thread only when its verdict rests on it.
 - A `review` re-review proposes a personal lesson from an author's reason that holds beyond the pull request, treats a dismissed verdict like a comment, and loads `record-lessons` only when the session has not loaded it yet.
+- `review` keeps the rules every sub agent follows in one file, `references/brief-rules.md`, which the brief file copies whole, rather than in passages spread across three files.
+- `review` pastes the description, the linked issues, the design passages, and the lessons into the brief file as block quotes, so their headings read as data rather than as sections of the brief.
 
 ## [3.2.0] - 2026-12-07
 
@@ -464,7 +468,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.0...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.1...HEAD
+[3.2.1]: https://github.com/NoNamer777/skills/releases/tag/v3.2.1
 [3.2.0]: https://github.com/NoNamer777/skills/releases/tag/v3.2.0
 [3.1.0]: https://github.com/NoNamer777/skills/releases/tag/v3.1.0
 [3.0.0]: https://github.com/NoNamer777/skills/releases/tag/v3.0.0
