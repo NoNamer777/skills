@@ -38,7 +38,7 @@ A run covers the **span**: the part of the session since the last recording run 
 
 List each skill loaded in the span, whether the user typed its name or another skill or the agent invoked it. This skill counts too, when an earlier run of it caused friction in the span. Find where each came from:
 
-- Installed with skills.sh: `~/.agents/.skill-lock.json` gives its `source` (`<owner>/<repo>`), its `skillPath`, and the installed `commit`.
+- Installed with skills.sh: `~/.agents/.skill-lock.json` gives its `source` (`<owner>/<repo>`), its `skillPath`, and the installed `commit`. When its `updatedAt` falls after the skill ran in the span, the skill was reinstalled since: take as the installed commit the last commit on the default branch to change the skill's folder before it ran, from a clone of the source (`git log --first-parent -1 --format=%H --until=<time> origin/<default branch> -- <the folder of skillPath>`). Take the time it ran from the session's transcript, such as the timestamp of the turn that loaded the skill, and ask the user when you find none.
 - Installed as a Claude Code plugin: the plugin's repository and the `version` in its installed `.claude-plugin/plugin.json`.
 - Installed under an earlier name, which neither lists: find the rename in a clone of each listed source (`git log --diff-filter=R --name-status -- <the folder that holds its skills>`). Record its findings under the current name, and add `installed as <old name>` to the `Seen` line.
 

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `improve-skills` recommends a verdict for every inbox entry when applying, rejecting one that would undo a choice a later change made on purpose. It checks that pull requests editing the same file combine before drafting them, and finds the version that actually ran when a skill was reinstalled during the session.
+
 ## [3.2.1] - 2026-12-08
 
 ### Changed
