@@ -16,9 +16,9 @@ Bring the default branch up to date, and read each skill that has an open entry 
 
 - **Apply**: the skill still causes the friction. Write the concrete edit: the section and the rule as the skill will state it.
 - **Settled**: the default branch already fixes it, in a change made after the entry's `Seen` commit or version. Name the pull request that fixed it.
-- **Reject**: the change would not help, or would cost more than it saves. Give the reason.
+- **Reject**: the change would not help, would cost more than it saves, or would undo a choice made on purpose by a change after the entry's `Seen` commit or version. Give the reason, and for an undone choice, name that change and what the entry asked for.
 
-Recommend one of these for every entry. An entry that asks to undo a choice a later change made on purpose is a Reject: name that change, and what the entry asked for.
+Recommend one of these three for every open entry.
 
 Rank entries by their `Seen` lines: a finding seen in several sessions or repositories outweighs a one-off. Merge entries that ask for the same edit, and resolve entries that ask for opposite ones.
 
@@ -28,7 +28,7 @@ Done when each open entry has an approved verdict.
 
 ## 3. Make the pull requests
 
-Cut the approved edits into pull requests as the repository's instructions say; by default, one per skill, or a release series when several should ship as one version. For each, make the edits on its own branch, with the version bump and changelog entry the repository asks for, and run its checks. Before you draft pull requests that edit the same file, check that their edits combine: apply each one's patch over the others in a scratch worktree (`git apply --check`). Stack those that conflict, and say so in their drafts. Draft the commits and the pull request, wait for approval, then push and open it.
+Cut the approved edits into pull requests as the repository's instructions say; by default, one per skill, or a release series when several should ship as one version. For each, make the edits on its own branch, with the version bump and changelog entry the repository asks for, and run its checks. Before you draft pull requests cut from the same base that edit the same skill file, check that each pair merges: `git merge-tree --write-tree <branch> <other branch>` exits 1 on a conflict. Stack those that conflict, and say so in their drafts. Draft the commits and the pull request, wait for approval, then push and open it.
 
 Done when each approved edit belongs to an open pull request.
 
