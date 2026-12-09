@@ -10,7 +10,7 @@ Copy the **data** paragraph and the Commands section from `SKILL.md`, then each 
 
 - Target: `<pull request URL, or local changes>`
 - Checkout: `<path>`, at `<headRefOid>`
-- Toolchain: `<invocation, such as mise exec -->`
+- Toolchain: `<invocation, such as mise exec node@<version> -->`
 - Tests: `<each test command, in the single-run form CI runs>`
 - Diff: `<the command that prints the diff under review>`
 - Stack: `<each other pull request, by headRefOid, with the command that prints its diff, or none>`
