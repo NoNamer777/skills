@@ -78,7 +78,7 @@ A clean merge can still break: the base may rename what the head's new code call
 
 Fix what the merge broke, and stage the fix so it lands in the merge commit. When a check also fails on the base alone, report it and leave it. Done when the checks pass or every failure is reported as one the base already had.
 
-Then read the pull request's description, and the documentation its diff changes, against what the base brought in: a removed step, a renamed tool, or a merge order that no longer applies. A ticked test plan item is stale too when the run it reports predates a base change it covers; a merge that changes no file the run covers leaves it valid. Draft an edit for each statement the merge makes stale. For a stale test plan item that the checks above ran on the merge, draft its tick from that run, naming the new base, with no untick or rerun. For any other stale item, draft the order: untick it before the push, rerun it after, then tick it again naming the base it ran against.
+Then read the pull request's description, and the documentation its diff changes, against what the base brought in: a removed step, a renamed tool, or a merge order that no longer applies. A ticked test plan item is stale too when the run it reports predates a base change it covers; a merge that changes no file the run covers leaves it valid. Draft an edit for each statement the merge makes stale. For a stale test plan item that the checks above ran on the merge, when nothing this step drafts, an edit or a workaround's removal, changes a file it covers, draft its tick from that run, naming the new base, with no untick or rerun. For any other stale item, draft the order: untick it before the push, rerun it after, then tick it again naming the base it ran against.
 
 Last, read what the base brought in (`git log -p HEAD..<base>`) for workarounds of a problem the head fixes, such as a skipped test, a pinned version, or a retry. The merge makes each one redundant: name it, and draft its removal as a commit of its own after the merge.
 
@@ -90,7 +90,7 @@ When the merge was clean, needed no fixes, and step 5 drafted no edit to a file,
 <toolchain invocation> git commit --no-edit
 ```
 
-Otherwise present each conflicted or fixed file with one line on how it was resolved, with the file edits step 5 drafted, and wait for the user's approval before committing. Ask in the same question to untick each stale test plan item step 5 found, so one yes covers the commit, the untick, and the push. Stage each approved file edit into the merge commit. Description edits and reruns never hold the commit: step 7 handles them around the push.
+Otherwise present each conflicted or fixed file with one line on how it was resolved, with the file edits step 5 drafted, and wait for the user's approval before committing. Ask in the same question to untick each stale test plan item step 5 drafted an untick for, so one yes covers the commit and the untick; step 7 still names a push's cost. Stage each approved file edit into the merge commit. Description edits and reruns never hold the commit: step 7 handles them around the push.
 
 ## 7. Push
 
@@ -99,7 +99,7 @@ When any reviewer's latest review whose state is `APPROVED`, `CHANGES_REQUESTED`
 - **Blocks the merge** when any rule has `require_last_push_approval` true, whatever its `required_approving_review_count`, 0 included: someone other than the pusher must approve the latest push. It does too when `dismiss_stale_reviews_on_push` is true and `required_approving_review_count` is above 0.
 - **Drops the approval** when `dismiss_stale_reviews_on_push` is true and no rule blocks: the merge stays open.
 
-When either applies, name the cost and wait for the user's yes, unless their yes to the stack already covered it ([Stacks](#stacks)). When step 6 did not ask already, ask to untick each stale test plan item step 5 found, in the same question as the cost when there is one. Untick the approved ones before the push (`gh pr edit <number> -R <owner>/<repo> --body-file <file>`), so the description never claims a run on the new head.
+When either applies, name the cost and wait for the user's yes, unless their yes to the stack already covered it ([Stacks](#stacks)). When step 6 did not ask already, ask to untick each stale test plan item step 5 drafted an untick for, in the same question as the cost when there is one. Untick the approved ones before the push (`gh pr edit <number> -R <owner>/<repo> --body-file <file>`), so the description never claims a run on the new head.
 
 ```bash
 <toolchain invocation> git push
