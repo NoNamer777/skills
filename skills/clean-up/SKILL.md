@@ -11,7 +11,7 @@ The rules below are defaults. Where the agent instructions in effect (`AGENTS.md
 
 ## 1. Confirm the merge
 
-Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to the current repository (`gh repo view --json owner,name`), and a URL or `<owner>/<repo>#<number>` names its own. With no argument, take the pull request of the current branch from `gh pr view --json number,url`. The argument may name several pull requests. Each counts as picked: run steps 1 to 3 for each, walking a stack they share once, step 4 once after the last, step 5 for each, step 6 once per distinct linked issue, and steps 7 and 8 once. When one is open, or closed without a merge, report it as below and go on with the rest.
+Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to the current repository (`gh repo view --json owner,name`), and a URL or `<owner>/<repo>#<number>` names its own. With no argument, take the pull request of the current branch from `gh pr view --json number,url`. The argument may name several pull requests. Each counts as picked: run steps 1 to 3 for each, walking a stack they share once, step 4 once after the last, step 5 for each, step 6 once per distinct linked issue, and steps 7 and 8 once. When one is open, or closed without a merge, report it as below and go on with the rest. When they belong to more than one repository, clean up only those of the current one, and name the rest for a run in their own repository's checkout, since steps 2 to 4 and 7 work in this checkout.
 
 ```bash
 gh pr view <number> -R <owner>/<repo> --json state,mergedAt,url,body,baseRefName,headRefName,headRefOid,closingIssuesReferences
