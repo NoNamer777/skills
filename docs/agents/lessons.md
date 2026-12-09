@@ -10,6 +10,7 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - Never search for a bare issue or pull request number, since it matches any text holding those digits: read a GitHub issue's cross-references from its timeline, and search text for `#<number>`. NoNamer777/skills#153
 - Use the term a skill already defines, such as "agent instructions", rather than a narrower near-synonym, since a reader takes the new term for a different scope. NoNamer777/skills#153
 - When a skill gains an action, such as an offer that edits an issue, add its result to the skill's report step, since the report is where the user sees what the run changed. NoNamer777/skills#153
+- When a rule rules out a form, update each example of it, in the rule's own sentence and in templates, so no example shows what the rule forbids. NoNamer777/skills#155
 
 ## Security
 
