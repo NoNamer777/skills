@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `improve-skills` recommends a verdict for every inbox entry when applying, rejecting one that would undo a choice a later change made on purpose. It checks that pull requests editing the same file combine before drafting them, and finds the version that actually ran when a skill was reinstalled during the session.
 - `update-branch` runs every command that runs the repository's tools or hooks through its pinned toolchain: the installs, the codegen, the checks, the merge commit, the pull after a rejected push, and the push. It asks to untick stale test plan items in the same question as the commit approval, and ticks an item from the checks it already ran on the merge. It passes the full SHA when waiting for CI runs, and watches a stack's checks after the last push rather than after each one.
+- `address-comments` leaves the update of each reviewed stacked pull request to `/update-branch`, which you start, and makes a fix to what the pull request below adds in that pull request. It passes a watch flag only to the target that watches, and the full SHA when waiting for CI runs.
 
 ## [3.2.1] - 2026-12-08
 
