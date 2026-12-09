@@ -43,6 +43,8 @@ The checkout needs a clean working tree: `git status --porcelain` prints nothing
 
 Bring the head up to date with its remote: run `git fetch` and read the ahead and behind counts from `git status -sb`. Fast-forward a branch that is only behind with `git merge --ff-only`. When it has diverged and `git range-diff @{u}...HEAD` pairs each local commit with an equal one on the remote (`=`), the remote was rebased, and the local commits are stale copies. Propose `git reset --hard @{u}`, and wait for the user's yes. Stop and report any other divergence.
 
+Resolve the toolchain once in the checkout: find the invocation that resolves the versions the repository pins, such as `mise exec --`. Run through it every command that runs the repository's tools or hooks: each install, check, and codegen run, and each `git commit`, `git pull`, and `git push`.
+
 ## 3. Pull the base branch
 
 Find the remote of the base repository: the one whose URL in `git remote -v` names `<owner>/<repo>`, which is `origin` unless the checkout is a fork. When no remote matches, stop and tell the user which URL to add. Fast-forward the local base branch to it:
@@ -72,7 +74,7 @@ Done when `git diff --name-only --diff-filter=U` prints nothing and `git diff --
 
 ## 5. Check the merge
 
-A clean merge can still break: the base may rename what the head's new code calls. Resolve the toolchain once in the checkout: find the invocation that resolves the versions the repository pins, such as `mise exec --`. Run every check through it, and the `git commit` and `git pull` of steps 6 and 7 too, since the repository's hooks run its tools. When the merge changes a lockfile or a package manifest (`git diff --cached --name-only HEAD`), or the checkout has nothing installed, install the dependencies from the merged lockfile in its frozen mode (`pnpm install --frozen-lockfile`, `npm ci`), into the checkout itself rather than linking another checkout's. Then run the repository's checks that cover the files the merge changed (`git diff --cached --name-only HEAD`): lint, type check, build, and affected tests, as its scripts or contributing docs name them.
+A clean merge can still break: the base may rename what the head's new code calls. When the merge changes a lockfile or a package manifest (`git diff --cached --name-only HEAD`), or the checkout has nothing installed, install the dependencies from the merged lockfile in its frozen mode (`pnpm install --frozen-lockfile`, `npm ci`), into the checkout itself rather than linking another checkout's. Then run the repository's checks that cover the files the merge changed (`git diff --cached --name-only HEAD`): lint, type check, build, and affected tests, as its scripts or contributing docs name them.
 
 Fix what the merge broke, and stage the fix so it lands in the merge commit. When a check also fails on the base alone, report it and leave it. Done when the checks pass or every failure is reported as one the base already had.
 
@@ -100,7 +102,7 @@ When any reviewer's latest review whose state is `APPROVED`, `CHANGES_REQUESTED`
 When either applies, name the cost and wait for the user's yes, unless their yes to the stack already covered it ([Stacks](#stacks)). When step 6 did not ask already, ask to untick each stale test plan item step 5 found, in the same question as the cost when there is one. Untick the approved ones before the push (`gh pr edit <number> -R <owner>/<repo> --body-file <file>`), so the description never claims a run on the new head.
 
 ```bash
-git push
+<toolchain invocation> git push
 ```
 
 When the push is rejected because the remote head moved, run `git pull --no-rebase` through the toolchain invocation, handle any conflicts as step 4 does and the result as steps 5 and 6 do, then push again. Done when `git status -sb` shows the branch neither ahead nor behind its remote. Report the merge commit's short SHA and the pull request's URL. Then present the other description edits step 5 drafted and the rerun of each unticked item, and make each the user approves: rerun the item, then tick it again naming the base it ran against.

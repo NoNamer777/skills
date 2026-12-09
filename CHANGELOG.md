@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - `improve-skills` recommends a verdict for every inbox entry when applying, rejecting one that would undo a choice a later change made on purpose. It checks that pull requests editing the same file combine before drafting them, and finds the version that actually ran when a skill was reinstalled during the session.
-- `update-branch` runs the checks, the merge commit, and a pull through the repository's pinned toolchain, since its hooks run the project's tools. It asks to untick stale test plan items in the same question as the commit approval, and ticks an item from the checks it already ran on the merge. It passes the full SHA when waiting for CI runs, and watches a stack's checks once after the last push.
+- `update-branch` runs every command that runs the repository's tools or hooks through its pinned toolchain: the installs, the codegen, the checks, the merge commit, the pull after a rejected push, and the push. It asks to untick stale test plan items in the same question as the commit approval, and ticks an item from the checks it already ran on the merge. It passes the full SHA when waiting for CI runs, and watches a stack's checks after the last push rather than after each one.
 
 ## [3.2.1] - 2026-12-08
 
