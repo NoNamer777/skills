@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.2] - 2026-12-09
+
 ### Changed
 
 - `improve-skills` recommends a verdict for every inbox entry when applying, rejecting one that would undo a choice a later change made on purpose. It checks that pull requests editing the same file combine before drafting them, and finds the version that actually ran when a skill was reinstalled during the session.
@@ -480,7 +482,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.1...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.2...HEAD
+[3.2.2]: https://github.com/NoNamer777/skills/releases/tag/v3.2.2
 [3.2.1]: https://github.com/NoNamer777/skills/releases/tag/v3.2.1
 [3.2.0]: https://github.com/NoNamer777/skills/releases/tag/v3.2.0
 [3.1.0]: https://github.com/NoNamer777/skills/releases/tag/v3.1.0
