@@ -81,7 +81,7 @@ Offer to clean up each one whose pull request merged or closed, each branch with
 
 ## 8. Report
 
-Report what was removed and what stays, with the reason each stays, the main checkout's state, and each linked issue's state, and the post-merge steps run or left to the user.
+Report what was removed and what stays, with the reason each stays; the main checkout's state; each linked issue's state, with the boxes ticked and the open pull requests that still cite it; the follow-up issue filed; the notes updated; and the post-merge steps run or left to the user.
 
 ## Stacks
 
