@@ -46,7 +46,7 @@ After the draft, list for the user:
 
 For local changes, present the surviving findings by `path:line` and level, with no verdict or draft; there is nothing to post.
 
-Ask the user in one question which comments to post, which verdict to use, and which threads to resolve, naming them: "Post X and resolve threads A and B?". They may approve any subset by number, reword a comment, restore a dropped finding, add a comment of their own, or change the verdict. Stop here until the user answers.
+Ask the user in one question which comments to post, which verdict to use, and which threads to resolve, naming them: "Post X and resolve threads A and B?". They may approve any subset by number, reword a comment, restore a dropped finding, add a comment of their own, or change the verdict. An approval that names the comments to post and leaves out the offered Nits declines them: record that in the state file. Stop here until the user answers.
 
 ## 7. Post
 
@@ -62,7 +62,7 @@ The file holds `commit_id` (`headRefOid`), `event`, `body`, and `comments`, each
 
 When `author.login` equals the login that posts (step 1), GitHub rejects `APPROVE` and `REQUEST_CHANGES`, so submit `COMMENT` and say that the verdict stays advice.
 
-Then resolve the threads the user approved in step 6, from the same account. When their answer said nothing about the threads step 6 offered, ask once after the post. An approval that names the comments to post and leaves out the offered Nits declines them: post without them, and record that in the state file. When the user asks, also reply to a thread or resolve another, each reply approved as a draft first. Reply to a thread's first comment, to a summary or conversation comment with a new comment that quotes the point (`gh api repos/<owner>/<repo>/issues/<number>/comments -F body=@<file>`), and resolve a thread by its `id` from step 3:
+Then resolve the threads the user approved in step 6, from the same account. When their answer said nothing about the threads step 6 offered, ask once after the post. When the user asks, also reply to a thread or resolve another, each reply approved as a draft first. Reply to a thread's first comment, to a summary or conversation comment with a new comment that quotes the point (`gh api repos/<owner>/<repo>/issues/<number>/comments -F body=@<file>`), and resolve a thread by its `id` from step 3:
 
 ```bash
 gh api repos/<owner>/<repo>/pulls/<number>/comments/<comment id>/replies -f body=<text>
