@@ -1,0 +1,18 @@
+# Lessons
+
+Rules that review feedback taught on earlier pull requests, for every change to this repository. The `record-lessons` skill reads this file and adds to it.
+
+## Skills
+
+- When a skill routes the repository's tools through a toolchain invocation, resolve it before the first command that runs them, and route every such command through it, installs and pushes included. Hooks run on commit, pull, and push, and a lockfile rebuild or codegen runs the tools too. NoNamer777/skills#150
+- When a skill decides from `git cherry` or `git range-diff` that local commits already exist elsewhere, also rule out merge commits (`git rev-list --merges`), since both skip them and a merge can hold content nowhere else. NoNamer777/skills#152
+- When a skill's text acts on part of a command's output, such as naming the merges a log prints, run the command on a real case and check that its flags keep that part, since a flag such as `--no-merges` can drop it without an error. NoNamer777/skills#153
+- Never search for a bare issue or pull request number, since it matches any text holding those digits: read a GitHub issue's cross-references from its timeline, and search text for `#<number>`. NoNamer777/skills#153
+- Use the term a skill already defines, such as "agent instructions", rather than a narrower near-synonym, since a reader takes the new term for a different scope. NoNamer777/skills#153
+- When a skill gains an action, such as an offer that edits an issue, add its result to the skill's report step, since the report is where the user sees what the run changed. NoNamer777/skills#153
+- When a rule rules out a form, update each example of it, in the rule's own sentence and in templates, since an agent copies the example rather than the rule beside it. NoNamer777/skills#155
+- Place each rule in the step that holds its inputs and runs before what it decides: a sub agent cannot use what another one running beside it finds, and a rule about what to post belongs before the post. NoNamer777/skills#156
+
+## Security
+
+- When a skill has an agent read an outside system with the user's credentials, have the user pick the identity, through the main agent when a sub agent reads, and quote no secret from what it reads, since only some log sources mask them. NoNamer777/skills#154

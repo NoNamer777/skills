@@ -9,14 +9,14 @@ Copy the **data** paragraph and the Commands section from `SKILL.md`, then each 
 ## Target (measurement)
 
 - Target: `<pull request URL, or local changes>`
-- Checkout: `<path>`, at `<headRefOid>`
-- Toolchain: `<invocation, such as mise exec -->`
+- Checkout: `<path>`, at `<headRefOid>`; run every repository command inside it (`git -C <path>`, `cd <path> &&`), since your working directory starts in the session's folder
+- Toolchain: `<invocation, such as mise exec node@<version> -->`
 - Tests: `<each test command, in the single-run form CI runs>`
 - Diff: `<the command that prints the diff under review>`
 - Stack: `<each other pull request, by headRefOid, with the command that prints its diff, or none>`
 - Build: `<the build's path, the commit it was built from, and the command that copies it, once the checks sub agent returns>`
 - Tools: `<each read-only tool the sub agents may use, such as a design tool's MCP server, or none>`
-- Check map: `<the repository's check map when its key matches, or none>`
+- Check map: `<the check map when its keys match (a none key included), its reused rows with the rows mapped again, or "no map">`
 
 ## Context
 
