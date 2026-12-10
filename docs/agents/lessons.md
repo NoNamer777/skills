@@ -11,6 +11,7 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - Use the term a skill already defines, such as "agent instructions", rather than a narrower near-synonym, since a reader takes the new term for a different scope. NoNamer777/skills#153
 - When a skill gains an action, such as an offer that edits an issue, add its result to the skill's report step, since the report is where the user sees what the run changed. NoNamer777/skills#153
 - When a rule rules out a form, update each example of it, in the rule's own sentence and in templates, since an agent copies the example rather than the rule beside it. NoNamer777/skills#155
+- Place each rule in the step that holds its inputs and runs before what it decides: a sub agent cannot use what another one running beside it finds, and a rule about what to post belongs before the post. NoNamer777/skills#156
 
 ## Security
 
