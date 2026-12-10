@@ -12,6 +12,8 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - When a skill gains an action, such as an offer that edits an issue, add its result to the skill's report step, since the report is where the user sees what the run changed. NoNamer777/skills#153
 - When a rule rules out a form, update each example of it, in the rule's own sentence and in templates, since an agent copies the example rather than the rule beside it. NoNamer777/skills#155
 - Place each rule in the step that holds its inputs and runs before what it decides: a sub agent cannot use what another one running beside it finds, and a rule about what to post belongs before the post. NoNamer777/skills#156
+- When two skills state the same rule, such as `review`'s clean-up and `clean-up` step 3, copy every sentence and command the rule relies on into both, and change them together, since an agent running one skill does not read the other. NoNamer777/skills#157
+- When a rule has a later run read a record, such as the head a round checked, check each step that removes or skips that record, since a removal written for another case drops it without an error. NoNamer777/skills#157
 
 ## Security
 
