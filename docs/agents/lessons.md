@@ -9,13 +9,13 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - When a skill's text acts on part of a command's output, such as naming the merges a log prints, run the command on a real case and check that its flags keep that part, since a flag such as `--no-merges` can drop it without an error. NoNamer777/skills#153
 - Never search for a bare issue or pull request number, since it matches any text holding those digits: read a GitHub issue's cross-references from its timeline, and search text for `#<number>`. NoNamer777/skills#153
 - Use the term a skill already defines, such as "agent instructions", rather than a narrower near-synonym, since a reader takes the new term for a different scope. NoNamer777/skills#153, NoNamer777/skills#167
-- When a skill gains an action, such as an offer that edits an issue, add its result to the skill's report step, since the report is where the user sees what the run changed. NoNamer777/skills#153, NoNamer777/skills#166, NoNamer777/skills#168
+- When a skill gains an action, such as an offer that edits an issue, add its result to the skill's report step, since the report is where the user sees what the run changed. NoNamer777/skills#153, NoNamer777/skills#166, NoNamer777/skills#168, NoNamer777/skills#169
 - When a rule rules out a form, update each example of it, in the rule's own sentence and in templates, since an agent copies the example rather than the rule beside it. NoNamer777/skills#155
-- Place each rule in the step that holds its inputs and runs before what it decides: a sub agent cannot use what another one running beside it finds, and a rule about what to post belongs before the post. NoNamer777/skills#156, NoNamer777/skills#165, NoNamer777/skills#166, NoNamer777/skills#167
-- When two skills state the same rule, such as `review`'s clean-up and `clean-up` step 3, copy every sentence and command the rule relies on into both, and change them together, since an agent running one skill does not read the other. NoNamer777/skills#157
+- Place each rule in the step that holds its inputs and runs before what it decides: a sub agent cannot use what another one running beside it finds, and a rule about what to post belongs before the post. NoNamer777/skills#156, NoNamer777/skills#165, NoNamer777/skills#166, NoNamer777/skills#167, NoNamer777/skills#169
+- When two skills state the same rule, such as `review`'s clean-up and `clean-up` step 3, copy every sentence and command the rule relies on into both, and change them together, since an agent running one skill does not read the other. NoNamer777/skills#157, NoNamer777/skills#169
 - When a rule has a later run read a record, such as the head a round checked, check each step that removes or skips that record, since a removal written for another case drops it without an error. NoNamer777/skills#157
 - When a skill reads a command's failure as an answer, such as a missing file, first rule out its other causes, such as a ref that does not resolve, since both can exit with the same code. NoNamer777/skills#166
-- When a skill offers the user a choice, give every outcome, a no and a failed command included, a path through each later step that acts on it, since a step written for the yes applies to the other answers too. NoNamer777/skills#168
+- When a skill offers the user a choice, give every outcome, a no and a failed command included, a path through each later step that acts on it, since a step written for the yes applies to the other answers too. NoNamer777/skills#168, NoNamer777/skills#169
 
 ## Security
 
