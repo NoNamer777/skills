@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `clean-up` and `review` find a process that holds a path with forward slashes, as one started from Git Bash can, when they check on Windows what uses a worktree or a scratch folder.
 - `record-lessons` opens a new lessons file with a title and a one-line intro.
 - `record-lessons` picks the file for a repository's first lesson by who owns the repository: `docs/agents/lessons.md` in one of your own, and a personal file in one that another user or an organization owns. It asks you to confirm the file before it creates it.
+- `implement` checks an issue's acceptance criteria against the default branch before it plans. When earlier pull requests met them all, it names what met each one and drafts the comment that closes the issue; when they met some, it plans the rest.
 
 ## [3.2.2] - 2026-12-10
 
