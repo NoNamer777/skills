@@ -89,7 +89,7 @@ The second command returns the inline comments; a reply carries the `in_reply_to
 
 When the login that will post (step 1) has reviewed this pull request before, the run is a **re-review**: steps 3, 4, and 6 change as [Re-review](#re-review) describes.
 
-A pull request is **stacked** when its base branch is not the repository's default branch (`gh repo view -R <owner>/<repo> --json defaultBranchRef`), or when an open pull request is based on its head branch. Walk the stack both ways:
+A pull request is **stacked** when its base branch is not the repository's default branch (`gh repo view <owner>/<repo> --json defaultBranchRef --jq .defaultBranchRef.name`), or when an open pull request is based on its head branch. Walk the stack both ways:
 
 ```bash
 gh pr list -R <owner>/<repo> --state open --head <branch> --json number,baseRefName
