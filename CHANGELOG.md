@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `improve-skills` cuts a release series as one stack when applying the inbox, and stacks pull requests whose changelog entries would conflict.
+
 ## [3.2.2] - 2026-12-10
 
 ### Changed
