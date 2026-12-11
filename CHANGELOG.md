@@ -26,10 +26,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `implement` checks an issue's acceptance criteria against the default branch before it plans. When earlier pull requests met them all, it names what met each one and drafts the comment that closes the issue; when they met some, or you find one unmet, it plans the rest and ticks the ones met before.
 - `implement` skips resolving the toolchain when the repository pins no tools. It checks a change by hand against its acceptance criteria when no check of the repository covers it, and lists those checks in the test plan.
 - `implement` accepts a source it read in the session, such as a command's output, behind a claim in the docs. It searches the docs for existing mentions of what a change adds, to link them or narrow their claims, and checks the change against the problem the issue describes.
-- `address-comments` reads the repository's commit convention before it drafts a commit message, so the message you approve is the one it commits.
-- `address-comments` presents a description edit again when the pushed fix changes more of it than its placeholders, and reruns the quick local checks whose figures the description states.
-- `address-comments` checks a change by hand against the feedback when no check of the repository covers it, and reports those checks.
-- `address-comments` reads the lessons on the base too, and asks you to run `/update-branch` before it cites one that only the base holds.
+- `address-comments` reads the repository's commit convention before it drafts a commit message, so the message you approve is the one it commits. It follows the guides the agent instructions point to as it does the instructions, on commits, replies, issues, and reviews.
+- `address-comments` presents a description edit again when the pushed code calls for more changes to it than its placeholders, and reruns the quick local checks whose figures the description states when commits landed after its last edit.
+- `address-comments` skips resolving the toolchain when the repository pins no tools. It checks a change by hand against the feedback when no check of the repository covers it, and reports those checks.
+- `address-comments` reads the lessons on the base too, and asks you to run `/update-branch` before it edits anything when only the base holds a lesson to cite.
 - `address-comments` marks your own review points handled once they are settled: it resolves the thread, or reacts to the review summary, so they do not come back on the next run.
 - `address-comments` credits no co-author for a suggestion you made on your own pull request.
 
