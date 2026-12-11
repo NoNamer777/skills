@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `record-lessons` picks the file for a repository's first lesson by who owns the repository: `docs/agents/lessons.md` in one of your own, and a personal file in one that another user or an organization owns. It asks you to confirm the file before it creates it.
 - `implement` checks an issue's acceptance criteria against the default branch before it plans. When earlier pull requests met them all, it names what met each one and drafts the comment that closes the issue; when they met some, it plans the rest.
 - `implement` checks a change by hand against its acceptance criteria when no check of the repository covers it, and lists those checks in the test plan.
+- `implement` accepts a source it read in the session, such as a command's output, behind a claim in the docs. It searches the docs for existing mentions of what a change adds, to link them or narrow their claims, and checks the change against the problem the issue describes.
 
 ## [3.2.2] - 2026-12-10
 
