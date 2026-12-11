@@ -15,7 +15,7 @@ Every change to a skill follows these rules, which review feedback taught on ear
 
 - Use the term a skill already defines, such as "agent instructions", rather than a narrower near-synonym, since a reader takes the new term for a different scope.
 - Place each rule in the step that holds its inputs and runs before what it decides: a sub agent cannot use what another one running beside it finds, and a rule about what to post belongs before the post.
-- When a skill acts on an answer, such as a choice it offers the user or a tracker search, give every outcome a path through each later step that acts on it, a no and a failed command included. A step written for one answer applies to the others too.
+- When a skill acts on an answer, such as a choice it offers the user or a tracker search, give every outcome, a no and a failed command included, a path through each later step that acts on it. A step written for one answer applies to the others too.
 - When a skill gains an action, such as an offer that edits an issue, add its result to the skill's report step, since the report is where the user sees what the run changed.
 - When a change narrows, widens, or lifts a rule, search the skill for each other step that states it, and change them together, since a step left on the old rule undoes the change.
 
