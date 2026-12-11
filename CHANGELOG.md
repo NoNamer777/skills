@@ -20,7 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `review` shows each left-out Suggestion and Nit with its anchor and drafted text, so a yes approves the text that posts. It searches the tracker for a blocking Question's answer before voting on it, keeps the links of wording proposed for a file in a code span or block, checks the anchors that changed Markdown adds, and no longer holds back Approve for data the author read from their own private records or devices, once it agrees with itself.
 - `clean-up` and `review` find a process that holds a path with forward slashes, as one started from Git Bash can, when they check on Windows what uses a worktree or a scratch folder.
 - `record-lessons` opens a new lessons file with a title, and a new `docs/agents/lessons.md` with a one-line intro too.
-- `record-lessons` picks the file for a repository's first lesson by who owns the repository: `docs/agents/lessons.md` in one of your own, and a personal file in one that another user or an organization owns. It asks you to confirm the file before it creates it.
+- `record-lessons` picks the file for a repository's first lesson by who owns the repository: `docs/agents/lessons.md` in one of your own or one with no remote, and a personal file in one that another user or an organization owns. It asks you to confirm the file before it creates it.
 
 ## [3.2.2] - 2026-12-10
 
