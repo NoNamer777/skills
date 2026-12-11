@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `implement` checks a change by hand against its acceptance criteria when no check of the repository covers it, and lists those checks in the test plan.
 - `implement` accepts a source it read in the session, such as a command's output, behind a claim in the docs. It searches the docs for existing mentions of what a change adds, to link them or narrow their claims, and checks the change against the problem the issue describes.
 - `address-comments` reads the repository's commit convention before it drafts a commit message, so the message you approve is the one it commits.
+- `address-comments` presents a description edit again when the pushed fix changes more of it than its placeholders, and reruns the quick local checks whose figures the description states.
 
 ## [3.2.2] - 2026-12-10
 
