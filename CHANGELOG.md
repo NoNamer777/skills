@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `improve-skills` cuts a release series as one stack when applying the inbox, and stacks pull requests whose changelog entries would conflict.
 - `record-lessons` checks each lessons file before reading or proposing it. It counts `docs/agents/lessons.md` as the repository's only when the default branch or the checkout tracks it, offers to move an untracked copy to a personal file, and proposes a personal lesson in the personal file that already holds the repository's lessons.
-- `implement` searches the tracker for open issues a request meets or overlaps, and lists them in the plan so you pick the issue the work belongs to. It drafts where each follow-up the change leaves goes, an issue or the notes, and records it once you approve.
+- `implement` searches the tracker the agent instructions name, or the repository's GitHub issues, for open issues a request meets or overlaps, and lists them in the plan so you pick the issue the work belongs to. It links each follow-up the change leaves to the issue that tracks it, or drafts an issue or an entry in the notes folder, and records it once you approve.
 
 ## [3.2.2] - 2026-12-10
 
