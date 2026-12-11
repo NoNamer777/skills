@@ -11,7 +11,7 @@ The rules below are defaults. Where the agent instructions in effect (`AGENTS.md
 
 ## 1. Confirm the merge
 
-Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to the current repository (`gh repo view --json owner,name`), and a URL or `<owner>/<repo>#<number>` names its own. With no argument, take the pull request of the current branch from `gh pr view --json number,url`. The argument may name several pull requests. Each counts as picked: run steps 1 to 3 for each, walking a stack they share once, step 4 once after the last, step 5 for each, step 6 once per distinct linked issue, and steps 7 and 8 once. When one is open, or closed without a merge, report it as below and go on with the rest. When they belong to more than one repository, clean up only those of the current one, and name the rest for a run in their own repository's checkout, since steps 2 to 4 and 7 work in this checkout.
+Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to the current repository (`gh repo view --json owner,name`), and a URL or `<owner>/<repo>#<number>` names its own. With no argument, take the pull request of the current branch from `gh pr view --json number,url`. The argument may name several pull requests. Each counts as picked: run steps 1 to 3 for each, walking a stack they share once, step 4 once after the last, step 5 for each, step 6 once per distinct linked issue, except its test plan and notes checks, which run for each, linked issue or not, and steps 7 and 8 once. When one is open, or closed without a merge, report it as below and go on with the rest. When they belong to more than one repository, clean up only those of the current one, and name the rest for a run in their own repository's checkout, since steps 2 to 4 and 7 work in this checkout.
 
 ```bash
 gh pr view <number> -R <owner>/<repo> --json author,state,mergedAt,url,body,baseRefName,headRefName,headRefOid,closingIssuesReferences
@@ -65,7 +65,7 @@ When it is on another branch or has uncommitted changes, it is busy: leave it as
 
 Run the steps the agent instructions, and the guides they point to for merges and for issues, name for after a merge, such as tagging a release or unassigning a closed issue, in the order they give. Ask before any step that writes outside the local checkout, such as pushing a tag or publishing a release, unless the instructions already make it part of every merge.
 
-## 6. Check the linked issues
+## 6. Check the linked issues, test plan, and notes
 
 Read the issues the pull request ships: `closingIssuesReferences`, the `Refs:` lines of its description and commits, and the tracker key in its title or branch name. A key or number the description cites only as background, such as an earlier issue or a test case's ID, is no linked issue. A merge closes only a GitHub issue the pull request closes with a keyword, so a Jira issue, or a GitHub issue the pull request only refers to, stays open. Read each closed issue's parent too, and include it when every sub-issue of it is closed.
 
