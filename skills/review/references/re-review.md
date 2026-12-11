@@ -10,7 +10,7 @@ git rev-list --count <base>..<state file head>
 git range-diff <base>..<state file head> <commit.oid>~<n>..<commit.oid>
 ```
 
-`<base>` is the base commit the state file records for that round, and `<n>` is the count the second command prints. The two are copies when `git range-diff` marks every commit `=` and `git rev-list --merges` prints nothing for either range, since `git range-diff` skips merges. Take the state file's head then, and say so. Otherwise, or when a command fails, take `commit.oid`, with the base it sits on.
+`<base>` is the base commit the state file records for that round, and `<n>` is the count the second command prints. The two are copies when `git range-diff` marks every commit `=` and `git rev-list --merges` prints nothing for either range, since `git range-diff` skips merges. The state file's head then takes the place of `commit.oid`, also when you check whether the latest round's head descends from it: say so. Otherwise, or when a command fails, take `commit.oid`, with the base it sits on.
 
 Step 2 reuses the worktree step 8 kept, at the path the state file records, and brings it to the head. Once step 3 finds the run is a re-review, read the state file, and reuse its toolchain invocation and test commands, and the repository's check map, in the brief file. When it is missing, rebuild the points and outcomes from the earlier reviews on the pull request, and say so. When the head has not moved, follow [Without new commits](#without-new-commits) instead. Otherwise steps 3, 4, and 6 change:
 
