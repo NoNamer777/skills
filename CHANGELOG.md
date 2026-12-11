@@ -26,7 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `implement` accepts a source it read in the session, such as a command's output, behind a claim in the docs. It searches the docs for existing mentions of what a change adds, to link them or narrow their claims, and checks the change against the problem the issue describes.
 - `address-comments` reads the repository's commit convention before it drafts a commit message, so the message you approve is the one it commits.
 - `address-comments` presents a description edit again when the pushed fix changes more of it than its placeholders, and reruns the quick local checks whose figures the description states.
-- `address-comments` checks a change by hand against the feedback when no check of the repository covers it, and reports those checks.
+- `address-comments` skips resolving the toolchain when the repository pins no tools. It checks a change by hand against the feedback when no check of the repository covers it, and reports those checks.
 - `address-comments` reads the lessons on the base too, and asks you to run `/update-branch` before it cites one that only the base holds.
 
 ## [3.2.2] - 2026-12-10
