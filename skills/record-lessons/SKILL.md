@@ -38,7 +38,7 @@ Before proposing, read the lessons: a rule a lesson already holds adds a source 
 2. `docs/agents/lessons.local.md`, when it is a personal preference or a lesson about how the agent works, such as how to test, review, or reach an environment, and `git check-ignore -q docs/agents/lessons.local.md` succeeds.
 3. `~/.agents/lessons/<owner>/<repo>.md` otherwise.
 
-When the repository has no `docs/agents/lessons.md`, propose a personal file, and name adding the repository file as an option. When one personal file already holds the repository's lessons, propose a personal lesson there rather than start the other.
+When the repository has no `docs/agents/lessons.md`, its owner decides which file to propose for a rule a change to it must follow: `docs/agents/lessons.md` when `<owner>` is the user's own GitHub login (`gh api user --jq .login`), and a personal file when it is another user or an organization. Name the other file as the option, and ask the user to confirm which one to create. When one personal file already holds the repository's lessons, propose a personal lesson there rather than start the other.
 
 When a source you add brings a lesson to five sources or more, suggest moving it into `AGENTS.md` or `CONTRIBUTING.md` in mandatory wording, as [Citing a lesson](#citing-a-lesson) describes, in a change of its own.
 
