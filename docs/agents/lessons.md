@@ -18,6 +18,8 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - When a skill acts on an answer, such as a choice it offers the user or a tracker search, give every outcome, a no and a failed command included, a path through each later step that acts on it, since a step written for one answer applies to the others too. NoNamer777/skills#168, NoNamer777/skills#169, NoNamer777/skills#170, NoNamer777/skills#172, NoNamer777/skills#174
 - When a change narrows, widens, or lifts a rule, search the skill for each other step that states it, and change them together, since a step left on the old rule undoes the change. NoNamer777/skills#171, NoNamer777/skills#174
 - When a skill's step calls a host tool, such as the Claude desktop app's `change_directory`, read the tool's description for when it takes effect, and have the step wait for that point before it relies on the change, since a tool that acts only when the turn ends leaves the rest of the turn where it was. NoNamer777/skills#171
+- When a skill gives one template for files with different readers, such as a repository lessons file and a personal one, check that each sentence holds in every file it opens, and limit the ones that do not, since an agent copies a template whole. NoNamer777/skills#178
+- Define each placeholder a rule decides by, such as `<owner>`, and say what holds when it has no value, as in a repository with no remote, since an agent left to guess fills it differently on each run. NoNamer777/skills#178
 
 ## Security
 
