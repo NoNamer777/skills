@@ -27,7 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `address-comments` reads the repository's commit convention before it drafts a commit message, so the message you approve is the one it commits. It follows the guides the agent instructions point to as it does the instructions, on commits, replies, issues, and reviews.
 - `address-comments` presents a description edit again when the pushed code calls for more changes to it than its placeholders, and reruns the quick local checks whose figures the description states.
 - `address-comments` skips resolving the toolchain when the repository pins no tools. It checks a change by hand against the feedback when no check of the repository covers it, and reports those checks.
-- `address-comments` reads the lessons on the base too, and asks you to run `/update-branch` before it cites one that only the base holds.
+- `address-comments` reads the lessons on the base too, and asks you to run `/update-branch` before it edits anything when only the base holds a lesson to cite.
 
 ## [3.2.2] - 2026-12-10
 
