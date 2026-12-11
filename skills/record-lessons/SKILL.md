@@ -16,9 +16,13 @@ Read every one of these that exists:
 
 ## Format
 
-Group lessons under area headings, such as Tests, Stories, Styles, or Docs. Write each as one bullet: an imperative rule, a short reason, and its sources, the pull requests whose review taught it. In an existing file, write sources the way its lessons already do, such as after a `Sources:` label or in code spans, which keep GitHub from cross-referencing each pull request. In a new file, write each source bare, as `<owner>/<repo>#<number>` outside a code span. When a lesson comes back, add the new source to its bullet.
+Group lessons under area headings, such as Tests, Stories, Styles, or Docs. Write each as one bullet: an imperative rule, a short reason, and its sources, the pull requests whose review taught it. In an existing file, write sources the way its lessons already do, such as after a `Sources:` label or in code spans, which keep GitHub from cross-referencing each pull request. In a new file, write each source bare, as `<owner>/<repo>#<number>` outside a code span, and open the file with the title below, followed in `docs/agents/lessons.md` by the intro. When a lesson comes back, add the new source to its bullet.
 
 ```markdown
+# Lessons
+
+Rules that review feedback taught on earlier pull requests, for every change to this repository. A reviewer cites one as a Suggestion.
+
 ## Tests
 
 - Cover the empty state of every list. Reviewers keep finding it untested. NoNamer777/skills#41, NoNamer777/skills#44
@@ -34,7 +38,7 @@ Before proposing, read the lessons: a rule a lesson already holds adds a source 
 2. `docs/agents/lessons.local.md`, when it is a personal preference or a lesson about how the agent works, such as how to test, review, or reach an environment, `git check-ignore -q docs/agents/lessons.local.md` succeeds, and `~/.agents/lessons/<owner>/<repo>.md` does not already hold the repository's lessons.
 3. `~/.agents/lessons/<owner>/<repo>.md` otherwise.
 
-When the repository has no `docs/agents/lessons.md`, propose a personal file, and name adding the repository file as an option.
+When the repository has no `docs/agents/lessons.md`, its owner decides which file to propose for a rule a change to it must follow: `docs/agents/lessons.md` when `<owner>`, the owner of the repository the pull request targets, is the user's own GitHub login (`gh api user --jq .login`), or when the repository has no remote, and a personal file when the owner is another user or an organization. Name the other file as the option, and ask the user to confirm which one to create.
 
 When a source you add brings a lesson to five sources or more, suggest moving it into `AGENTS.md` or `CONTRIBUTING.md` in mandatory wording, as [Citing a lesson](#citing-a-lesson) describes, in a change of its own.
 
