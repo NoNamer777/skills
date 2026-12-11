@@ -25,7 +25,7 @@ gh issue view <number> -R <owner>/<repo> --json state,title,body,assignees,label
 
 With a tracker issue, read the same fields through the tracker's tools. Stop and say so when the issue is closed. Ask before taking an issue assigned to someone else. Pick it up as the issue process in effect says; by default, assign it to the account that commits the work.
 
-In the Claude desktop app, title the session `<issue>: <slug>` with `set_session_title`, as in `ABC-98: retry-expired-tokens`. `<issue>` is `#98` or a tracker key, and `<slug>` is the one the branch will get in step 4. For a request without an issue, the title is the slug alone. When the title is refused, here or in step 7, say so and go on.
+In the Claude desktop app, title the session `<issue>: <slug>` with `set_session_title`, as in `ABC-98: retry-expired-tokens`. `<issue>` is `#98` or a tracker key, and `<slug>` is the one the branch will get in step 4. For a request without an issue, the title is the slug alone. When the title is refused, here, in step 2, or in step 7, say so and go on.
 
 ## 2. Read the work
 
