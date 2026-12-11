@@ -16,7 +16,7 @@ Read every one of these that exists:
 
 ## Format
 
-Group lessons under area headings, such as Tests, Stories, Styles, or Docs. Write each as one bullet: an imperative rule, a short reason, and its sources, the pull requests whose review taught it. In an existing file, write sources the way its lessons already do, such as after a `Sources:` label or in code spans, which keep GitHub from cross-referencing each pull request. In a new file, write each source bare, as `<owner>/<repo>#<number>` outside a code span, and open the file with the title and intro below. When a lesson comes back, add the new source to its bullet.
+Group lessons under area headings, such as Tests, Stories, Styles, or Docs. Write each as one bullet: an imperative rule, a short reason, and its sources, the pull requests whose review taught it. In an existing file, write sources the way its lessons already do, such as after a `Sources:` label or in code spans, which keep GitHub from cross-referencing each pull request. In a new file, write each source bare, as `<owner>/<repo>#<number>` outside a code span, and open the file with the title below, followed in `docs/agents/lessons.md` by the intro. When a lesson comes back, add the new source to its bullet.
 
 ```markdown
 # Lessons
