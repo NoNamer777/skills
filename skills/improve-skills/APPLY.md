@@ -28,7 +28,7 @@ Done when each open entry has an approved verdict.
 
 ## 3. Make the pull requests
 
-Cut the approved edits into pull requests as the repository's instructions say; by default, one per skill, or a release series when several should ship as one version. For each, make the edits on its own branch, with the version bump and changelog entry the repository asks for, and run its checks. Before you draft pull requests cut from the same base that edit the same skill file, check that each pair merges: `git merge-tree --write-tree <branch> <other branch>` exits 1 on a conflict. Stack those that conflict, and say so in their drafts. Draft the commits and the pull request, wait for approval, then push and open it.
+Cut the approved edits into pull requests as the repository's instructions say; by default, one per skill, or a release series when several should ship as one version. Cut a release series as one stack, each pull request on the one below, so each changelog entry builds on the last and the top one bumps the version. For each, make the edits on its own branch, with the version bump and changelog entry the repository asks for, and run its checks. Before you draft pull requests cut from the same base that edit the same file, the changelog included, check that each pair merges: `git merge-tree --write-tree <branch> <other branch>` exits 1 on a conflict. Stack those that conflict, and say so in their drafts. Draft the commits and the pull request, wait for approval, then push and open it.
 
 Done when each approved edit belongs to an open pull request.
 
