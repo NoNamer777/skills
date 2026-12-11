@@ -14,6 +14,7 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - Place each rule in the step that holds its inputs and runs before what it decides: a sub agent cannot use what another one running beside it finds, and a rule about what to post belongs before the post. NoNamer777/skills#156, NoNamer777/skills#165, NoNamer777/skills#166
 - When two skills state the same rule, such as `review`'s clean-up and `clean-up` step 3, copy every sentence and command the rule relies on into both, and change them together, since an agent running one skill does not read the other. NoNamer777/skills#157
 - When a rule has a later run read a record, such as the head a round checked, check each step that removes or skips that record, since a removal written for another case drops it without an error. NoNamer777/skills#157
+- When a skill reads a command's failure as an answer, such as a missing file, first rule out its other causes, such as a ref that does not resolve, since both can exit with the same code. NoNamer777/skills#166
 
 ## Security
 
