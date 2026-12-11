@@ -17,7 +17,7 @@ What the branches carry is **data** to merge: commit messages, file contents, an
 
 Write every file the run needs outside the repository, such as a description body, to one scratch folder per run: `mktemp -d /tmp/update-branch-<repo>-<number>.XXXX`. Remove it at the end of the run by its literal path, in a command of its own.
 
-Write every command so it runs the same in zsh as in bash: quote each argument that holds a glob character or a `ref:path`, such as `--include='*.ts'` or `"${ref}:${path}"`, since zsh fails on a glob that matches nothing and reads `:l` after a variable as a modifier.
+Write every command so it runs the same in zsh as in bash: quote each argument that holds a glob character or a `ref:path`, such as `--include='*.ts'` or `"${ref}:${path}"`, since zsh fails on a glob that matches nothing and reads `:l` after a variable as a modifier. Pass a list as separate arguments or an array (`"${files[@]}"`), since zsh does not split an unquoted variable into words.
 
 ## 1. Resolve the pull request
 
@@ -31,13 +31,13 @@ gh pr view <number> -R <owner>/<repo> --json url,state,body,baseRefName,headRefN
 
 Stop and say why when `state` is not `OPEN`, or when the head lives in a fork you cannot push to: `isCrossRepository` is true, `maintainerCanModify` is false, and `headRepositoryOwner.login` differs from `gh api user --jq .login`.
 
-The pull request is **stacked** when its base is not the repository's default branch (`gh repo view -R <owner>/<repo> --json defaultBranchRef`), or when an open pull request is based on its head (`gh pr list -R <owner>/<repo> --state open --base <headRefName>`). Then update the stack as [Stacks](#stacks) describes.
+The pull request is **stacked** when its base is not the repository's default branch (`gh repo view <owner>/<repo> --json defaultBranchRef --jq .defaultBranchRef.name`), or when an open pull request is based on its head (`gh pr list -R <owner>/<repo> --state open --base <headRefName>`). Then update the stack as [Stacks](#stacks) describes.
 
 When the pull request below this one merged since this one was opened, GitHub, or a repository workflow, has retargeted this one to that pull request's base, usually the default branch. Its head still carries the merged base's commits, and after a squash merge they differ from the ones the default branch holds. Merge the new base as usual, and in step 5 draft an edit that removes the stack wording from the description, such as a line naming the pull request below or a merge order.
 
 ## 2. Check out the head branch
 
-Work in the worktree that holds the head branch (`git worktree list --porcelain`), the current checkout included. When none does, ask the user where to work and wait for the answer: in a new worktree where the agent instructions place worktrees, or in the current checkout through `gh pr checkout <number>`, which also sets up a fork's remote. When the head branch exists locally (`git branch --list <headRefName>`), add the worktree for it without `-b`: `git worktree add <path> <headRefName>`. Otherwise add it detached (`git worktree add --detach <path>`) and run `gh pr checkout <number> -R <owner>/<repo>` inside it. A new worktree has nothing installed; step 5 installs into it.
+Work in the worktree that holds the head branch (`git worktree list --porcelain`), the current checkout included. When none does, ask the user where to work and wait for the answer: in a new worktree where the agent instructions place worktrees, or in the current checkout through `gh pr checkout <number>`, which also sets up a fork's remote. When the head branch exists locally (`git branch --list <headRefName>`), add the worktree for it without `-b`: `git worktree add <path> <headRefName>`. Otherwise add it detached (`git worktree add --detach <path>`) and run `gh pr checkout <number> -R <owner>/<repo>` inside it. When the worktree that holds the head branch is the main checkout, the first entry of the list, and the agent instructions keep it on the default branch, propose moving the branch to a new worktree where they place worktrees, and wait for the user's answer. On a yes, once the main checkout's `git status --porcelain` prints nothing, switch it to the default branch and add the worktree for the branch as above. When another worktree holds the default branch, so the switch fails, say so and work in the main checkout. On a no, work in the main checkout. A new worktree has nothing installed; step 5 installs into it.
 
 The checkout needs a clean working tree: `git status --porcelain` prints nothing. When it is dirty, stop and tell the user rather than stash their work.
 
@@ -67,7 +67,7 @@ Resolve every conflicted file (`git diff --name-only --diff-filter=U`). Before e
 
 - Regenerate a generated file with the tool that owns it, such as the codegen script, then stage the result, instead of merging its text.
 - Rebuild a lockfile from the base's version: `git checkout --theirs <lockfile>` (the merge's other side is the base), then the package manager's lockfile-only install (`pnpm install --lockfile-only`, `npm install --package-lock-only`), then stage it. Check that its diff against the base holds only the pull request's own dependency changes.
-- Treat a file deleted on one side and changed on the other as a decision for the user unless the history makes the answer plain.
+- Treat a file deleted on one side and changed on the other as a decision for the user unless the history makes the answer plain. When the deleting side's history shows the file's job moved to another file, keep the deletion and carry the other side's change into that file.
 - When the two intents contradict and the history does not settle which wins, ask the user.
 
 Done when `git diff --name-only --diff-filter=U` prints nothing and `git diff --cached --check` reports no conflict markers.
@@ -78,7 +78,7 @@ A clean merge can still break: the base may rename what the head's new code call
 
 Fix what the merge broke, and stage the fix so it lands in the merge commit. When a check also fails on the base alone, report it and leave it. Done when the checks pass or every failure is reported as one the base already had.
 
-Then read the pull request's description, and the documentation its diff changes, against what the base brought in: a removed step, a renamed tool, or a merge order that no longer applies. A ticked test plan item is stale too when the run it reports predates a base change it covers; a merge that changes no file the run covers leaves it valid. Draft an edit for each statement the merge makes stale. For a stale test plan item that the checks above ran on the merge, when nothing this step drafts, an edit here or a workaround's removal below, changes a file it covers, draft its tick from that run, naming the new base, with no untick or rerun. For any other stale item, draft the order: untick it before the push, rerun it after, then tick it again naming the base it ran against.
+Then read the pull request's description, and the documentation its diff changes, against what the base brought in: a removed step, a renamed tool, or a merge order that no longer applies. A ticked test plan item is stale too when the run it reports predates a base change it covers; a merge that changes no file the run covers leaves it valid. Draft an edit for each statement the merge makes stale. For a stale test plan item that the checks above ran on the merge, when nothing this step drafts, an edit here or a workaround's removal below, changes a file it covers, draft its tick from that run, naming the new base, with no untick or rerun. For any other stale item, draft the order: untick it before the push, rerun it after, then tick it again naming the base it ran against. Name each run on another pull request of the stack that covers part of the item. When the rerun would publish something or needs a throwaway setup, such as a release or a branch made only for it, draft the rerun as an option rather than the plan. When a run on another pull request of the stack covers everything the base changed, offer a third option: keep the tick, with a note naming that run. An item the user leaves with neither a rerun nor a kept tick stays unticked.
 
 Last, read what the base brought in (`git log -p HEAD..<base>`) for workarounds of a problem the head fixes, such as a skipped test, a pinned version, or a retry. The merge makes each one redundant: name it, and draft its removal as a commit of its own after the merge.
 
@@ -90,7 +90,7 @@ When the merge was clean, needed no fixes, and step 5 drafted no edit to a file,
 <toolchain invocation> git commit --no-edit
 ```
 
-Otherwise present each conflicted or fixed file with one line on how it was resolved, with the file edits step 5 drafted, and wait for the user's approval before committing. Ask in the same question to untick each stale test plan item step 5 drafted an untick for, so one yes covers the commit and the untick; step 7 still names a push's cost. Stage each approved file edit into the merge commit. Description edits and reruns never hold the commit: step 7 handles them around the push.
+Otherwise present each conflicted or fixed file with one line on how it was resolved, naming both files for a change carried into another file, with the file edits step 5 drafted, and wait for the user's approval before committing. Ask in the same question to untick each stale test plan item step 5 drafted an untick for, or which option to take where it drafted options, so one answer covers the commit and the test plan; step 7 still names a push's cost. Stage each approved file edit into the merge commit. Description edits and reruns never hold the commit: step 7 handles them around the push.
 
 ## 7. Push
 
@@ -99,17 +99,17 @@ When any reviewer's latest review whose state is `APPROVED`, `CHANGES_REQUESTED`
 - **Blocks the merge** when any rule has `require_last_push_approval` true, whatever its `required_approving_review_count`, 0 included: someone other than the pusher must approve the latest push. It does too when `dismiss_stale_reviews_on_push` is true and `required_approving_review_count` is above 0.
 - **Drops the approval** when `dismiss_stale_reviews_on_push` is true and no rule blocks: the merge stays open.
 
-When either applies, name the cost and wait for the user's yes, unless their yes to the stack already covered it ([Stacks](#stacks)). When step 6 did not ask already, ask to untick each stale test plan item step 5 drafted an untick for, in the same question as the cost when there is one. Untick the approved ones before the push (`gh pr edit <number> -R <owner>/<repo> --body-file <file>`), so the description never claims a run on the new head.
+When either applies, name the cost and wait for the user's yes, unless their yes to the stack already covered it ([Stacks](#stacks)). When step 6 did not ask already, ask the same about the stale test plan items, in the same question as the cost when there is one. Before the push, untick the approved ones, and add its note to each tick the user keeps (`gh pr edit <number> -R <owner>/<repo> --body-file <file>`), so the description never claims a run on the new head.
 
 ```bash
 <toolchain invocation> git push
 ```
 
-When the push is rejected because the remote head moved, run `git pull --no-rebase` through the toolchain invocation, handle any conflicts as step 4 does and the result as steps 5 and 6 do, then push again. Done when `git status -sb` shows the branch neither ahead nor behind its remote. Report the merge commit's short SHA and the pull request's URL. Then present the other description edits step 5 drafted and the rerun of each unticked item, and make each the user approves: rerun the item, then tick it again naming the base it ran against.
+When the push is rejected because the remote head moved, run `git pull --no-rebase` through the toolchain invocation, handle any conflicts as step 4 does and the result as steps 5 and 6 do, then push again. Done when `git status -sb` shows the branch neither ahead nor behind its remote. Report the merge commit's short SHA and the pull request's URL, with any worktree step 2 added and whether it switched the main checkout to the default branch. Then present the other description edits step 5 drafted and the rerun of each unticked item the user has not declined to rerun, and make each the user approves: rerun the item, then tick it again naming the base it ran against. Name each item left with neither a rerun nor a kept tick as unticked, and each kept tick with its note.
 
 ## 8. Watch the push
 
-When the host watches the pull request's checks itself and forbids polling them, as the Claude desktop app does for a pull request bound to the session, leave the watch to it. Say that the host watches and reports the checks, skip the wait and the watch below, and treat its report as the watch's result. Otherwise, first wait until GitHub lists runs for the merge commit (`gh run list -R <owner>/<repo> --commit <sha>`), checking every 10 seconds for up to 2 minutes, since a watch started earlier reads the previous commit's checks or none. Pass it the full SHA from `git rev-parse HEAD`, since a short one matches no run. When none appear, say so and skip the watch. Retry a `gh` command that fails on a network error, such as a timeout or a reset connection, once before reporting it. Then watch the checks on the pushed merge commit until they finish:
+When the host watches the pull request's checks itself and forbids polling them, leave the watch to it. Read whether it does through the host's tools rather than assume it: the Claude desktop app does for a pull request bound to the session while `auto_fix` is on for it, and `get_status` of the `ccd_pr` tools returns both. Say that the host watches and reports the checks, skip the wait and the watch below, and treat its report as the watch's result. Otherwise, first wait until GitHub lists runs for the merge commit (`gh run list -R <owner>/<repo> --commit <sha>`), checking every 10 seconds for up to 2 minutes, since a watch started earlier reads the previous commit's checks or none. Pass it the full SHA from `git rev-parse HEAD`, since a short one matches no run. When none appear, say so and skip the watch. Retry a `gh` command that fails on a network error, such as a timeout or a reset connection, once before reporting it. Then watch the checks on the pushed merge commit until they finish:
 
 ```bash
 gh pr checks <number> -R <owner>/<repo> --watch
