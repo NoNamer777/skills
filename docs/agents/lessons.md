@@ -17,6 +17,7 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - When a skill reads a command's failure as an answer, such as a missing file, first rule out its other causes, such as a ref that does not resolve, since both can exit with the same code. NoNamer777/skills#166
 - When a skill offers the user a choice, give every outcome, a no and a failed command included, a path through each later step that acts on it, since a step written for the yes applies to the other answers too. NoNamer777/skills#168, NoNamer777/skills#169, NoNamer777/skills#170
 - When a change narrows or lifts a rule, search the skill for each other step that states it, and change them together, since a step left on the old rule undoes the change. NoNamer777/skills#171
+- When a skill's step calls a host tool, such as the Claude desktop app's `change_directory`, read the tool's description for when it takes effect, and have the step wait for that point before it relies on the change, since a tool that acts only when the turn ends leaves the rest of the turn where it was. NoNamer777/skills#171
 
 ## Security
 
