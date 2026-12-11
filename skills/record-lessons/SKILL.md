@@ -16,9 +16,13 @@ Read every one of these that exists:
 
 ## Format
 
-Group lessons under area headings, such as Tests, Stories, Styles, or Docs. Write each as one bullet: an imperative rule, a short reason, and its sources, the pull requests whose review taught it. In an existing file, write sources the way its lessons already do, such as after a `Sources:` label or in code spans, which keep GitHub from cross-referencing each pull request. In a new file, write each source bare, as `<owner>/<repo>#<number>` outside a code span. When a lesson comes back, add the new source to its bullet.
+Group lessons under area headings, such as Tests, Stories, Styles, or Docs. Write each as one bullet: an imperative rule, a short reason, and its sources, the pull requests whose review taught it. In an existing file, write sources the way its lessons already do, such as after a `Sources:` label or in code spans, which keep GitHub from cross-referencing each pull request. In a new file, write each source bare, as `<owner>/<repo>#<number>` outside a code span, and open the file with the title and intro below. When a lesson comes back, add the new source to its bullet.
 
 ```markdown
+# Lessons
+
+Rules that review feedback taught on earlier pull requests, for every change to this repository. A reviewer cites one as a Suggestion.
+
 ## Tests
 
 - Cover the empty state of every list. Reviewers keep finding it untested. NoNamer777/skills#41, NoNamer777/skills#44
