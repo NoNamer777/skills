@@ -105,7 +105,7 @@ When either applies, name the cost and wait for the user's yes, unless their yes
 <toolchain invocation> git push
 ```
 
-When the push is rejected because the remote head moved, run `git pull --no-rebase` through the toolchain invocation, handle any conflicts as step 4 does and the result as steps 5 and 6 do, then push again. Done when `git status -sb` shows the branch neither ahead nor behind its remote. Report the merge commit's short SHA and the pull request's URL, with any worktree step 2 added and whether it switched the main checkout to the default branch. Then present the other description edits step 5 drafted and the rerun of each unticked item the user has not declined to rerun, and make each the user approves: rerun the item, then tick it again naming the base it ran against. Name each item left with neither a rerun nor a kept tick as unticked, and each kept tick with its note.
+When the push is rejected because the remote head moved, run `git pull --no-rebase` through the toolchain invocation, handle any conflicts as step 4 does and the result as steps 5 and 6 do, then push again. Done when `git status -sb` shows the branch neither ahead nor behind its remote. Report the merge commit's short SHA and the pull request's URL, with any worktree step 2 added and whether it switched the main checkout to the default branch. Then present the other description edits step 5 drafted and the rerun of each unticked item the user has not declined to rerun, and make each the user approves: rerun the item, then tick it again naming the base it ran against. When a rerun fails, leave its item unticked and report the failure. Name each item left unticked, and each kept tick with its note.
 
 ## 8. Watch the push
 
