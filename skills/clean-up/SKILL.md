@@ -41,7 +41,7 @@ git worktree remove <path>
 
 Run it in the background and wait for it to finish, since a worktree with its own dependency folder, such as `node_modules`, can take minutes to remove. Remove only a clean worktree: when git refuses because of uncommitted or untracked files, report it and leave the worktree, rather than pass `--force`.
 
-When the session's working directory is a worktree to remove, move the session to the main checkout first where the host allows it, such as the Claude desktop app's `change_directory` tool, and remove that worktree last, after every other step. Where the host does not, leave the worktree, and tell the user what to run once the session ends.
+When the session's working directory is a worktree to remove, move the session to the main checkout first where the host allows it, then remove the worktree and delete its branch as this step describes. The Claude desktop app's `change_directory` tool moves the session only when the turn ends, so end the turn right after it by asking the user to go on, and remove the worktree in the next one. Where the host cannot move the session, or the user declines the move, leave the worktree and its branch, and tell the user to run `git worktree remove <path>` and `git branch -d <headRefName>` (`-D` after a squash or rebase merge) from the main checkout once the session ends.
 
 Before deleting the branch, update the main checkout as step 4 describes. `git branch -d` checks the branch against the checked-out branch, so against a stale default branch it refuses even after an ordinary merge. The `--prune` of step 2's fetch has already dropped the branch's remote-tracking ref, which `-d` would otherwise warn about. Then:
 
