@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - `improve-skills` cuts a release series as one stack when applying the inbox, and stacks pull requests whose changelog entries would conflict.
-- `record-lessons` checks each lessons file before proposing it. It counts `docs/agents/lessons.md` as the repository's only when the default branch tracks it, offers to move an untracked copy to a personal file, and proposes a personal lesson in the personal file that already holds the repository's lessons.
+- `record-lessons` checks each lessons file before reading or proposing it. It counts `docs/agents/lessons.md` as the repository's only when the default branch or the checkout tracks it, offers to move an untracked copy to a personal file, and proposes a personal lesson in the personal file that already holds the repository's lessons.
 
 ## [3.2.2] - 2026-12-10
 
