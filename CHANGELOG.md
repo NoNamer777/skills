@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.3] - 2026-12-11
+
 ### Changed
 
 - `improve-skills` cuts a release series as one stack when applying the inbox, and counts the changelog among the files whose pull requests must combine.
@@ -507,7 +509,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.2...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.3...HEAD
+[3.2.3]: https://github.com/NoNamer777/skills/releases/tag/v3.2.3
 [3.2.2]: https://github.com/NoNamer777/skills/releases/tag/v3.2.2
 [3.2.1]: https://github.com/NoNamer777/skills/releases/tag/v3.2.1
 [3.2.0]: https://github.com/NoNamer777/skills/releases/tag/v3.2.0
