@@ -56,7 +56,7 @@ An **item** is one unit of advice: a whole review thread, a review summary with 
 - A review summary with a body that the author submitted, or a thread the author opened, is a **self-review**: actionable, and tagged `self-review`.
 - Skip the author's other comments, except as part of a thread.
 - Skip an `automated` review summary or conversation comment that reports no findings, such as a bot's note that it has no comments. One that reports no open issues but states a concern, such as a line asking for a closer look, is one item per concern, and a later summary that repeats a concern folds into the latest one.
-- A thread whose last comment is the author's, or a summary or conversation comment the author already answered later in the conversation, is **waiting on reviewer**: list it, take no action. A self-review is never waiting on reviewer.
+- A thread whose last comment is the author's, or a summary or conversation comment the author already answered later in the conversation, is **waiting on reviewer**: list it, take no action. A self-review is never waiting on reviewer, and a self-review summary is handled once a later self-review says its points are settled.
 - A summary, conversation comment, or thread whose latest feedback the author reacted to (`reacted`), with no feedback after it, is **handled**: list it with the waiting ones, take no action.
 - Every other item is **actionable**.
 
@@ -127,7 +127,7 @@ Number the items and group them by category, in the table's order. For each item
 - For a Follow-up, the draft issue: where it goes, as the agent instructions say issues go (another repository or a tracker, say), its title, its body, and every field the repository's issue process sets, such as the type, labels, and project fields.
 - For an item that teaches a lesson, the draft lesson as `record-lessons` proposes it, with this pull request as its source, and for a repository lesson the draft `docs:` commit message, with the description edit that covers it where the instructions in effect ask a description to cover every part of the change. Step 8 makes that edit after the push. Approving the item approves its lesson.
 
-A `self-review` item gets no draft reply or reaction unless the user asks for one. An Acknowledge item takes one line: its link and the reaction.
+A `self-review` item gets no draft reply, and no reaction of its own, unless the user asks for one. Approving it also approves marking it handled once it is settled, that is, once its Fix or Answer lands, its Follow-up issue is filed, or the user picks Push back, Already addressed, or Acknowledge for it: resolving its thread, or a `THUMBS_UP` on the summary it comes from once every point of that summary is settled. Name that mark in the item's advice. An Acknowledge item takes one line: its link and the reaction.
 
 List the waiting-on-reviewer and handled items after the groups, one line each. End with the planned re-review: the login of each reviewer with a Fix item, other than `automated` and `self-review` items, unless their standing verdict (step 4) is `APPROVED` and their Fix items push no commits. Leave out a reviewer whose review request is still open (`reviewRequests`, through a team too), and say why. An `agent` reviewer's re-review is a review run under that account, which the agent instructions describe: plan it as that, for the user to start. Approving a reviewer's Fix approves requesting their review again once it lands.
 
@@ -169,7 +169,7 @@ For every reviewer whose suggestion a commit applies verbatim, add a trailer wit
 Co-authored-by: <name, or login when name is empty> <<id>+<login>@users.noreply.github.com>
 ```
 
-Adapted suggestions, and suggestions on `automated` or `agent` items, get no trailer. A verbatim suggestion stays in the commit of its intent, with one trailer per distinct reviewer.
+Adapted suggestions, and suggestions on `automated`, `agent`, or `self-review` items, get no trailer. A verbatim suggestion stays in the commit of its intent, with one trailer per distinct reviewer.
 
 Record each approved lesson as `record-lessons` describes: a repository lesson as a `docs:` commit of its own among these, and a local or fallback lesson in its file.
 
@@ -184,7 +184,7 @@ Fill each `<sha>` placeholder with the short SHA of the pushed commit, and each 
 For each approved item, in order, as one chain that stops at the first failure, so a thread is resolved only after its reply posts. Write each call out with its own arguments, one item at a time, rather than loop over a list: zsh does not split an unquoted variable into words, so `set -- $pair` passes one argument where bash passes several. A `NOT_FOUND` right after a push usually means GitHub has not caught up: fetch the threads again (step 2) and retry once before treating the comment as gone.
 
 1. **File the issue** for a Follow-up item that step 7 has not filed yet, with `gh issue create -R <owner>/<repo> --title <title> --body-file <file>`, set the fields its draft names, and read them back to confirm each one took. Read the body back too (`gh issue view <issue> -R <owner>/<repo> --json body`) and check that its Markdown survived, such as a task list's `- [ ]` that a tool escaped to `\[ \]`. A field such as a class of service may be an issue field rather than a project field. Put the issue's link in the reply.
-2. **React** to the comment the reply answers, or to an Acknowledge item, with the reaction the advice listed for it, and with none when it listed none. Pass the node `id` of the comment or review from step 2:
+2. **React** to the comment the reply answers, to an Acknowledge item, or to a settled `self-review` summary, with the reaction the advice listed for it, and with none when it listed none. Pass the node `id` of the comment or review from step 2:
 
    ```bash
    gh api graphql -f query='mutation($id: ID!, $c: ReactionContent!) { addReaction(input: {subjectId: $id, content: $c}) { reaction { content } } }' -f id=<node-id> -f c=<reaction>
@@ -198,13 +198,13 @@ For each approved item, in order, as one chain that stops at the first failure, 
      ```
 
    - To a review summary or conversation comment, post a new comment that opens by quoting the part it answers: `gh pr comment <number> -R <owner>/<repo> --body-file <file>`.
-4. **Resolve** a thread from an `automated` author once its reply settles the point, a Push back included. Leave it open while the reply promises later work, such as a rerun or a pending fix, and leave every other thread open for its reviewer to resolve.
+4. **Resolve** a thread from an `automated` author once its reply settles the point, a Push back included, and a `self-review` thread once its point is settled. Leave it open while the reply promises later work, such as a rerun or a pending fix, and leave every other thread open for its reviewer to resolve.
 
    ```bash
    gh api graphql -f query='mutation($id: ID!) { resolveReviewThread(input: {threadId: $id}) { thread { isResolved } } }' -f id=<thread-id>
    ```
 
-A `self-review` item skips the reaction and the reply unless the user approved one, and an Acknowledge item skips the reply. Done when every approved item has its reply or reaction posted, or is held for a stack update (step 8). List each Follow-up left unfiled and each held item in the final report, so none is lost.
+A `self-review` item skips the reply unless the user approved one, and an Acknowledge item skips the reply. Done when every approved item has its reply or reaction posted, or is held for a stack update (step 8), and every settled self-review is marked handled. List each Follow-up left unfiled, each held item, and each self-review marked handled in the final report, so none is lost.
 
 ## 10. Request a re-review
 

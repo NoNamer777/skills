@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.3] - 2026-12-11
+
 ### Changed
 
 - `improve-skills` cuts a release series as one stack when applying the inbox, and stacks pull requests whose changelog entries would conflict.
@@ -28,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `address-comments` presents a description edit again when the pushed code calls for more changes to it than its placeholders, and reruns the quick local checks whose figures the description states when commits landed after its last edit.
 - `address-comments` skips resolving the toolchain when the repository pins no tools. It checks a change by hand against the feedback when no check of the repository covers it, and reports those checks.
 - `address-comments` reads the lessons on the base too, and asks you to run `/update-branch` before it edits anything when only the base holds a lesson to cite.
+- `address-comments` marks your own review points handled once they are settled: it resolves the thread, or reacts to the review summary once all of its points are settled, so they do not come back on the next run. It also counts a summary of yours as handled once a later review of yours says its points are settled. Its advice names the mark on each point, and its report lists each point it marked.
+- `address-comments` credits no co-author for a suggestion you made on your own pull request.
 
 ## [3.2.2] - 2026-12-10
 
@@ -505,7 +509,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.2...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.3...HEAD
+[3.2.3]: https://github.com/NoNamer777/skills/releases/tag/v3.2.3
 [3.2.2]: https://github.com/NoNamer777/skills/releases/tag/v3.2.2
 [3.2.1]: https://github.com/NoNamer777/skills/releases/tag/v3.2.1
 [3.2.0]: https://github.com/NoNamer777/skills/releases/tag/v3.2.0
