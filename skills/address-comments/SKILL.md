@@ -27,7 +27,7 @@ gh pr view <number> -R <owner>/<repo> --json author,state,title,baseRefName,head
 
 This skill serves the author. When `author.login` differs from `gh api user --jq .login`, stop and say so. When `state` is `MERGED`, say so, and end the run by suggesting `/clean-up <number>`: only the user can start it, and it runs checks that cleaning up by hand skips.
 
-In the Claude desktop app, title the session `PR #<number> <issue>: <slug>` with `set_session_title`, the form `implement` gives a pull request, as in `PR #124 ABC-98: retry-expired-tokens`. `<issue>` is the issue the pull request closes, else the one its title, description, or branch name refers to: `#98`, or a tracker key. Without one, leave it out: `PR #124: retry-expired-tokens`. `<slug>` is the part of `headRefName` after its last `/`, without the issue. When that leaves no slug, take a few words from the title instead, in kebab case and without the issue key. When the title is refused, say so and go on.
+In the Claude desktop app, title the session `PR #<number> <issue>: <slug>` with `set_session_title`, the form `implement` gives a pull request, as in `PR #124 ABC-98: retry-expired-tokens`. `<issue>` is the issue the pull request closes, else the one its title, description, or branch name refers to: `#98`, or a tracker key. Without one, leave it out: `PR #124: retry-expired-tokens`. `<slug>` is the part of `headRefName` after its last `/`, without the issue. When that leaves no slug, as on a branch named only after the issue, take a few words from the title instead, in kebab case and without the issue key. When the title is refused, say so and go on.
 
 ## 2. Fetch the feedback
 
