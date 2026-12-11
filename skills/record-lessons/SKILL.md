@@ -30,7 +30,7 @@ A correction teaches a lesson only when no written rule covers it yet. One that 
 
 Before proposing, read the lessons: a rule a lesson already holds adds a source to that bullet rather than a new one. Propose each lesson as a draft, with its area heading and the file it goes in, the first that fits. Run each option's check before you name its file.
 
-1. `docs/agents/lessons.md`, when it is a rule a change to the repository must follow, and the repository has that file, as [Where lessons live](#where-lessons-live) describes, or the user approves adding it. When an untracked copy sits in its place, offer to move its lessons to the personal file. An approved lesson gets its own `docs:` commit on the pull request's branch. Word it like the repository's earlier lesson commits (`git log --format=%s -- docs/agents/lessons.md`), such as `docs: cite another source of the lesson on <topic>` for an added source.
+1. `docs/agents/lessons.md`, when it is a rule a change to the repository must follow, and the repository has that file, as [Where lessons live](#where-lessons-live) describes, or the user approves adding it. When an untracked copy sits in its place, offer to move its lessons to the personal file option 2 or 3 picks. An approved lesson gets its own `docs:` commit on the pull request's branch. Word it like the repository's earlier lesson commits (`git log --format=%s -- docs/agents/lessons.md`), such as `docs: cite another source of the lesson on <topic>` for an added source.
 2. `docs/agents/lessons.local.md`, when it is a personal preference or a lesson about how the agent works, such as how to test, review, or reach an environment, and `git check-ignore -q docs/agents/lessons.local.md` succeeds.
 3. `~/.agents/lessons/<owner>/<repo>.md` otherwise.
 
@@ -38,7 +38,7 @@ When the repository has no `docs/agents/lessons.md`, propose a personal file, an
 
 When a source you add brings a lesson to five sources or more, suggest moving it into `AGENTS.md` or `CONTRIBUTING.md` in mandatory wording, as [Citing a lesson](#citing-a-lesson) describes, in a change of its own.
 
-Write a lesson only once the user approves it. Done when each approved lesson is committed or written to its file.
+Write a lesson only once the user approves it. Done when each approved lesson is committed or written to its file, and each approved move has put the copy's lessons in the personal file and removed the copy.
 
 ## Recording a lesson directly
 
