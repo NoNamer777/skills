@@ -11,7 +11,7 @@ This file covers adding and changing skills, writing a skill's steps, the checks
 
 ## Writing a skill's steps
 
-Every change to a skill follows these rules, which review feedback taught on earlier pull requests.
+Follow these rules in every change to a skill; review feedback on earlier pull requests taught them.
 
 - Use the term a skill already defines, such as "agent instructions", rather than a narrower near-synonym, since a reader takes the new term for a different scope.
 - Place each rule in the step that holds its inputs and runs before what it decides: a sub agent cannot use what another one running beside it finds, and a rule about what to post belongs before the post.
