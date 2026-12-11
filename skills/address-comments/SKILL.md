@@ -168,7 +168,7 @@ For every reviewer whose suggestion a commit applies verbatim, add a trailer wit
 Co-authored-by: <name, or login when name is empty> <<id>+<login>@users.noreply.github.com>
 ```
 
-Adapted suggestions, and suggestions on `automated` or `agent` items, get no trailer. A verbatim suggestion stays in the commit of its intent, with one trailer per distinct reviewer.
+Adapted suggestions, and suggestions on `automated`, `agent`, or `self-review` items, get no trailer. A verbatim suggestion stays in the commit of its intent, with one trailer per distinct reviewer.
 
 Record each approved lesson as `record-lessons` describes: a repository lesson as a `docs:` commit of its own among these, and a local or fallback lesson in its file.
 
