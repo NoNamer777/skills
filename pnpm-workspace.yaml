@@ -35,7 +35,7 @@ catalogs:
         markdownlint-cli2: ~0.24.2
         markdownlint-rule-relative-links: ~5.1.4
     node:
-        "@types/node": ~26.6.11
+        "@types/node": ~26.6.12
     prettier:
         prettier: ~3.10.2
         prettier-plugin-organize-imports: ~4.3.0
