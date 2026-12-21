@@ -32,7 +32,7 @@ catalogs:
     lefthook:
         lefthook: ~2.3.3
     markdownlint:
-        markdownlint-cli2: ~0.24.2
+        markdownlint-cli2: ~0.25.0
         markdownlint-rule-relative-links: ~5.1.4
     node:
         "@types/node": ~26.6.12
