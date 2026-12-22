@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.4] - 2026-12-22
+
 ### Changed
 
 - `improve-skills` proposes how the pull requests ship when it presents the triage of the inbox, and asks you to approve that with the verdicts.
@@ -39,6 +41,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `review` combines several fixes of one line instead of posting suggestions that undo each other, fits a suggestion to an aligned table, and links files through a commit, so links survive the branch. It checks each effect a comment claims for its fix, and the evidence behind a conclusion it words.
 - `review` offers a comment on the issue that already tracks an observation, or the settings change when a repository setting is missing, instead of a new issue. It reads a setting's current state before it offers a fix for the CI failure it caused, and offers an earlier round's open observations again.
 - `review` posts on the approval you gave when a last check of overlapping pull requests changes nothing, checks the line numbers its summary cites, and looks for the review before it submits again after a network error. It shortens its state file after every post.
+- `review` records an approved lesson itself on your own pull request, as a commit with its description edit after the review posts, and names what that push costs. Until now it changed nothing in the repository. It offers to keep the lesson in the drafts file when the push would void the approval the review posts, and keeps it there when the pull request closed, your checkout holds other work, or the commit or push fails. Leaving a lesson out of your approval declines it.
+- `review` searches for every other place a point applies to in the round that raises it or checks its fix, over all changed files and the files that link to them.
+- `review` proposes no lesson again that you declined in a review, and neither does `clean-up` while the review's state file still exists.
+- `review` asks whether you accept each gap that stays out of reach, rather than read that from your approval of the summary.
+- `review` re-reviews with fewer gaps: it retries what an earlier round could not assess, checks a point where it asked for an action, and opens only the files its round needs. It sends fixes of serious findings to a reviewer, and changed setup commands too unless they apply an exact fix, while a lesson commit beside exact fixes needs none. When you post from the account that opened the pull request, it recommends a short summary once a round settles everything.
 
 ## [3.2.3] - 2026-12-11
 
@@ -543,7 +550,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.3...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.4...HEAD
+[3.2.4]: https://github.com/NoNamer777/skills/releases/tag/v3.2.4
 [3.2.3]: https://github.com/NoNamer777/skills/releases/tag/v3.2.3
 [3.2.2]: https://github.com/NoNamer777/skills/releases/tag/v3.2.2
 [3.2.1]: https://github.com/NoNamer777/skills/releases/tag/v3.2.1
