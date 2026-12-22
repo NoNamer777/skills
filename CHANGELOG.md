@@ -41,9 +41,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `review` combines several fixes of one line instead of posting suggestions that undo each other, fits a suggestion to an aligned table, and links files through a commit, so links survive the branch. It checks each effect a comment claims for its fix, and the evidence behind a conclusion it words.
 - `review` offers a comment on the issue that already tracks an observation, or the settings change when a repository setting is missing, instead of a new issue. It reads a setting's current state before it offers a fix for the CI failure it caused, and offers an earlier round's open observations again.
 - `review` posts on the approval you gave when a last check of overlapping pull requests changes nothing, checks the line numbers its summary cites, and looks for the review before it submits again after a network error. It shortens its state file after every post.
-- `review` records an approved lesson itself on your own pull request, as a commit with its description edit after the review posts. Until now it changed nothing in the repository.
-- `review` searches for every other place a point applies to in the round that raises it, over all changed files and the files that link to them.
-- `review` re-reviews with fewer gaps: it retries what an earlier round could not assess and asks whether you accept what stays out of reach, checks a point where it asked for an action, takes a lesson commit as addressing its point, and sends changed setup commands and fixes of serious findings to a reviewer. On your own pull request it recommends a short summary when a round settles everything.
+- `review` records an approved lesson itself on your own pull request, as a commit with its description edit after the review posts, and names what that push costs. Until now it changed nothing in the repository. It keeps the lesson in the drafts file when the pull request closed, your checkout holds other work, or the commit or push fails.
+- `review` searches for every other place a point applies to in the round that raises it or checks its fix, over all changed files and the files that link to them.
+- `review` and `clean-up` propose no lesson again that you declined in a review.
+- `review` asks whether you accept each gap that stays out of reach, rather than read that from your approval of the summary.
+- `review` re-reviews with fewer gaps: it retries what an earlier round could not assess, checks a point where it asked for an action, and opens only the files its round needs. It sends fixes of serious findings to a reviewer, and changed setup commands too unless they apply an exact fix, while a lesson commit beside exact fixes needs none. When you post from the account that opened the pull request, it recommends a short summary once a round settles everything.
 
 ## [3.2.3] - 2026-12-11
 
