@@ -110,7 +110,10 @@ describe('checkTables', () => {
         ['| a |', '1 cells and its separator row 2'],
     ])('fails a table whose separator row does not match its header %j', (header, message) => {
         expect(check(`${header}\n|---|---|\n| 1 | 2 |`, '<p>no table</p>')).toEqual([
-            { line: 1, message: `table does not render: its header has ${message}` },
+            {
+                line: 1,
+                message: `table does not render: its header has ${message}`,
+            },
         ]);
     });
 
@@ -168,7 +171,9 @@ describe('renderInput', () => {
 
 describe('relativeLinks', () => {
     it('finds inline links, images, definitions, and HTML links, with their lines', () => {
-        const text = '[a](a.md "A")\n![b](<b c.png>)\n\n[ref]: ../c.md#d\n<a href="e.md">e</a>\n[f](f_(g).md)';
+        const text =
+            '[a](a.md "A")\n![b](<b c.png>)\n\n[ref]: ../c.md#d\n<a href="e.md">e</a>\n[f](f_(g).md)\n[g](#g)\n' +
+            `<img alt="h" src="h.png">\n<a href='i j.md'>i</a>\n<a class=x href=k.md>k</a>`;
 
         expect(relativeLinks(text)).toEqual([
             { line: 1, target: 'a.md' },
@@ -176,11 +181,16 @@ describe('relativeLinks', () => {
             { line: 4, target: '../c.md#d' },
             { line: 5, target: 'e.md' },
             { line: 6, target: 'f_(g).md' },
+            { line: 7, target: '#g' },
+            { line: 8, target: 'h.png' },
+            { line: 9, target: 'i j.md' },
+            { line: 10, target: 'k.md' },
         ]);
     });
 
     it('skips external links, code, and footnotes', () => {
-        const text = '[a](https://x.y) [b](mailto:a@b.c) [c](//x.y) `[d](d.md)`\n\n```\n[e](e.md)\n```\n\n[^1]: note';
+        const text =
+            '[a](https://x.y) [b](mailto:a@b.c) [c](//x.y) `[d](d.md)`\n\n```\n[e](e.md)\n```\n\n[^1]: note [f](<>)';
 
         expect(relativeLinks(text)).toEqual([]);
     });
@@ -193,6 +203,7 @@ describe('checkLink', () => {
     beforeEach(() => {
         root = mkdtempSync(join(tmpdir(), 'check-markdown-'));
         mkdirSync(join(root, 'docs'));
+        mkdirSync(join(root, 'folder.md'));
         writeFileSync(join(root, 'README.md'), '# Read me\n');
         writeFileSync(join(root, 'docs/guide one.md'), '# Guide\n');
         writeFileSync(join(root, 'docs/data.json'), '{}');
@@ -210,6 +221,10 @@ describe('checkLink', () => {
         '../docs/',
         'data.json#L1',
         '#top',
+        '../../../issues',
+        '../folder.md#anchor',
+        '../README.md?plain=1#L1',
+        '../README.md?raw=true&plain=1#L1-L2',
     ])('resolves %s from a file in a folder', (target) => {
         expect(checkLink(root, 'docs/guide one.md', target, headings)).toBeUndefined();
     });
@@ -219,6 +234,9 @@ describe('checkLink', () => {
         ['../README.md#gone', 'points at a heading that does not exist'],
         ['#gone', 'points at a heading that does not exist'],
         ['%E0%A4%A', 'is not a valid URL'],
+        ['../../other/README.md', 'points outside the repository'],
+        ['../README.md?plain=1#gone', 'points at a heading that does not exist'],
+        ['../README.md#L1', 'points at a heading that does not exist'],
     ])('fails %s', (target, reason) => {
         expect(checkLink(root, 'docs/guide one.md', target, headings)).toBe(`link ${target} ${reason}`);
     });

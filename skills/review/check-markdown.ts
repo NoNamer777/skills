@@ -243,13 +243,13 @@ export function relativeLinks(text: string): Link[] {
     const patterns = [
         /\]\(\s*(<[^>\n]*>|[^\s()<]+(?:\([^\s()]*\)[^\s()]*)*)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g,
         /^ {0,3}\[[^\]^][^\]]*\]:\s*(<[^>\n]*>|\S+)/gm,
-        /<(?:a|img)\b[^>]*?\s(?:href|src)="([^"]+)"/gi,
+        /<(?:a|img)\b[^>]*?\s(?:href|src)\s*=\s*("[^"]+"|'[^']+'|[^\s"'>]+)/gi,
     ];
     return patterns
         .flatMap((pattern) =>
             [...body.matchAll(pattern)].map((match) => ({
                 line: body.slice(0, match.index + match[0].length).split('\n').length,
-                target: (match[1] ?? '').replace(/^<|>$/g, ''),
+                target: (match[1] ?? '').replace(/^[<"']|[>"']$/g, ''),
             })),
         )
         .filter(({ target }) => target !== '' && !/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(target))
@@ -272,7 +272,8 @@ export function checkLink(
 
     try {
         path = decodeURIComponent(address.replace(/\?.*$/, ''));
-        anchor = decodeURIComponent(fragment);
+        // With ?plain=1 GitHub shows the source, where a fragment such as L3 names a line.
+        anchor = /\?(?:.*&)?plain=1(?:&|$)/.test(address) && /^L\d/.test(fragment) ? '' : decodeURIComponent(fragment);
     } catch {
         return `link ${target} is not a valid URL`;
     }
@@ -283,6 +284,13 @@ export function checkLink(
             : path.startsWith('/')
               ? join(base, path)
               : resolve(base, dirname(file), path);
+    // Two levels above the repository, a link such as ../../issues reaches GitHub's own pages.
+    if (relative(base, full).startsWith(join('..', '..'))) {
+        return undefined;
+    }
+    if (relative(base, full).split(sep)[0] === '..') {
+        return `link ${target} points outside the repository`;
+    }
     let real: string;
 
     try {
