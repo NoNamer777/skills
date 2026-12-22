@@ -5,7 +5,7 @@ argument-hint: "[<number> | <url> | <owner>/<repo>#<number>]"
 disable-model-invocation: true
 ---
 
-Review a pull request, or the local changes when no pull request is given, and advise on it: a verdict and a set of short review comments, anchored inline where possible. Advice changes nothing; the skill edits no code, and every review comment and submission waits for the user's approval.
+Review a pull request, or the local changes when no pull request is given, and advise on it: a verdict and a set of short review comments, anchored inline where possible. Advice changes nothing, and the skill edits no code: the one commit it makes is an approved lesson on the user's own pull request (step 7). Every review comment, submission, and lesson waits for the user's approval.
 
 Narrate the review as it runs. Before each step, say what you are about to do, including every worktree, branch, fetch, and post. While sub agents run, narrate per batch: how many sub agents it launches and for what, then each finding as it settles. Say what you run into as you meet it: a command git or `gh` refuses, a check that fails, a stop condition, an assumption you make, a step you skip and why.
 
@@ -104,7 +104,7 @@ Also read, for context, the open pull requests in the same repository that chang
 
 ## 4. Review
 
-Read [`references/delegation.md`](references/delegation.md), which sets up the sub agents, and [`references/brief-rules.md`](references/brief-rules.md), which holds the rules they follow, then follow step 4 in [`references/review.md`](references/review.md#4-review).
+In a re-review, read [`references/re-review.md`](references/re-review.md) first, and open the files below only when the case it picks needs them. Otherwise read [`references/delegation.md`](references/delegation.md), which sets up the sub agents, and [`references/brief-rules.md`](references/brief-rules.md), which holds the rules they follow, then follow step 4 in [`references/review.md`](references/review.md#4-review).
 
 ## 5. Vote on the findings
 
