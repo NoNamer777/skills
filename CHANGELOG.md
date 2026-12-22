@@ -21,6 +21,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `address-comments` and `update-branch` skip the wait for CI when the repository has no workflows and the previous head got no checks.
 - `address-comments` offers to keep a test plan item's tick when a fix leaves what its run executed unchanged. When this machine lacks what a rerun needs, it and `update-branch` offer an equivalent run or leave the item unticked for you.
 - `address-comments`, `update-branch`, and `clean-up` ignore the `gh event listen` hint and keep `gh`'s errors visible.
+- `address-comments` recommends for or against each other occurrence of a flagged pattern, and approving an item approves the edits of the ones it recommends.
+- `address-comments` holds an item whose question your approval leaves unanswered, acts on the rest, and asks again in its report. When two claims in the description disagree, it asks which one is right rather than guess.
+- `address-comments` drafts the commit message and description edit for a lesson when you still have to pick its file. It counts a self-review summary that only reports earlier outcomes as no item of its own.
+- `address-comments` and `record-lessons` propose no lesson for a rule the repository's own documents already state.
 
 ## [3.2.3] - 2026-12-11
 
