@@ -22,13 +22,15 @@ Recommend one of these three for every open entry.
 
 Rank entries by their `Seen` lines: a finding seen in several sessions or repositories outweighs a one-off. Merge entries that ask for the same edit, and resolve entries that ask for opposite ones.
 
-Present the triage as a table, entry by entry, with the verdict and the edit or reason, and wait for approval. Then write each verdict to the inbox: a settled entry becomes `applied <pull request URL>` of the change that fixed it, and a rejected one `rejected: <reason>`.
+Also propose how the pull requests ship, among the ways the repository's instructions allow: each with a version bump of its own, as one release series, or with their entries under the changelog's unreleased heading for a later release. Leave this out when the repository keeps no version or changelog.
+
+Present the triage as a table, entry by entry, with the verdict and the edit or reason, followed by how the pull requests ship, and wait for approval of both. When the answer leaves out how they ship, ask again before step 3. Then write each verdict to the inbox: a settled entry becomes `applied <pull request URL>` of the change that fixed it, and a rejected one `rejected: <reason>`.
 
 Done when each open entry has an approved verdict.
 
 ## 3. Make the pull requests
 
-Cut the approved edits into pull requests as the repository's instructions say; by default, one per skill, or a release series when several should ship as one version. Cut a release series as one stack, each pull request on the one below, so each changelog entry builds on the last and the top one bumps the version. Also cut the run's pull requests as one stack when each adds its changelog entry at the same place, such as the newest section of `CHANGELOG.md`: every pair would conflict there. For each, make the edits on its own branch, with the version bump and changelog entry the repository asks for, and run its checks. Before you draft pull requests cut from the same base that edit the same file, the changelog included, check that each pair merges: `git merge-tree --write-tree <branch> <other branch>` exits 1 on a conflict. Stack those that conflict, and say so in their drafts. Draft the commits and the pull request, wait for approval, then push and open it.
+Cut the approved edits into pull requests as the repository's instructions say; by default, one per skill. Ship them the way the user approved in step 2. Cut a release series as one stack, each pull request on the one below, so each changelog entry builds on the last and the top one bumps the version. Also cut the run's pull requests as one stack when each adds its changelog entry at the same place, such as the newest section of `CHANGELOG.md`: every pair would conflict there. For each, make the edits on its own branch, with the changelog entry the repository asks for and the version bump where the approved way to ship puts it, and run its checks. Before you draft pull requests cut from the same base that edit the same file, the changelog included, check that each pair merges: `git merge-tree --write-tree <branch> <other branch>` exits 1 on a conflict. Stack those that conflict, and say so in their drafts. Draft the commits and the pull request, wait for approval, then push and open it.
 
 Done when each approved edit belongs to an open pull request.
 
