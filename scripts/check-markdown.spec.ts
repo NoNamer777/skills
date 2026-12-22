@@ -42,6 +42,7 @@ describe('sourceTables', () => {
         ['without outer pipes', 'a | b\n--|--\n1 | 2'],
         ['after a line that only looks like a fence', `\`\`\`a\`b\n\n${TABLE}`],
         ['between two pre elements', `<pre>x</pre>\n\n${TABLE}\n\n<pre>x</pre>`],
+        ['between code spans that name the pre tags', `Open with \`<pre>\`.\n\n${TABLE}\n\nClose with \`</pre>\`.`],
     ])('finds a table %s', (_, text) => {
         expect(sourceTables(text)).toMatchObject({
             tables: [{ header: 2, separator: 2, rows: [{ cells: 2 }] }],
@@ -63,6 +64,8 @@ describe('sourceTables', () => {
         ['a setext heading', 'Title\n---\n'],
         ['a pre element', `<pre>\n${TABLE}\n\n| 3 | 4 |\n</pre>`],
         ['a pre element in a block quote', '> <pre>\n> | 1 | 2 |\n> </pre>'],
+        ['a pre element in a list item', '- <pre>\n  | 1 | 2 |\n  </pre>'],
+        ['a pre element in a numbered list item', '1. <pre>\n   | 1 | 2 |\n   </pre>'],
         ['a paragraph of math', '$$\n|A| + |B|\n$$'],
         ['math that starts on its first line', '$$ x =\n|A| + |B|\n$$'],
         ['math in a block quote', '> $$\n> |A| + |B|\n> $$'],

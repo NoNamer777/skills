@@ -40,7 +40,7 @@ const SEPARATOR = /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$/;
 const LIST_ITEM = /^(\s*(?:[-*+]|\d{1,9}[.)])\s+)/;
 const OTHER_BLOCK = /^(#{1,6}\s|>|`{3,}|~{3,}|[-*+]\s|\d{1,9}[.)]\s|<[a-z!/]|([-*_])[ \t]*(?:\2[ \t]*){2,}$)/i;
 /** A `<pre>` element, where GitHub reads no Markdown. */
-const PRE = /^[ \t>]*<pre\b[\s\S]*?<\/pre>/gim;
+const PRE = /<pre\b(?<=^(?:[ \t>]|[-*+][ \t]|\d{1,9}[.)][ \t])*<pre)[\s\S]*?<\/pre>/gim;
 /** Math within a paragraph. A table takes precedence over it, so it only excuses rows that no table holds. */
 const MATH = /^[ \t>]*\$\$(?:(?!\$\$|\n[ \t>]*\n)[\s\S])*\$\$/gm;
 const PIPED_ROW = /^\|.+(?<!\\)\|$/;
