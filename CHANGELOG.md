@@ -28,7 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `review` builds the brief file with one command that copies its rule sections, on macOS and Linux alike, with their headings under the brief's Rules.
 - `review` counts a source as reachable only once the tool that will read it returns its text, reads PDFs without poppler on macOS, and looks for another primary source, or asks you for the passage, when a page refuses automated reads.
 - `review` keeps your own browser for pages that need your sign-in, and opens other pages in the browser your environment makes the default.
-- `review` ships `check-markdown.ts`, which renders changed Markdown through GitHub to compare each table's rows and cells with its source, and checks that each relative link points at a file and heading that exist. It needs Node.js 22.18 or later, and the review checks by hand without it.
+- `review` ships `check-markdown.ts`, which renders changed Markdown through GitHub to check that each Markdown table keeps all its rows, and checks that each row has as many cells as its header and that relative links point at files and headings that exist. It needs Node.js 22.18 or later, and the review checks by hand without it.
 - `review` rates a false statement as a Suggestion when the text beside it is right, and a conclusion its evidence does not support as one until it is shown false. It re-levels an unvoted finding the level table rates otherwise, and lists each change so you can restore the level.
 - `review` settles a non-blocking Question itself when one read answers it, asks you a blocking Question only your own records can answer rather than vote on it, and lowers a blocking Question that one of three voters refutes.
 
