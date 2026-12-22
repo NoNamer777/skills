@@ -12,7 +12,7 @@ Done when every `applied` entry points at an open pull request.
 
 ## 2. Triage
 
-Bring the default branch up to date, and read each skill that has an open entry as it is there. Then list the open pull requests (`gh pr list --state open --limit 100 --json number,url,author,headRefName,files`). Fetch the head of each one that changes such a skill, and read the skill there too, since it may already fix an entry or rewrite the text an edit builds on. For each open entry, decide:
+Bring the default branch up to date, and read each skill that has an open entry as it is there. Then list the open pull requests (`gh pr list --state open --limit 100 --json number,url,author,headRefName,headRefOid,baseRefName,files`). Fetch the head of each one that changes such a skill (`git fetch origin pull/<number>/head`), and read the skill there too, since it may already fix an entry or rewrite the text an edit builds on. For each open entry, decide:
 
 - **Apply**: the skill still causes the friction. Write the concrete edit: the section and the rule as the skill will state it.
 - **Settled**: the default branch, or one of those open pull requests, already fixes it, in a change made after the entry's `Seen` commit or version. Name the pull request that fixed it.
