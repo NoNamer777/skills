@@ -66,7 +66,9 @@ describe('sourceTables', () => {
         ['a pre element in a block quote', '> <pre>\n> | 1 | 2 |\n> </pre>'],
         ['a pre element in a list item', '- <pre>\n  | 1 | 2 |\n  </pre>'],
         ['a pre element in a numbered list item', '1. <pre>\n   | 1 | 2 |\n   </pre>'],
+        ['a pre element with attributes, after another one', '<pre>x</pre>\n\n<pre lang="text">\n| 1 | 2 |\n</pre>'],
         ['a paragraph of math', '$$\n|A| + |B|\n$$'],
+        ['a second paragraph of math', '$$x$$\n\n$$\n|A| + |B|\n$$'],
         ['math that starts on its first line', '$$ x =\n|A| + |B|\n$$'],
         ['math in a block quote', '> $$\n> |A| + |B|\n> $$'],
     ])('finds no table in %s', (_, text) => {
