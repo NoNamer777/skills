@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `record-lessons` keeps its fallback file in the folder your agent instructions name for notes, and in `~/.agents/` when they name none. It still reads a file at the old path, and offers to move its lessons.
 - `record-lessons` asks where a lesson lands when no open pull request can take it: on the next one it bears on, kept in a drafts file until then, or on one of its own. It accepts an issue as a source, and puts the sources in a posted comment in code spans, so GitHub adds no cross-references.
 - `review` and `clean-up` let `record-lessons` pick the file for a lesson from a declined point, rather than always propose a personal one.
+- `implement` finishes an issue whose remaining criteria need no change to the repository, such as decisions to record or issues to file, without a branch or a pull request: it drafts those writes, makes them once you approve, and closes the issue.
+- `implement` assigns a criterion that several slices share to each of them by part. It drafts a comment on the issue for a part a slice meets, or for a note of the issue it settles, and its report lists what it changed on the issue.
 
 ## [3.2.3] - 2026-12-11
 
