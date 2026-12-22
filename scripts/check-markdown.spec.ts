@@ -40,6 +40,7 @@ describe('sourceTables', () => {
         ['in a list item', `- item\n\n${TABLE.replace(/^/gm, '  ')}`],
         ['deep in a nested list', `- item\n  - nested\n\n${TABLE.replace(/^/gm, '    ')}`],
         ['without outer pipes', 'a | b\n--|--\n1 | 2'],
+        ['after a line that only looks like a fence', `\`\`\`a\`b\n\n${TABLE}`],
         ['between two pre elements', `<pre>x</pre>\n\n${TABLE}\n\n<pre>x</pre>`],
     ])('finds a table %s', (_, text) => {
         expect(sourceTables(text)).toMatchObject({
@@ -51,8 +52,14 @@ describe('sourceTables', () => {
     it.each([
         ['a fenced block', `\`\`\`text\n${TABLE}\n\`\`\``],
         ['a longer fence around a shorter one', `\`\`\`\`md\n\`\`\`\n${TABLE}\n\`\`\`\n\`\`\`\``],
+        ['a fence around one with a language', `\`\`\`\n\`\`\`js\n${TABLE}\n\`\`\``],
+        ['a fence in a block quote', '> ```\n> | 1 | 2 |\n> ```'],
+        ['a fence in a list item', '- ```\n  | 1 | 2 |\n  ```'],
+        ['a fence with Windows line endings', `\`\`\`text\n${TABLE}\n\`\`\``.replace(/\n/g, '\r\n')],
+        ['a code span that names the tag', 'Use `<table>` here'],
         ['a comment', `<!--\n${TABLE}\n-->`],
         ['an indented code block', TABLE.replace(/^/gm, '    ')],
+        ['an indented code block after a list', `- item\n\ntext\n\n${TABLE.replace(/^/gm, '     ')}`],
         ['a setext heading', 'Title\n---\n'],
         ['a pre element', `<pre>\n${TABLE}\n\n| 3 | 4 |\n</pre>`],
         ['a pre element in a block quote', '> <pre>\n> | 1 | 2 |\n> </pre>'],
@@ -63,11 +70,14 @@ describe('sourceTables', () => {
         expect(sourceTables(text)).toEqual({ tables: [], strayRows: [] });
     });
 
-    it.each(['', '# Next', '***', '---', '_ _ _'])('ends a table at %j, and gives each row its line', (next) => {
-        const { tables } = sourceTables(`intro\n\n${TABLE}\n| 3 | 4 |\n${next}\n`);
+    it.each(['', '# Next', '***', '---', '_ _ _', '- item', '1. item', '<p>x</p>'])(
+        'ends a table at %j, and gives each row its line',
+        (next) => {
+            const { tables } = sourceTables(`intro\n\n${TABLE}\n| 3 | 4 |\n${next}\n`);
 
-        expect(tables).toMatchObject([{ line: 3, rows: [{ line: 5 }, { line: 6 }] }]);
-    });
+            expect(tables).toMatchObject([{ line: 3, rows: [{ line: 5 }, { line: 6 }] }]);
+        },
+    );
 
     it.each([
         ['after a blank line', `${TABLE}\n\n| 3 | 4 |\n`, [5]],
@@ -150,6 +160,9 @@ describe('checkTables', () => {
         expect(check(TABLE, html(4))).toMatchObject([
             { line: 1, message: expect.stringContaining('renders 4 rows') as string },
         ]);
+        expect(check(TABLE, html(2, 2))).toMatchObject([
+            { line: 1, message: expect.stringContaining('renders 2 tables') as string },
+        ]);
     });
 });
 
@@ -164,6 +177,7 @@ describe('slugify', () => {
         ['A &amp; B &lt;c&gt; &quot;d&quot; &#39;e&#39;', 'a--b-c-d-e'],
         ['Logo <img src="logo.png" alt="Logo">', 'logo-'],
         ['Größe', 'größe'],
+        ['हिन्दी', 'हिन्दी'],
     ])('slugs %j as GitHub does', (heading, slug) => {
         expect(slugify(heading)).toBe(slug);
     });
@@ -199,7 +213,7 @@ describe('relativeLinks', () => {
     it('finds inline links, images, definitions, and HTML links, with their lines', () => {
         const text =
             '[a](a.md "A")\n![b](<b c.png>)\n\n[ref]: ../c.md#d\n<a href="e.md">e</a>\n[f](f_(g).md)\n[g](#g)\n' +
-            `<img alt="h" src="h.png">\n<a href='i j.md'>i</a>\n<a class=x href=k.md>k</a>`;
+            `<img alt="h" src="h.png">\n<a href='i j.md'>i</a>\n<a class=x href=k.md>k</a>\n[l](\nl.md)`;
 
         expect(relativeLinks(text)).toEqual([
             { line: 1, target: 'a.md' },
@@ -211,6 +225,7 @@ describe('relativeLinks', () => {
             { line: 8, target: 'h.png' },
             { line: 9, target: 'i j.md' },
             { line: 10, target: 'k.md' },
+            { line: 12, target: 'l.md' },
         ]);
     });
 
@@ -257,6 +272,7 @@ describe('checkLink', () => {
 
     it.each([
         ['README.md', 'points at a file that does not exist'],
+        ['/gone.md', 'points at a file that does not exist'],
         ['../README.md#gone', 'points at a heading that does not exist'],
         ['#gone', 'points at a heading that does not exist'],
         ['%E0%A4%A', 'is not a valid URL'],
@@ -306,7 +322,7 @@ describe('the script, run through a symlink with a stub gh', () => {
             { mode: 0o755 },
         );
         symlinkSync(join(import.meta.dirname, '../skills/review'), join(root, 'skill'));
-        writeFileSync(join(root, 'table.md'), `${TABLE}\n\n[table](table.md#table)\n`);
+        writeFileSync(join(root, 'table.md'), `${TABLE}\n\n[table](table.md#table) :tada:\n`);
         writeFileSync(join(root, 'broken.md'), '[a](gone.md)\n\n| 1 | 2 |\n\n[b](lost.md)\n');
     });
 
@@ -321,7 +337,9 @@ describe('the script, run through a symlink with a stub gh', () => {
             stderr: '',
         });
         // One request serves the table and the anchor, which sit in the same file.
-        expect(readFileSync(join(root, 'gh.log.in'), 'utf8')).toBe(readFileSync(join(root, 'table.md'), 'utf8'));
+        expect(readFileSync(join(root, 'gh.log.in'), 'utf8')).toBe(
+            renderInput(readFileSync(join(root, 'table.md'), 'utf8')),
+        );
         expect(requests()).toEqual([expect.stringMatching(/^api markdown -f mode=gfm -f context=o\/r -F text=@-$/)]);
     });
 
