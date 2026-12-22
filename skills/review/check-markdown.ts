@@ -7,10 +7,10 @@
  * Runs on Node.js 22.18 or later, which strips the types, and renders through `gh api markdown`. Exits 1 when it finds a
  * problem, and 2 when it cannot check.
  */
-import { execFile } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
-import { parseArgs, promisify } from 'node:util';
+import { parseArgs } from 'node:util';
 
 export interface Problem {
     line: number;
@@ -191,21 +191,21 @@ export function checkTables(tables: SourceTable[], html: string): Problem[] {
     return problems;
 }
 
-/** Returns the anchors GitHub gives the headings of a Markdown text, and those its HTML sets. */
-export function anchors(text: string): Set<string> {
-    const body = maskBlocks(text.replace(/^---\r?\n[\s\S]*?\r?\n---(?=\r?\n|$)/, blank));
+/**
+ * Prepares a Markdown text for the render: blanks the frontmatter, which GitHub shows as a table rather than a heading,
+ * and splits each emoji shortcode with a zero-width space, since GitHub builds a slug from the name of the emoji.
+ */
+export function renderInput(text: string): string {
+    return text
+        .replace(/^---\r?\n[\s\S]*?\r?\n---(?=\r?\n|$)/, blank)
+        .replace(/:(?=[+-]?[a-z0-9][\w+\\-]*:)/gi, ':\u200B');
+}
+
+/** Returns the anchors GitHub gives the headings in the HTML it renders, and those the HTML sets itself. */
+export function anchors(html: string): Set<string> {
     const found = new Set<string>();
-    const lines = body.split('\n').map((line) => line.replace(/^(\s*>)+ ?/, ''));
 
-    lines.forEach((line, index) => {
-        const [, atx] = /^ {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/.exec(line) ?? [];
-        const setext =
-            /^ {0,3}(=+|-+)\s*$/.test(lines[index + 1] ?? '') && line.trim() !== '' && !OTHER_BLOCK.test(line.trim());
-        const heading = atx ?? (setext ? line.trim() : undefined);
-
-        if (heading === undefined) {
-            return;
-        }
+    for (const [, , heading = ''] of html.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/g)) {
         const slug = slugify(heading);
         let unique = slug;
 
@@ -213,34 +213,28 @@ export function anchors(text: string): Set<string> {
             unique = `${slug}-${String(count)}`;
         }
         found.add(unique);
-    });
-    for (const [, id = ''] of maskSpans(body).matchAll(/<[a-z][^>]*?\s(?:id|name)="([^"]+)"/gi)) {
-        found.add(id);
+    }
+    for (const [, id = ''] of html.matchAll(/\s(?:id|name)="user-content-([^"]+)"/g)) {
+        found.add(decodeEntities(id));
     }
     return found;
 }
 
-/** Turns the Markdown of a heading into GitHub's slug. */
+/** Turns the rendered HTML of a heading into GitHub's slug. */
 export function slugify(heading: string): string {
-    // Split on code spans, whose text GitHub keeps as it is.
-    const text = heading
-        .split(/(`+[^`]+`+)/)
-        .map((part) =>
-            part.startsWith('`')
-                ? part.replace(/^`+|`+$/g, '')
-                : part
-                      .replace(/!\[[^\]]*\](\([^)]*\)|\[[^\]]*\])/g, '')
-                      .replace(/<\/?[a-z][^>]*>/gi, '')
-                      .replace(/&[a-z]+;/gi, '')
-                      .replace(/(?<![\p{L}\p{N}_\\])_+(?=\S)|(?<=\S)_+(?![\p{L}\p{N}_])/gu, ''),
-        )
-        .join('')
-        .replace(/\[([^\]]*)\](\([^)]*\)|\[[^\]]*\])/g, '$1');
-    return text
-        .trim()
+    return decodeEntities(heading.replace(/<[^>]*>/g, ''))
         .toLowerCase()
         .replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, '')
         .replace(/ /g, '-');
+}
+
+function decodeEntities(html: string): string {
+    return html
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/&amp;/g, '&');
 }
 
 /** Finds the links of a Markdown text that point inside the repository. */
@@ -262,8 +256,16 @@ export function relativeLinks(text: string): Link[] {
         .sort((a, b) => a.line - b.line);
 }
 
-/** Returns the problem with a relative link in the given file, or undefined when it resolves. */
-export function checkLink(root: string, file: string, target: string): string | undefined {
+/**
+ * Returns the problem with a relative link in the given file, or undefined when it resolves. It renders the file an
+ * anchor points at with the given function, which returns GitHub's HTML for a path.
+ */
+export function checkLink(
+    root: string,
+    file: string,
+    target: string,
+    html: (path: string) => string,
+): string | undefined {
     const [address = '', fragment = ''] = target.split('#', 2);
     let path: string;
     let anchor: string;
@@ -299,22 +301,37 @@ export function checkLink(root: string, file: string, target: string): string | 
     if (anchor === '' || !statSync(real).isFile() || !MARKDOWN.test(real)) {
         return undefined;
     }
-    return anchor === 'top' || anchors(readFileSync(real, 'utf8')).has(anchor)
+    return anchor === 'top' || anchors(html(real)).has(anchor)
         ? undefined
         : `link ${target} points at a heading that does not exist`;
 }
 
-async function render(path: string, repo: string, hostname: string | undefined): Promise<string> {
+/** Returns a function that renders a file through GitHub, once per file, since each render costs a request. */
+function renderer(repo: string, hostname: string | undefined): (path: string) => string {
     const host = hostname === undefined ? [] : ['--hostname', hostname];
-    const { stdout } = await promisify(execFile)(
-        'gh',
-        ['api', 'markdown', ...host, '-f', 'mode=gfm', '-f', `context=${repo}`, '-F', `text=@${path}`],
-        { maxBuffer: 64 * 1024 * 1024 },
-    );
-    return stdout;
+    const rendered = new Map<string, string>();
+
+    return (path) => {
+        const known = rendered.get(path);
+
+        if (known !== undefined) {
+            return known;
+        }
+        const html = execFileSync(
+            'gh',
+            ['api', 'markdown', ...host, '-f', 'mode=gfm', '-f', `context=${repo}`, '-F', 'text=@-'],
+            {
+                encoding: 'utf8',
+                input: renderInput(readFileSync(path, 'utf8')),
+                maxBuffer: 64 * 1024 * 1024,
+            },
+        );
+        rendered.set(path, html);
+        return html;
+    };
 }
 
-async function main(): Promise<number> {
+function main(): number {
     const { values, positionals } = parseArgs({
         allowPositionals: true,
         options: { repo: { type: 'string' }, root: { type: 'string' }, hostname: { type: 'string' } },
@@ -327,16 +344,17 @@ async function main(): Promise<number> {
         );
         return 2;
     }
+    const html = renderer(repo, hostname);
     let tables = 0;
     let links = 0;
     let problems = 0;
 
     for (const file of positionals) {
-        const text = readFileSync(resolve(root, file), 'utf8');
+        const path = realpathSync.native(resolve(root, file));
+        const text = readFileSync(path, 'utf8');
         const { tables: found, strayRows } = sourceTables(text);
         const targets = relativeLinks(text);
-        // Only a file with a table needs the render, which costs a request.
-        const results = found.length === 0 ? [] : checkTables(found, await render(resolve(root, file), repo, hostname));
+        const results = found.length === 0 ? [] : checkTables(found, html(path));
 
         for (const line of strayRows) {
             results.push({
@@ -345,7 +363,7 @@ async function main(): Promise<number> {
             });
         }
         for (const { line, target } of targets) {
-            const message = checkLink(root, file, target);
+            const message = checkLink(root, file, target, html);
 
             if (message !== undefined) {
                 results.push({ line, message });
@@ -368,7 +386,7 @@ async function main(): Promise<number> {
 // every supported Node.js: 23.x and 24.0 lack it, and 24.2 reports false for a .ts file.
 if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === import.meta.filename) {
     try {
-        process.exitCode = await main();
+        process.exitCode = main();
     } catch (error) {
         console.error(error instanceof Error ? error.message : error);
         process.exitCode = 2;

@@ -9,6 +9,7 @@ import {
     checkTables,
     countCells,
     relativeLinks,
+    renderInput,
     slugify,
     sourceTables,
 } from '../skills/review/check-markdown.ts';
@@ -127,11 +128,12 @@ describe('slugify', () => {
     it.each([
         ['Hello World', 'hello-world'],
         ['8. Clean up', '8-clean-up'],
-        ['Return shapes (measurement)', 'return-shapes-measurement'],
-        ['Run `git switch -c`, *then* push', 'run-git-switch--c-then-push'],
-        ['The `snake_case` and _emphasis_', 'the-snake_case-and-emphasis'],
-        ['See [the docs](https://example.com)', 'see-the-docs'],
-        ['A & B', 'a--b'],
+        ['Run <code class="notranslate">git switch -c</code>, <em>then</em> push', 'run-git-switch--c-then-push'],
+        ['The <code class="notranslate">snake_case</code>', 'the-snake_case'],
+        ['The <code class="notranslate">[text](a.md)</code> form', 'the-textamd-form'],
+        ['See <a href="https://example.com" rel="nofollow">the docs</a>', 'see-the-docs'],
+        ['A &amp; B &lt;c&gt; &quot;d&quot; &#39;e&#39;', 'a--b-c-d-e'],
+        ['Logo <img src="logo.png" alt="Logo">', 'logo-'],
         ['Größe', 'größe'],
     ])('slugs %j as GitHub does', (heading, slug) => {
         expect(slugify(heading)).toBe(slug);
@@ -139,14 +141,28 @@ describe('slugify', () => {
 });
 
 describe('anchors', () => {
-    it('numbers repeated headings, and reads setext headings and HTML ids', () => {
-        const text = '# One\n\n## One\n\nTwo\n===\n\n<a id="custom"></a>\n';
+    it('numbers repeated headings, and reads the ids and names the HTML sets', () => {
+        const rendered =
+            '<h1 dir="auto">One</h1>\n<ul>\n<li>\n<h2>One</h2>\n</li>\n</ul>\n' +
+            '<a id="user-content-custom"></a>\n<a name="user-content-a&amp;b"></a>\n<p id="other">text</p>';
 
-        expect([...anchors(text)]).toEqual(['one', 'one-1', 'two', 'custom']);
+        expect([...anchors(rendered)]).toEqual(['one', 'one-1', 'custom', 'a&b']);
+    });
+});
+
+describe('renderInput', () => {
+    it('blanks the frontmatter and keeps the lines', () => {
+        expect(
+            renderInput('---\nname: demo\n---\n# Real\n\n---\n')
+                .split('\n')
+                .map((line) => line.trim()),
+        ).toEqual(['', '', '', '# Real', '', '---', '']);
     });
 
-    it('skips the frontmatter and code blocks', () => {
-        expect([...anchors('---\nname: demo\n---\n\n```sh\n# comment\n```\n\n# Real ##\n')]).toEqual(['real']);
+    it('splits emoji shortcodes, and leaves separator rows and times alone', () => {
+        expect(renderInput('# :heart: :+1: :a\\_b:\n|:--:|:-:|\n10:30')).toBe(
+            '# :\u200Bheart: :\u200B+1: :\u200Ba\\_b:\n|:--:|:-:|\n10:30',
+        );
     });
 });
 
@@ -172,6 +188,7 @@ describe('relativeLinks', () => {
 
 describe('checkLink', () => {
     let root: string;
+    const headings = (path: string) => (path.endsWith('README.md') ? '<h1>Read me</h1>' : '<h1>Guide</h1>');
 
     beforeEach(() => {
         root = mkdtempSync(join(tmpdir(), 'check-markdown-'));
@@ -194,7 +211,7 @@ describe('checkLink', () => {
         'data.json#L1',
         '#top',
     ])('resolves %s from a file in a folder', (target) => {
-        expect(checkLink(root, 'docs/guide one.md', target)).toBeUndefined();
+        expect(checkLink(root, 'docs/guide one.md', target, headings)).toBeUndefined();
     });
 
     it.each([
@@ -203,18 +220,20 @@ describe('checkLink', () => {
         ['#gone', 'points at a heading that does not exist'],
         ['%E0%A4%A', 'is not a valid URL'],
     ])('fails %s', (target, reason) => {
-        expect(checkLink(root, 'docs/guide one.md', target)).toBe(`link ${target} ${reason}`);
+        expect(checkLink(root, 'docs/guide one.md', target, headings)).toBe(`link ${target} ${reason}`);
     });
 
     it('fails a link that differs in case, which only some file systems resolve', () => {
-        expect(checkLink(root, 'docs/guide one.md', '../readme.md')).toMatch(/differs in case|does not exist/);
+        expect(checkLink(root, 'docs/guide one.md', '../readme.md', headings)).toMatch(
+            /differs in case|does not exist/,
+        );
     });
 });
 
 describe('the script, run through a symlink with a stub gh', () => {
     let root: string;
 
-    /** Runs the script in the root, with a gh that logs its arguments and prints the given HTML, or fails without any. */
+    /** Runs the script in the root, with a gh that logs its arguments and input, and prints the given HTML, or fails without any. */
     const run = (rendered: string | undefined, ...args: string[]) => {
         const { status, stdout, stderr } = spawnSync(
             process.execPath,
@@ -239,11 +258,11 @@ describe('the script, run through a symlink with a stub gh', () => {
         mkdirSync(join(root, 'bin'));
         writeFileSync(
             join(root, 'bin/gh'),
-            '#!/bin/sh\necho "$*" >> "$STUB_LOG"\n[ -n "$STUB_HTML" ] || exit 1\nprintf "%s" "$STUB_HTML"\n',
+            '#!/bin/sh\necho "$*" >> "$STUB_LOG"\ncat >> "$STUB_LOG.in"\n[ -n "$STUB_HTML" ] || exit 1\nprintf "%s" "$STUB_HTML"\n',
             { mode: 0o755 },
         );
         symlinkSync(join(import.meta.dirname, '../skills/review'), join(root, 'skill'));
-        writeFileSync(join(root, 'table.md'), `${TABLE}\n\n[table](table.md)\n`);
+        writeFileSync(join(root, 'table.md'), `${TABLE}\n\n[table](table.md#table)\n`);
         writeFileSync(join(root, 'broken.md'), '[a](gone.md)\n\n| 1 | 2 |\n\n[b](lost.md)\n');
     });
 
@@ -252,18 +271,20 @@ describe('the script, run through a symlink with a stub gh', () => {
     });
 
     it('exits 0 without problems, and counts what it checked', () => {
-        expect(run(html(2), '--repo', 'o/r', 'table.md')).toEqual({
+        expect(run(`<h1>Table</h1>${html(2)}`, '--repo', 'o/r', 'table.md')).toEqual({
             status: 0,
             stdout: 'Checked 1 files, 1 tables, 1 relative links. Problems found: 0.\n',
             stderr: '',
         });
-        expect(requests()).toEqual([expect.stringMatching(/^api markdown -f mode=gfm -f context=o\/r -F text=@/)]);
+        // One request serves the table and the anchor, which sit in the same file.
+        expect(readFileSync(join(root, 'gh.log.in'), 'utf8')).toBe(readFileSync(join(root, 'table.md'), 'utf8'));
+        expect(requests()).toEqual([expect.stringMatching(/^api markdown -f mode=gfm -f context=o\/r -F text=@-$/)]);
     });
 
     it('exits 1 with a line per problem, by line, and passes the host on', () => {
         const args = ['--repo', 'o/r', '--root', root, '--hostname', 'git.example.com', '--', 'broken.md', 'table.md'];
 
-        expect(run(html(3), ...args)).toEqual({
+        expect(run(`<h1>Table</h1>${html(3)}`, ...args)).toEqual({
             status: 1,
             stdout: [
                 'broken.md:1: link gone.md points at a file that does not exist',
