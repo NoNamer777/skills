@@ -13,6 +13,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `improve-skills` reads the part of a session that a compaction replaced from the session's transcript, when your agent keeps one.
 - `record-lessons` proposes rewording a lesson that comes back in a case its wording left out, and `address-comments` does the same. A re-review by `review` counts that rewording as addressing the point that taught it, and gives its reviewer the lesson format when a commit changes a lesson, not only when it adds one.
 - `record-lessons` says that the fallback file can hold personal lessons beside a committed `docs/agents/lessons.md`, so both get read. `implement` starts its plan only once it has looked for each lessons file.
+- `implement` asks its open questions before it presents the plan or the drafts, so approval is the only thing left to answer. It asks about each decision an issue leaves open, even when the repository's docs suggest one answer, and which open issue a request belongs to. When you pick one, it asks about that issue's open decisions too.
+- `implement` plans the changes the work needs outside the repository, and says who makes each. It asks before it makes one the plan does not assign to it. On an issue that needs no change to the repository, it makes the planned ones too, still drafts each comment and new issue for your approval, and posts the closing comment and closes the issue once you confirm your steps. It lists the steps left to you, and leaves the test plan items and acceptance criteria that depend on them unticked, and the issue open, until you confirm them.
+- `implement` names in its report each lesson it changed, not only those it added.
+- `implement` stops to ask when the change has to depart from the approved plan in its approach or its criteria, and names smaller departures with the drafts.
+- `implement` titles the desktop app's session after the issue alone until the branch exists, so the title never names another branch. The slug it then adds leaves out the issue's number or key, and takes a few words from the issue's title when nothing else is left.
 
 ## [3.2.4] - 2026-12-22
 
