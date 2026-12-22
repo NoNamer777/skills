@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `improve-skills` proposes how the pull requests ship when it presents the triage of the inbox, and asks you to approve that with the verdicts.
+
 ## [3.2.3] - 2026-12-11
 
 ### Changed
