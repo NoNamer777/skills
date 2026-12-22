@@ -9,17 +9,18 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - When a skill's text acts on part of a command's output, such as naming the merges a log prints, run the command on a real case and check that its flags keep that part, since a flag such as `--no-merges` can drop it without an error. NoNamer777/skills#153
 - Never search for a bare issue or pull request number, since it matches any text holding those digits: read a GitHub issue's cross-references from its timeline, and search text for `#<number>`. NoNamer777/skills#153
 - When a rule rules out a form, update each example of it, in the rule's own sentence and in templates, since an agent copies the example rather than the rule beside it. NoNamer777/skills#155
-- When two skills state the same rule, such as `review`'s clean-up and `clean-up` step 3, copy every sentence and command the rule relies on into both, and change them together, since an agent running one skill does not read the other. NoNamer777/skills#157, NoNamer777/skills#169, NoNamer777/skills#173
+- When two skills state the same rule, such as `review`'s clean-up and `clean-up` step 3, copy every sentence and command the rule relies on into both, and change them together, since an agent running one skill does not read the other. NoNamer777/skills#157, NoNamer777/skills#169, NoNamer777/skills#173, NoNamer777/skills#206
 - When a rule has a later run read a record, such as the head a round checked, check each step that removes or skips that record, since a removal written for another case drops it without an error. NoNamer777/skills#157
 - When a skill reads a command's failure as an answer, such as a missing file, first rule out its other causes, such as a ref that does not resolve, since both can exit with the same code. NoNamer777/skills#166, NoNamer777/skills#173
 - When a skill's step calls a host tool, such as the Claude desktop app's `change_directory`, read the tool's description for when it takes effect, and have the step wait for that point before it relies on the change, since a tool that acts only when the turn ends leaves the rest of the turn where it was. NoNamer777/skills#171
 - When a skill gives one template for files with different readers, such as a repository lessons file and a personal one, check that each sentence holds in every file it opens, and limit the ones that do not, since an agent copies a template whole. NoNamer777/skills#178
 - Define each placeholder a rule decides by, such as `<owner>`, and say what holds when it has no value, as in a repository with no remote, since an agent left to guess fills it differently on each run. NoNamer777/skills#178, NoNamer777/skills#204
 - When a skill takes more than one kind of input, such as a GitHub issue or a tracker key, word each new action for every kind, or give each kind its own path, since an action worded for one has no command for the other. NoNamer777/skills#179
+- When a skill's step gives work to a sub agent, put the assignment in what that sub agent reads, such as its brief, since a rule only the main agent reads leaves the work undone without an error. NoNamer777/skills#206
 
 ## Changelog
 
-- Name every behavior a commit adds or changes in its changelog entry and the description, a skipped step included, since readers learn a release from its entries. NoNamer777/skills#179, NoNamer777/skills#180, NoNamer777/skills#181
+- Name every behavior a commit adds or changes in its changelog entry and the description, a skipped step included, since readers learn a release from its entries. NoNamer777/skills#179, NoNamer777/skills#180, NoNamer777/skills#181, NoNamer777/skills#206
 
 ## Security
 
