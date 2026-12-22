@@ -15,6 +15,8 @@ import { parseArgs } from 'node:util';
 export interface Problem {
     line: number;
     message: string;
+    /** Set when the script could not compare something, rather than found it wrong. */
+    unchecked?: true;
 }
 
 export interface SourceTable {
@@ -175,6 +177,7 @@ export function checkTables(tables: SourceTable[], html: string): Problem[] {
         problems.push({
             line: expected[0]?.line ?? 1,
             message: `GitHub renders ${String(rendered.length)} tables and the source holds ${String(expected.length)}: compare them by hand`,
+            unchecked: true,
         });
         return problems;
     }
@@ -356,38 +359,52 @@ function main(): number {
     let tables = 0;
     let links = 0;
     let problems = 0;
+    let unchecked = 0;
 
     for (const file of positionals) {
-        const path = realpathSync.native(resolve(root, file));
-        const text = readFileSync(path, 'utf8');
-        const { tables: found, strayRows } = sourceTables(text);
-        const targets = relativeLinks(text);
-        const results = found.length === 0 ? [] : checkTables(found, html(path));
+        const results: Problem[] = [];
 
-        for (const line of strayRows) {
-            results.push({
-                line,
-                message: 'row belongs to no table: look for a blank line or a broken separator above it',
-            });
-        }
-        for (const { line, target } of targets) {
-            const message = checkLink(root, file, target, html);
+        try {
+            const path = realpathSync.native(resolve(root, file));
+            const text = readFileSync(path, 'utf8');
+            const { tables: found, strayRows } = sourceTables(text);
+            const targets = relativeLinks(text);
+            tables += found.length;
+            links += targets.length;
 
-            if (message !== undefined) {
-                results.push({ line, message });
+            for (const line of strayRows) {
+                results.push({
+                    line,
+                    message: 'row belongs to no table: look for a blank line or a broken separator above it',
+                });
             }
+            if (found.length > 0) {
+                results.push(...checkTables(found, html(path)));
+            }
+            for (const { line, target } of targets) {
+                const message = checkLink(root, file, target, html);
+
+                if (message !== undefined) {
+                    results.push({ line, message });
+                }
+            }
+        } catch (error) {
+            results.push({ line: 1, message: `check stopped: ${describe(error)}`, unchecked: true });
         }
         for (const { line, message } of results.sort((a, b) => a.line - b.line)) {
             console.log(`${file}:${String(line)}: ${message}`);
         }
-        tables += found.length;
-        links += targets.length;
-        problems += results.length;
+        problems += results.filter((result) => result.unchecked === undefined).length;
+        unchecked += results.some((result) => result.unchecked) ? 1 : 0;
     }
     console.log(
-        `Checked ${String(positionals.length)} files, ${String(tables)} tables, ${String(links)} relative links. Problems found: ${String(problems)}.`,
+        `Checked ${String(positionals.length)} files, ${String(tables)} tables, ${String(links)} relative links. Problems found: ${String(problems)}. Files to check by hand: ${String(unchecked)}.`,
     );
-    return problems === 0 ? 0 : 1;
+    return unchecked > 0 ? 2 : problems > 0 ? 1 : 0;
+}
+
+function describe(error: unknown): string {
+    return (error instanceof Error ? error.message : String(error)).trim().replace(/\s*\n\s*/g, ' ');
 }
 
 // A skill is often installed through a symlink, so compare real paths. import.meta.main is not true on
@@ -396,7 +413,7 @@ if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === import.me
     try {
         process.exitCode = main();
     } catch (error) {
-        console.error(error instanceof Error ? error.message : error);
+        console.error(describe(error));
         process.exitCode = 2;
     }
 }

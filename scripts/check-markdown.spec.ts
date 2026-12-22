@@ -119,7 +119,11 @@ describe('checkTables', () => {
 
     it('fails when GitHub renders another number of tables or rows', () => {
         expect(check(`\n${TABLE}`, html())).toMatchObject([
-            { line: 2, message: expect.stringContaining('renders 0 tables') as string },
+            {
+                line: 2,
+                message: expect.stringContaining('renders 0 tables') as string,
+                unchecked: true,
+            },
         ]);
         expect(check(TABLE, html(4))).toMatchObject([
             { line: 1, message: expect.stringContaining('renders 4 rows') as string },
@@ -291,7 +295,7 @@ describe('the script, run through a symlink with a stub gh', () => {
     it('exits 0 without problems, and counts what it checked', () => {
         expect(run(`<h1>Table</h1>${html(2)}`, '--repo', 'o/r', 'table.md')).toEqual({
             status: 0,
-            stdout: 'Checked 1 files, 1 tables, 1 relative links. Problems found: 0.\n',
+            stdout: 'Checked 1 files, 1 tables, 1 relative links. Problems found: 0. Files to check by hand: 0.\n',
             stderr: '',
         });
         // One request serves the table and the anchor, which sit in the same file.
@@ -309,21 +313,42 @@ describe('the script, run through a symlink with a stub gh', () => {
                 'broken.md:3: row belongs to no table: look for a blank line or a broken separator above it',
                 'broken.md:5: link lost.md points at a file that does not exist',
                 'table.md:1: GitHub renders 3 rows of this table and the source holds 2, the header included',
-                'Checked 2 files, 1 tables, 3 relative links. Problems found: 4.\n',
+                'Checked 2 files, 1 tables, 3 relative links. Problems found: 4. Files to check by hand: 0.\n',
             ].join('\n'),
             stderr: '',
         });
         expect(requests()).toEqual([expect.stringContaining('--hostname git.example.com')]);
     });
 
-    it('exits 2 without files or when the render fails', () => {
-        expect(run(html(2), '--repo', 'o/r')).toMatchObject({
+    it('exits 2 without files, or with an option it does not know', () => {
+        const usage = expect.stringMatching(/^Usage/) as string;
+
+        expect(run(html(2), '--repo', 'o/r')).toEqual({ status: 2, stdout: '', stderr: usage });
+        expect(run(html(2), '--repo', 'o/r', '--rot', '.', 'table.md')).toMatchObject({
             status: 2,
-            stderr: expect.stringMatching(/^Usage/) as string,
+            stderr: expect.stringContaining("'--rot'") as string,
         });
-        expect(run(undefined, '--repo', 'o/r', 'table.md')).toMatchObject({
-            status: 2,
-            stderr: expect.stringContaining('gh api markdown') as string,
-        });
+    });
+
+    it('exits 2 when it could not check a file, and still checks the others', () => {
+        const { status, stdout } = run(html(2), '--repo', 'o/r', 'deleted.md', 'broken.md');
+
+        expect(status).toBe(2);
+        expect(stdout).toMatch(/^deleted\.md:1: check stopped: ENOENT/);
+        expect(stdout).toContain('broken.md:1: link gone.md');
+        expect(stdout).toContain('Problems found: 3. Files to check by hand: 1.');
+    });
+
+    it.each([
+        ['the render fails', undefined, 'check stopped: Command failed: gh api markdown'],
+        ['GitHub renders another number of tables', '<h1>Table</h1>', 'compare them by hand'],
+    ])('exits 2 when %s', (_, rendered, message) => {
+        const { status, stdout } = run(rendered, '--repo', 'o/r', 'table.md');
+
+        expect(status).toBe(2);
+        expect(stdout).toContain(
+            `table.md:1: ${rendered === undefined ? '' : 'GitHub renders 0 tables and the source holds 1: '}${message}`,
+        );
+        expect(stdout).toContain('Problems found: 0. Files to check by hand: 1.');
     });
 });
