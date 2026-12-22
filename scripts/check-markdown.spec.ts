@@ -320,6 +320,11 @@ describe('the script, run through a symlink with a stub gh', () => {
         expect(requests()).toEqual([expect.stringContaining('--hostname git.example.com')]);
     });
 
+    it('renders without a repository to name', () => {
+        expect(run(`<h1>Table</h1>${html(2)}`, 'table.md')).toMatchObject({ status: 0 });
+        expect(requests()).toEqual(['api markdown -f mode=gfm -F text=@-']);
+    });
+
     it('exits 2 without files, or with an option it does not know', () => {
         const usage = expect.stringMatching(/^Usage/) as string;
 

@@ -2,7 +2,7 @@
  * Checks changed Markdown files the way GitHub shows them: each source table must render as a table with the same rows
  * and cells, and each relative link must point at a file, and a heading, that exists. Prints one line per problem.
  *
- * Usage: node check-markdown.ts --repo <owner>/<repo> [--root <checkout>] [--hostname <host>] <file>...
+ * Usage: node check-markdown.ts [--repo <owner>/<repo>] [--root <checkout>] [--hostname <host>] <file>...
  *
  * Runs on Node.js 22.18 or later, which strips the types, and renders through `gh api markdown`. Exits 1 when it finds a
  * problem, and 2 when it cannot check.
@@ -318,7 +318,8 @@ export function checkLink(
 }
 
 /** Returns a function that renders a file through GitHub, once per file, since each render costs a request. */
-function renderer(repo: string, hostname: string | undefined): (path: string) => string {
+function renderer(repo: string | undefined, hostname: string | undefined): (path: string) => string {
+    const context = repo === undefined ? [] : ['-f', `context=${repo}`];
     const host = hostname === undefined ? [] : ['--hostname', hostname];
     const rendered = new Map<string, string>();
 
@@ -328,15 +329,11 @@ function renderer(repo: string, hostname: string | undefined): (path: string) =>
         if (known !== undefined) {
             return known;
         }
-        const html = execFileSync(
-            'gh',
-            ['api', 'markdown', ...host, '-f', 'mode=gfm', '-f', `context=${repo}`, '-F', 'text=@-'],
-            {
-                encoding: 'utf8',
-                input: renderInput(readFileSync(path, 'utf8')),
-                maxBuffer: 64 * 1024 * 1024,
-            },
-        );
+        const html = execFileSync('gh', ['api', 'markdown', ...host, '-f', 'mode=gfm', ...context, '-F', 'text=@-'], {
+            encoding: 'utf8',
+            input: renderInput(readFileSync(path, 'utf8')),
+            maxBuffer: 64 * 1024 * 1024,
+        });
         rendered.set(path, html);
         return html;
     };
@@ -349,9 +346,9 @@ function main(): number {
     });
     const { repo, root = process.cwd(), hostname } = values;
 
-    if (repo === undefined || positionals.length === 0) {
+    if (positionals.length === 0) {
         console.error(
-            'Usage: node check-markdown.ts --repo <owner>/<repo> [--root <checkout>] [--hostname <host>] <file>...',
+            'Usage: node check-markdown.ts [--repo <owner>/<repo>] [--root <checkout>] [--hostname <host>] <file>...',
         );
         return 2;
     }
