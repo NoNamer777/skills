@@ -14,7 +14,7 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - When a skill reads a command's failure as an answer, such as a missing file, first rule out its other causes, such as a ref that does not resolve, since both can exit with the same code. NoNamer777/skills#166, NoNamer777/skills#173
 - When a skill's step calls a host tool, such as the Claude desktop app's `change_directory`, read the tool's description for when it takes effect, and have the step wait for that point before it relies on the change, since a tool that acts only when the turn ends leaves the rest of the turn where it was. NoNamer777/skills#171
 - When a skill gives one template for files with different readers, such as a repository lessons file and a personal one, check that each sentence holds in every file it opens, and limit the ones that do not, since an agent copies a template whole. NoNamer777/skills#178
-- Define each placeholder a rule decides by, such as `<owner>`, and say what holds when it has no value, as in a repository with no remote, since an agent left to guess fills it differently on each run. NoNamer777/skills#178
+- Define each placeholder a rule decides by, such as `<owner>`, and say what holds when it has no value, as in a repository with no remote, since an agent left to guess fills it differently on each run. NoNamer777/skills#178, NoNamer777/skills#204
 - When a skill takes more than one kind of input, such as a GitHub issue or a tracker key, word each new action for every kind, or give each kind its own path, since an action worded for one has no command for the other. NoNamer777/skills#179
 
 ## Changelog
@@ -24,3 +24,4 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 ## Security
 
 - When a skill has an agent read an outside system with the user's credentials, have the user pick the identity, through the main agent when a sub agent reads, and quote no secret from what it reads, since only some log sources mask them. NoNamer777/skills#154
+- When a skill's command takes file names or other values from the change under review, put `--` before them, since a file named like an option, such as `--hostname=<host>.md`, is read as one. NoNamer777/skills#204
