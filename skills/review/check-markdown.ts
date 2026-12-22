@@ -351,7 +351,8 @@ async function main(): Promise<number> {
     return problems === 0 ? 0 : 1;
 }
 
-// A skill is often installed through a symlink, so compare real paths. import.meta.main needs a newer Node.js.
+// A skill is often installed through a symlink, so compare real paths. import.meta.main is not true on
+// every supported Node.js: 23.x and 24.0 lack it, and 24.2 reports false for a .ts file.
 if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === import.meta.filename) {
     try {
         process.exitCode = await main();

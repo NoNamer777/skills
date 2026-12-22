@@ -1,6 +1,7 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
     anchors,
@@ -179,5 +180,82 @@ describe('checkLink', () => {
 
     it('fails a link that differs in case, which only some file systems resolve', () => {
         expect(checkLink(root, 'docs/guide one.md', '../readme.md')).toMatch(/differs in case|does not exist/);
+    });
+});
+
+describe('the script, run through a symlink with a stub gh', () => {
+    let root: string;
+
+    /** Runs the script in the root, with a gh that logs its arguments and prints the given HTML, or fails without any. */
+    const run = (rendered: string | undefined, ...args: string[]) => {
+        const { status, stdout, stderr } = spawnSync(
+            process.execPath,
+            [join(root, 'skill/check-markdown.ts'), ...args],
+            {
+                cwd: root,
+                encoding: 'utf8',
+                env: {
+                    ...process.env,
+                    PATH: `${join(root, 'bin')}${delimiter}${process.env['PATH'] ?? ''}`,
+                    STUB_HTML: rendered,
+                    STUB_LOG: join(root, 'gh.log'),
+                },
+            },
+        );
+        return { status, stdout, stderr };
+    };
+    const requests = () => readFileSync(join(root, 'gh.log'), 'utf8').trim().split('\n');
+
+    beforeEach(() => {
+        root = mkdtempSync(join(tmpdir(), 'check-markdown-'));
+        mkdirSync(join(root, 'bin'));
+        writeFileSync(
+            join(root, 'bin/gh'),
+            '#!/bin/sh\necho "$*" >> "$STUB_LOG"\n[ -n "$STUB_HTML" ] || exit 1\nprintf "%s" "$STUB_HTML"\n',
+            { mode: 0o755 },
+        );
+        symlinkSync(join(import.meta.dirname, '../skills/review'), join(root, 'skill'));
+        writeFileSync(join(root, 'table.md'), `${TABLE}\n\n[table](table.md)\n`);
+        writeFileSync(join(root, 'broken.md'), '[a](gone.md)\n\n[b](lost.md)\n');
+    });
+
+    afterEach(() => {
+        rmSync(root, { recursive: true });
+    });
+
+    it('exits 0 without problems, and counts what it checked', () => {
+        expect(run(html(2), '--repo', 'o/r', 'table.md')).toEqual({
+            status: 0,
+            stdout: 'Checked 1 files, 1 tables, 1 relative links. Problems found: 0.\n',
+            stderr: '',
+        });
+        expect(requests()).toEqual([expect.stringMatching(/^api markdown -f mode=gfm -f context=o\/r -F text=@/)]);
+    });
+
+    it('exits 1 with a line per problem, by line, and passes the host on', () => {
+        const args = ['--repo', 'o/r', '--root', root, '--hostname', 'git.example.com', '--', 'broken.md', 'table.md'];
+
+        expect(run(html(3), ...args)).toEqual({
+            status: 1,
+            stdout: [
+                'broken.md:1: link gone.md points at a file that does not exist',
+                'broken.md:3: link lost.md points at a file that does not exist',
+                'table.md:1: GitHub renders 3 rows of this table and the source holds 2, the header included',
+                'Checked 2 files, 1 tables, 3 relative links. Problems found: 3.\n',
+            ].join('\n'),
+            stderr: '',
+        });
+        expect(requests()).toEqual([expect.stringContaining('--hostname git.example.com')]);
+    });
+
+    it('exits 2 without files or when the render fails', () => {
+        expect(run(html(2), '--repo', 'o/r')).toMatchObject({
+            status: 2,
+            stderr: expect.stringMatching(/^Usage/) as string,
+        });
+        expect(run(undefined, '--repo', 'o/r', 'table.md')).toMatchObject({
+            status: 2,
+            stderr: expect.stringContaining('gh api markdown') as string,
+        });
     });
 });
