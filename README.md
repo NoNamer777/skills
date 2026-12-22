@@ -37,7 +37,7 @@ Pick one per agent, because installing both loads every skill twice.
 
 | Path                              | Purpose                                                                   |
 |:----------------------------------|:--------------------------------------------------------------------------|
-| `skills/<name>/SKILL.md`          | One skill: its trigger and its instructions                               |
+| `skills/<name>/SKILL.md`          | One skill: its trigger and its instructions, beside any script it runs    |
 | `unreleased/<name>/SKILL.md`      | A skill held back from release, which no install reaches                  |
 | `.claude-plugin/plugin.json`      | Claude Code plugin manifest                                               |
 | `.claude-plugin/marketplace.json` | Marketplace that lists the plugin for `claude`                            |

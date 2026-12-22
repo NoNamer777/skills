@@ -1,0 +1,362 @@
+/**
+ * Checks changed Markdown files the way GitHub shows them: each source table must render as a table with the same rows
+ * and cells, and each relative link must point at a file, and a heading, that exists. Prints one line per problem.
+ *
+ * Usage: node check-markdown.ts --repo <owner>/<repo> [--root <checkout>] [--hostname <host>] <file>...
+ *
+ * Runs on Node.js 22.18 or later, which strips the types, and renders through `gh api markdown`. Exits 1 when it finds a
+ * problem, and 2 when it cannot check.
+ */
+import { execFile } from 'node:child_process';
+import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { dirname, join, relative, resolve, sep } from 'node:path';
+import { parseArgs, promisify } from 'node:util';
+
+export interface Problem {
+    line: number;
+    message: string;
+}
+
+export interface SourceTable {
+    /** The line of the header row, from 1. */
+    line: number;
+    /** The number of cells in the header, the separator, and each body row. Empty for a table written in HTML. */
+    header: number;
+    separator: number;
+    rows: { line: number; cells: number }[];
+    html: boolean;
+}
+
+export interface Link {
+    line: number;
+    target: string;
+}
+
+const FENCE = /^(\s*)(`{3,}|~{3,})(.*)$/;
+const SEPARATOR = /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$/;
+const LIST_ITEM = /^(\s*(?:[-*+]|\d{1,9}[.)])\s+)/;
+const OTHER_BLOCK = /^(#{1,6}\s|>|`{3,}|~{3,}|[-*+]\s|\d{1,9}[.)]\s|<[a-z!/])/i;
+const MARKDOWN = /\.(md|markdown)$/i;
+
+const blank = (text: string) => text.replace(/[^\n]/g, ' ');
+
+/** Blanks the fenced code blocks and HTML comments of a text, and keeps its line numbers. */
+export function maskBlocks(text: string): string {
+    let fence: string | undefined;
+    const lines = text.split(/\r?\n/).map((line) => {
+        const [, , marks = '', info = ''] = FENCE.exec(line.replace(/^(\s*>)+ ?/, '').replace(LIST_ITEM, '')) ?? [];
+
+        if (fence !== undefined) {
+            if (marks.startsWith(fence) && info.trim() === '') {
+                fence = undefined;
+            }
+            return '';
+        }
+        if (marks !== '' && !(marks.startsWith('`') && info.includes('`'))) {
+            fence = marks;
+            return '';
+        }
+        return line;
+    });
+    return lines.join('\n').replace(/<!--[\s\S]*?-->/g, blank);
+}
+
+/** Blanks the code spans of a text whose blocks are masked. */
+function maskSpans(text: string): string {
+    return text.replace(/(?<![`\\])(`+)(?!`)((?:(?!\n\s*\n)[\s\S])*?)(?<!`)\1(?!`)/g, blank);
+}
+
+/** Counts the cells of a table row. GitHub splits on each pipe without a backslash, those in code spans included. */
+export function countCells(row: string): number {
+    const inner = row
+        .trim()
+        .replace(/^\|/, '')
+        .replace(/(?<!\\)\|$/, '');
+    return inner.split(/(?<!\\)\|/).length;
+}
+
+/** Finds each table of a Markdown text, one GitHub does not render for its separator row included. */
+export function sourceTables(text: string): SourceTable[] {
+    const lines = maskBlocks(text).split('\n');
+    const tables: SourceTable[] = [];
+    let listIndent = 0;
+
+    const strip = (line: string) => line.replace(/^(\s*>)+ ?/, '');
+    const indent = (line: string) => line.length - line.trimStart().length;
+
+    for (let index = 0; index < lines.length; index += 1) {
+        const line = strip(lines[index] ?? '');
+        const [marker] = LIST_ITEM.exec(line) ?? [];
+
+        if (marker !== undefined) {
+            listIndent = marker.length;
+        } else if (line.trim() !== '' && indent(line) === 0) {
+            listIndent = 0;
+        }
+        const htmlTables = maskSpans(line).match(/<table\b/gi) ?? [];
+        tables.push(...htmlTables.map(() => ({ line: index + 1, header: 0, separator: 0, rows: [], html: true })));
+        const header = marker === undefined ? line : line.slice(marker.length);
+        const separator = strip(lines[index + 1] ?? '');
+
+        if (
+            header.trim() === '' ||
+            (marker === undefined && indent(header) - listIndent >= 4) ||
+            !separator.includes('|') ||
+            !SEPARATOR.test(separator.trim())
+        ) {
+            continue;
+        }
+        const table: SourceTable = {
+            line: index + 1,
+            header: countCells(header),
+            separator: countCells(separator),
+            rows: [],
+            html: false,
+        };
+        const quoted = /^\s*>/.test(lines[index] ?? '');
+        index += 1;
+
+        while (index + 1 < lines.length) {
+            const raw = lines[index + 1] ?? '';
+            const row = strip(raw).trim();
+
+            if (row === '' || OTHER_BLOCK.test(row) || /^\s*>/.test(raw) !== quoted) {
+                break;
+            }
+            index += 1;
+            table.rows.push({ line: index + 1, cells: countCells(row) });
+        }
+        tables.push(table);
+    }
+    return tables;
+}
+
+/** Returns the number of rows, the header included, of each table in the HTML GitHub renders. */
+export function renderedTables(html: string): number[] {
+    return [...html.matchAll(/<table role="table">([\s\S]*?)<\/table>/g)].map(
+        ([, body = '']) => [...body.matchAll(/<tr\b/g)].length,
+    );
+}
+
+/** Compares the tables of a Markdown text with the HTML GitHub renders for it. */
+export function checkTables(text: string, html: string): Problem[] {
+    const problems: Problem[] = [];
+    const expected: SourceTable[] = [];
+
+    for (const table of sourceTables(text)) {
+        if (table.header === table.separator) {
+            expected.push(table);
+        } else {
+            problems.push({
+                line: table.line,
+                message: `table does not render: its header has ${String(table.header)} cells and its separator row ${String(table.separator)}`,
+            });
+            continue;
+        }
+        for (const row of table.html ? [] : table.rows) {
+            if (row.cells !== table.header) {
+                problems.push({
+                    line: row.line,
+                    message: `table row has ${String(row.cells)} cells and its header ${String(table.header)}: GitHub drops or pads the difference (write a pipe inside a cell as \\|)`,
+                });
+            }
+        }
+    }
+    const rendered = renderedTables(html);
+
+    if (rendered.length !== expected.length) {
+        problems.push({
+            line: expected[0]?.line ?? 1,
+            message: `GitHub renders ${String(rendered.length)} tables and the source holds ${String(expected.length)}: compare them by hand`,
+        });
+        return problems;
+    }
+    expected.forEach((table, index) => {
+        const rows = rendered[index] ?? 0;
+
+        if (!table.html && rows !== table.rows.length + 1) {
+            problems.push({
+                line: table.line,
+                message: `GitHub renders ${String(rows)} rows of this table and the source holds ${String(table.rows.length + 1)}, the header included`,
+            });
+        }
+    });
+    return problems;
+}
+
+/** Returns the anchors GitHub gives the headings of a Markdown text, and those its HTML sets. */
+export function anchors(text: string): Set<string> {
+    const body = maskBlocks(text.replace(/^---\r?\n[\s\S]*?\r?\n---(?=\r?\n|$)/, blank));
+    const found = new Set<string>();
+    const lines = body.split('\n').map((line) => line.replace(/^(\s*>)+ ?/, ''));
+
+    lines.forEach((line, index) => {
+        const [, atx] = /^ {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/.exec(line) ?? [];
+        const setext =
+            /^ {0,3}(=+|-+)\s*$/.test(lines[index + 1] ?? '') && line.trim() !== '' && !OTHER_BLOCK.test(line.trim());
+        const heading = atx ?? (setext ? line.trim() : undefined);
+
+        if (heading === undefined) {
+            return;
+        }
+        const slug = slugify(heading);
+        let unique = slug;
+
+        for (let count = 1; found.has(unique); count += 1) {
+            unique = `${slug}-${String(count)}`;
+        }
+        found.add(unique);
+    });
+    for (const [, id = ''] of maskSpans(body).matchAll(/<[a-z][^>]*?\s(?:id|name)="([^"]+)"/gi)) {
+        found.add(id);
+    }
+    return found;
+}
+
+/** Turns the Markdown of a heading into GitHub's slug. */
+export function slugify(heading: string): string {
+    // Split on code spans, whose text GitHub keeps as it is.
+    const text = heading
+        .split(/(`+[^`]+`+)/)
+        .map((part) =>
+            part.startsWith('`')
+                ? part.replace(/^`+|`+$/g, '')
+                : part
+                      .replace(/!\[[^\]]*\](\([^)]*\)|\[[^\]]*\])/g, '')
+                      .replace(/<\/?[a-z][^>]*>/gi, '')
+                      .replace(/&[a-z]+;/gi, '')
+                      .replace(/(?<![\p{L}\p{N}_\\])_+(?=\S)|(?<=\S)_+(?![\p{L}\p{N}_])/gu, ''),
+        )
+        .join('')
+        .replace(/\[([^\]]*)\](\([^)]*\)|\[[^\]]*\])/g, '$1');
+    return text
+        .trim()
+        .toLowerCase()
+        .replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, '')
+        .replace(/ /g, '-');
+}
+
+/** Finds the links of a Markdown text that point inside the repository. */
+export function relativeLinks(text: string): Link[] {
+    const body = maskSpans(maskBlocks(text));
+    const patterns = [
+        /\]\(\s*(<[^>\n]*>|[^\s()<]+(?:\([^\s()]*\)[^\s()]*)*)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g,
+        /^ {0,3}\[[^\]^][^\]]*\]:\s*(<[^>\n]*>|\S+)/gm,
+        /<(?:a|img)\b[^>]*?\s(?:href|src)="([^"]+)"/gi,
+    ];
+    return patterns
+        .flatMap((pattern) =>
+            [...body.matchAll(pattern)].map((match) => ({
+                line: body.slice(0, match.index + match[0].length).split('\n').length,
+                target: (match[1] ?? '').replace(/^<|>$/g, ''),
+            })),
+        )
+        .filter(({ target }) => target !== '' && !/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(target))
+        .sort((a, b) => a.line - b.line);
+}
+
+/** Returns the problem with a relative link in the given file, or undefined when it resolves. */
+export function checkLink(root: string, file: string, target: string): string | undefined {
+    const [address = '', fragment = ''] = target.split('#', 2);
+    let path: string;
+    let anchor: string;
+
+    try {
+        path = decodeURIComponent(address.replace(/\?.*$/, ''));
+        anchor = decodeURIComponent(fragment);
+    } catch {
+        return `link ${target} is not a valid URL`;
+    }
+    const base = realpathSync.native(root);
+    const full =
+        path === ''
+            ? resolve(base, file)
+            : path.startsWith('/')
+              ? join(base, path)
+              : resolve(base, dirname(file), path);
+    let real: string;
+
+    try {
+        real = realpathSync.native(full);
+    } catch {
+        return `link ${target} points at a file that does not exist`;
+    }
+    // A file system that ignores case finds a file GitHub does not. A symlink resolves elsewhere, so it is left alone.
+    if (real !== full && real.toLowerCase() === full.replace(/[\\/]$/, '').toLowerCase()) {
+        const written = full.replace(/[\\/]$/, '');
+
+        if (real !== written) {
+            return `link ${target} differs in case from ${relative(base, real).split(sep).join('/')}`;
+        }
+    }
+    if (anchor === '' || !statSync(real).isFile() || !MARKDOWN.test(real)) {
+        return undefined;
+    }
+    return anchor === 'top' || anchors(readFileSync(real, 'utf8')).has(anchor)
+        ? undefined
+        : `link ${target} points at a heading that does not exist`;
+}
+
+async function render(path: string, repo: string, hostname: string | undefined): Promise<string> {
+    const host = hostname === undefined ? [] : ['--hostname', hostname];
+    const { stdout } = await promisify(execFile)(
+        'gh',
+        ['api', 'markdown', ...host, '-f', 'mode=gfm', '-f', `context=${repo}`, '-F', `text=@${path}`],
+        { maxBuffer: 64 * 1024 * 1024 },
+    );
+    return stdout;
+}
+
+async function main(): Promise<number> {
+    const { values, positionals } = parseArgs({
+        allowPositionals: true,
+        options: { repo: { type: 'string' }, root: { type: 'string' }, hostname: { type: 'string' } },
+    });
+    const { repo, root = process.cwd(), hostname } = values;
+
+    if (repo === undefined || positionals.length === 0) {
+        console.error(
+            'Usage: node check-markdown.ts --repo <owner>/<repo> [--root <checkout>] [--hostname <host>] <file>...',
+        );
+        return 2;
+    }
+    let tables = 0;
+    let links = 0;
+    let problems = 0;
+
+    for (const file of positionals) {
+        const text = readFileSync(resolve(root, file), 'utf8');
+        const found = sourceTables(text);
+        const targets = relativeLinks(text);
+        // Only a file with a table needs the render, which costs a request.
+        const results = found.length === 0 ? [] : checkTables(text, await render(resolve(root, file), repo, hostname));
+
+        for (const { line, target } of targets) {
+            const message = checkLink(root, file, target);
+
+            if (message !== undefined) {
+                results.push({ line, message });
+            }
+        }
+        for (const { line, message } of results.sort((a, b) => a.line - b.line)) {
+            console.log(`${file}:${String(line)}: ${message}`);
+        }
+        tables += found.length;
+        links += targets.length;
+        problems += results.length;
+    }
+    console.log(
+        `Checked ${String(positionals.length)} files, ${String(tables)} tables, ${String(links)} relative links. Problems found: ${String(problems)}.`,
+    );
+    return problems === 0 ? 0 : 1;
+}
+
+// A skill is often installed through a symlink, so compare real paths. import.meta.main needs a newer Node.js.
+if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === import.meta.filename) {
+    try {
+        process.exitCode = await main();
+    } catch (error) {
+        console.error(error instanceof Error ? error.message : error);
+        process.exitCode = 2;
+    }
+}

@@ -10,6 +10,7 @@ Copy the **data** paragraph and the Commands section from `SKILL.md`, then each 
 
 - Target: `<pull request URL, or local changes>`
 - Checkout: `<path>`, at `<headRefOid>`; run every repository command inside it (`git -C <path>`, `cd <path> &&`), since your working directory starts in the session's folder
+- Skill folder: `<the folder that holds the review's SKILL.md and check-markdown.ts>`
 - Toolchain: `<invocation, such as mise exec node@<version> -->`
 - Tests: `<each test command, in the single-run form CI runs>`
 - Diff: `<the command that prints the diff under review>`
