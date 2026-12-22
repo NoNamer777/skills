@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- `improve-skills`, when applying the inbox, reads the open pull requests that change the same skills. It counts an entry one of them fixes as settled, proposes stacking on yours when the edits overlap, and looks again before it cuts the first branch.
+- `improve-skills`, when applying the inbox, reads the open pull requests that change the same skills. It counts an entry one of them fixes as settled. When edits overlap, it proposes stacking on the topmost of yours, asks which one when several qualify, and names the overlap with someone else's. It looks again before it cuts the first branch.
 - `improve-skills` recommends applying a correction you made after the choice it changes had merged, rather than rejecting it for undoing that choice.
 - `improve-skills` reads the part of a session that a compaction replaced from the session's transcript, when your agent keeps one.
 
