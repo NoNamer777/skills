@@ -4,7 +4,7 @@ Fill in each placeholder, and replace each "Copy" line with the text it names, w
 
 ## Rules (measurement)
 
-Copy the **data** paragraph and the Commands section from `SKILL.md`, then each section of `references/brief-rules.md`, or for a lone measurement sub agent only the sections marked "measurement".
+Copy the **data** paragraph and the Commands section from `SKILL.md`, then each section of `references/brief-rules.md`, or for a lone measurement sub agent only the sections marked "measurement", each heading one level lower. The command in `references/delegation.md` does this.
 
 ## Target (measurement)
 

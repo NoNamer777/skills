@@ -25,6 +25,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `address-comments` holds an item whose question your approval leaves unanswered, acts on the rest, and asks again in its report. When two claims in the description disagree, it asks which one is right rather than guess.
 - `address-comments` drafts the commit message and description edit for a lesson when you still have to pick its file. It counts a self-review summary that only reports earlier outcomes as no item of its own.
 - `address-comments` and `record-lessons` propose no lesson for a rule the repository's own documents already state.
+- `review` builds the brief file with one command that copies its rule sections, on macOS and Linux alike, with their headings under the brief's Rules.
+- `review` counts a source as reachable only once the tool that will read it returns its text, reads PDFs without poppler on macOS, and looks for another primary source, or asks you for the passage, when a page refuses automated reads.
+- `review` keeps your own browser for pages that need your sign-in, and opens other pages in the browser your environment makes the default.
 
 ## [3.2.3] - 2026-12-11
 
