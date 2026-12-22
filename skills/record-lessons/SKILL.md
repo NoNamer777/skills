@@ -33,7 +33,7 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 
 ## Proposing a lesson
 
-A correction teaches a lesson only when no written rule covers it yet. One that restates a rule of the agent instructions in effect, or of the guides they point to, is a **missed rule**: name that rule instead. One that corrects a rule a skill states, such as when to open a pull request as a draft, is friction of that skill: name it for `/improve-skills`.
+A correction teaches a lesson only when no written rule covers it yet. One that restates a rule of the agent instructions in effect, of the guides they point to, or of the repository's own documents other than its lessons is a **missed rule**: name that rule instead. One that corrects a rule a skill states, such as when to open a pull request as a draft, is friction of that skill: name it for `/improve-skills`.
 
 Before proposing, read the lessons: a rule a lesson already holds adds a source to that bullet rather than a new one. Propose each lesson as a draft, with its area heading and the file it goes in, the first that fits. Run each option's check before you name its file.
 
