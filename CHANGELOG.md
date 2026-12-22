@@ -35,6 +35,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `review` reads open pull requests that change files directly in the same or the parent folder too, and names each one that repeats a claim the review found false. It traces a claim about a program's behavior through its callers, and checks a claim that something is absent or common against the whole set it names.
 - `review` launches the measurement sub agent only for what needs an install, a build, a server, or a browser, with or without CI. The reviewers take the quick measurements, the commands of the description's test plan included, and the main agent runs the quick checks that have no CI result. Before either runs code from a fork or an outside author, the review asks you. It maps checks that a repository setting defines, such as code scanning, again when that setting changes.
 - `review` treats lessons about reviewing as guidance for the review, never as a standard for the change, on your own pull requests too.
+- `review` shows the comments it left out inside the draft, in full and under a heading of their own, and takes an approval that leaves one out as declining it. It keeps every Nit on your own pull request unless something is Blocking, and drafts a comment on an older problem when the fix stays within the changed lines or the linked issue asks for it.
+- `review` combines several fixes of one line instead of posting suggestions that undo each other, fits a suggestion to an aligned table, and links files through a commit, so links survive the branch. It checks each effect a comment claims for its fix, and the evidence behind a conclusion it words.
 
 ## [3.2.3] - 2026-12-11
 
