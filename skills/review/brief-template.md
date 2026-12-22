@@ -13,6 +13,7 @@ Copy the **data** paragraph and the Commands section from `SKILL.md`, then each 
 - Skill folder: `<the folder that holds the review's SKILL.md and check-markdown.ts>`
 - Toolchain: `<invocation, such as mise exec node@<version> -->`
 - Tests: `<each test command, in the single-run form CI runs>`
+- Measurements: `<who takes them: the reviewers, each for its own area in its own scratch directory, with the one area that runs the test plan's commands; the measurement sub agent; or nobody, when the user declined to run the author's code>`
 - Diff: `<the command that prints the diff under review>`
 - Stack: `<each other pull request, by headRefOid, with the command that prints its diff, or none>`
 - Build: `<the build's path, the commit it was built from, and the command that copies it, once the checks sub agent returns>`

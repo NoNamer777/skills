@@ -32,7 +32,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `review` rates a false statement as a Suggestion when the text beside it is right, and a conclusion its evidence does not support as one until it is shown false. It re-levels an unvoted finding the level table rates otherwise, and lists each change so you can restore the level.
 - `review` settles a non-blocking Question itself when one read answers it, asks you a blocking Question only your own records can answer rather than vote on it, and lowers a blocking Question that one of three voters refutes.
 - `review` reads open pull requests that change files in the same or the parent folder too, traces a claim about a program's behavior through its callers, and checks a claim that something is absent or common against the whole set it names.
-- `review` launches the measurement sub agent only for what needs an install, a build, a server, or a browser, with or without CI, and leaves quick commands to the reviewer. It maps checks that a repository setting defines, such as code scanning, again when that setting changes.
+- `review` launches the measurement sub agent only for what needs an install, a build, a server, or a browser, with or without CI. The reviewers take the quick measurements, the commands of the description's test plan included, and the main agent runs the quick checks that have no CI result. Before either runs code from a fork or an outside author, the review asks you. It maps checks that a repository setting defines, such as code scanning, again when that setting changes.
 - `review` treats lessons about reviewing as guidance for the review, never as a standard for the change, on your own pull requests too.
 
 ## [3.2.3] - 2026-12-11
