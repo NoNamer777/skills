@@ -15,8 +15,8 @@ Done when every `applied` entry points at an open pull request.
 Bring the default branch up to date, and read each skill that has an open entry as it is there. Then list the open pull requests (`gh pr list --state open --limit 100 --json number,url,author,headRefName,headRefOid,baseRefName,files`). Fetch the head of each one that changes such a skill (`git fetch origin pull/<number>/head`), and read the skill there too, since it may already fix an entry or rewrite the text an edit builds on. For each open entry, decide:
 
 - **Apply**: the skill still causes the friction. Write the concrete edit: the section and the rule as the skill will state it.
-- **Settled**: the default branch, or one of those open pull requests, already fixes it, in a change made after the entry's `Seen` commit or version. Name the pull request that fixed it.
-- **Reject**: the change would not help, would cost more than it saves, or would undo a choice made on purpose by a change after the entry's `Seen` commit or version. Give the reason, and for an undone choice, name that change and what the entry asked for. When the entry's `Seen` date falls after that change merged, and its evidence is a correction from the user, recommend Apply instead, and name the choice it changes.
+- **Settled**: the default branch already fixes it, in a change made after the entry's latest `Seen` commit or version, or one of those open pull requests fixes it, whenever it made that change. Name the pull request that fixed it.
+- **Reject**: the change would not help, would cost more than it saves, or would undo a choice made on purpose by a change after the entry's latest `Seen` commit or version. Give the reason, and for an undone choice, name that change and what the entry asked for. When the entry's latest `Seen` date falls after that change merged, and its evidence is a correction from the user, recommend Apply instead, and name the choice it changes.
 
 Recommend one of these three for every open entry.
 
