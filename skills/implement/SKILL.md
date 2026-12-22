@@ -45,7 +45,7 @@ Create the branch or worktree as the instructions in effect say; by default, a `
 
 Count logic wherever it lives, docs pages and templates included, and give each branch and edge case of new logic a test. Move logic no test can reach into a module a test can reach, and check it against every input the data's type or its producer allows, not only today's data. Prove each new test: remove or mutate the code it covers once, see the test fail, and restore the code. For a condition, break each operand separately.
 
-When the change cannot follow the approved plan, and the departure changes the approach or an acceptance criterion, stop and ask before going on. Note any other departure with its reason, for the drafts in step 6.
+When the change cannot follow the approved plan, and the departure changes the approach or an acceptance criterion, stop and ask before going on. Do the same before you make a change outside the repository that the plan does not assign to you. Note any other departure with its reason, for the drafts in step 6.
 
 Done when every check passes, those by hand included, or each failure also fails on the default branch and you can show it. A check that runs zero projects or tests has failed.
 
