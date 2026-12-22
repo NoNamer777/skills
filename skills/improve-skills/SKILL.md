@@ -32,7 +32,7 @@ Leave out the names, links, and content of work the session handled: the evidenc
 
 ## The span
 
-A run covers the **span**: the part of the session since the last recording run in it, or since its start when none ran. Find that run in the conversation, or, after a compaction, by the inbox entries whose `Seen` lines carry this session. A compaction summary inside the span stands in for what it replaced: walk it like the rest, and say in the report which part of the span only a summary covered, since its details are lost.
+A run covers the **span**: the part of the session since the last recording run in it, or since its start when none ran. Find that run in the conversation, or, after a compaction, by the inbox entries whose `Seen` lines carry this session. When a compaction falls inside the span, read what it replaced from the session's transcript, when your agent keeps one. Only without a transcript does the summary stand in for it: walk it like the rest, and say in the report which part of the span only a summary covered, since its details are lost.
 
 ## 1. Find the skills
 
