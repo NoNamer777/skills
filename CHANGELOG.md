@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `review` builds the brief file with one command that copies its rule sections, on macOS and Linux alike, with their headings under the brief's Rules.
 - `review` counts a source as reachable only once the tool that will read it returns its text, reads PDFs without poppler on macOS, and looks for another primary source, or asks you for the passage, when a page refuses automated reads.
 - `review` keeps your own browser for pages that need your sign-in, and opens other pages in the browser your environment makes the default.
+- `review` ships `check-markdown.ts`, which renders changed Markdown through GitHub to check that each Markdown table keeps all its rows, and checks that each row has as many cells as its header and that relative links point at files and headings that exist. It needs Node.js 22.18 or later, and the review checks by hand without it.
 
 ## [3.2.3] - 2026-12-11
 

@@ -1,5 +1,5 @@
 {
-    "include": ["scripts/**/*.ts", "*.config.ts"],
+    "include": ["scripts/**/*.ts", "skills/**/*.ts", "*.config.ts"],
     "compilerOptions": {
         "allowImportingTsExtensions": true,
         "allowUnreachableCode": false,

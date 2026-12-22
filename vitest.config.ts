@@ -4,7 +4,7 @@ export default defineConfig({
     test: {
         coverage: {
             enabled: true,
-            include: ['scripts/**/*.ts'],
+            include: ['scripts/**/*.ts', 'skills/**/*.ts'],
             provider: 'v8',
             reporter: ['text-summary', 'html'],
             reportOnFailure: true,
