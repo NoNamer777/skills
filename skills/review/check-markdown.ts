@@ -1,11 +1,12 @@
 /**
- * Checks changed Markdown files the way GitHub shows them: each source table must render as a table with the same rows
- * and cells, and each relative link must point at a file, and a heading, that exists. Prints one line per problem.
+ * Checks changed Markdown files the way GitHub shows them: each source table must render with all its rows, each row must
+ * have as many cells as its header, and each relative link must point at a file, and a heading, that exists. It does not
+ * compare the text of cells. Prints one line per problem.
  *
- * Usage: node check-markdown.ts [--repo <owner>/<repo>] [--root <checkout>] [--hostname <host>] <file>...
+ * Usage: node check-markdown.ts [--repo <owner>/<repo>] [--root <checkout>] [--hostname <host>] -- <file>...
  *
  * Runs on Node.js 22.18 or later, which strips the types, and renders through `gh api markdown`. Exits 1 when it finds a
- * problem, and 2 when it cannot check.
+ * problem, and 2 when it could not check a file.
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, realpathSync, statSync } from 'node:fs';
@@ -348,7 +349,7 @@ function main(): number {
 
     if (positionals.length === 0) {
         console.error(
-            'Usage: node check-markdown.ts [--repo <owner>/<repo>] [--root <checkout>] [--hostname <host>] <file>...',
+            'Usage: node check-markdown.ts [--repo <owner>/<repo>] [--root <checkout>] [--hostname <host>] -- <file>...',
         );
         return 2;
     }
