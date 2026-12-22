@@ -18,6 +18,7 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - When a skill takes more than one kind of input, such as a GitHub issue or a tracker key, word each new action for every kind, or give each kind its own path, since an action worded for one has no command for the other. NoNamer777/skills#179
 - When a skill's step gives work to a sub agent, put the assignment in what that sub agent reads, such as its brief, since a rule only the main agent reads leaves the work undone without an error. NoNamer777/skills#206, NoNamer777/skills#209
 - Before a skill commits and pushes in a checkout the user also works in, check that its HEAD is the commit the skill expects and its working tree is clean, since a push publishes every local commit under the skill's own. NoNamer777/skills#209
+- When a rule picks one thing, such as the pull request to stack on or an entry's `Seen` date, say which one when several match, since an agent left to guess can take one that misses the others' changes. NoNamer777/skills#213
 
 ## Changelog
 
