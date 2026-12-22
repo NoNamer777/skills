@@ -40,7 +40,10 @@ describe('sourceTables', () => {
         ['deep in a nested list', `- item\n  - nested\n\n${TABLE.replace(/^/gm, '    ')}`],
         ['without outer pipes', 'a | b\n--|--\n1 | 2'],
     ])('finds a table %s', (_, text) => {
-        expect(sourceTables(text)).toMatchObject([{ header: 2, separator: 2, rows: [{ cells: 2 }] }]);
+        expect(sourceTables(text)).toMatchObject({
+            tables: [{ header: 2, separator: 2, rows: [{ cells: 2 }] }],
+            strayRows: [],
+        });
     });
 
     it.each([
@@ -50,46 +53,71 @@ describe('sourceTables', () => {
         ['an indented code block', TABLE.replace(/^/gm, '    ')],
         ['a setext heading', 'Title\n---\n'],
     ])('finds no table in %s', (_, text) => {
-        expect(sourceTables(text)).toEqual([]);
+        expect(sourceTables(text)).toEqual({ tables: [], strayRows: [] });
     });
 
-    it('ends a table at a blank line or another block, and gives each row its line', () => {
-        const [table] = sourceTables(`intro\n\n${TABLE}\n| 3 | 4 |\n# Next\n`);
+    it.each(['', '# Next', '***', '---', '_ _ _'])('ends a table at %j, and gives each row its line', (next) => {
+        const { tables } = sourceTables(`intro\n\n${TABLE}\n| 3 | 4 |\n${next}\n`);
 
-        expect(table).toMatchObject({ line: 3, rows: [{ line: 5 }, { line: 6 }] });
+        expect(tables).toMatchObject([{ line: 3, rows: [{ line: 5 }, { line: 6 }] }]);
+    });
+
+    it.each([
+        ['after a blank line', `${TABLE}\n\n| 3 | 4 |\n`, [5]],
+        ['around a broken separator', '| a | b |\n|-- -|---|\n| 1 | 2 |', [1, 2, 3]],
+        ['in a list item', '- | a | b |', [1]],
+        ['when it is a separator without a header', '\n|---|---|\n', [2]],
+        ['but not one with an escaped last pipe, or a lone pair', '| a \\|\n\n||', []],
+    ])('finds a row that no table holds %s', (_, text, strayRows) => {
+        expect(sourceTables(text).strayRows).toEqual(strayRows);
     });
 });
 
 describe('sourceTables in a block quote', () => {
     it('ends the table where the quote ends', () => {
-        expect(sourceTables(`${TABLE.replace(/^/gm, '> ')}\n| 3 | 4 |\n`)).toMatchObject([{ rows: [{ line: 3 }] }]);
+        expect(sourceTables(`${TABLE.replace(/^/gm, '> ')}\n| 3 | 4 |\n`)).toMatchObject({
+            tables: [{ rows: [{ line: 3 }] }],
+            strayRows: [4],
+        });
     });
 });
 
 describe('checkTables', () => {
+    const check = (text: string, rendered: string) => checkTables(sourceTables(text).tables, rendered);
+
     it('passes tables that render with the same rows, HTML ones left alone', () => {
         const text = `${TABLE}\n\n<table><tr><td>raw</td></tr></table>\n\n${TABLE}\n| 3 | 4 |\n`;
 
-        expect(checkTables(text, html(2, 7, 3))).toEqual([]);
+        expect(check(text, html(2, 7, 3))).toEqual([]);
     });
 
-    it('fails a row with a pipe that is not escaped', () => {
-        expect(checkTables('| a | b |\n|---|---|\n| 1 | `x|y` |', html(2))).toEqual([
-            { line: 3, message: expect.stringContaining('has 3 cells and its header 2') as string },
+    it.each([
+        [
+            'more',
+            '| 1 | `x|y` |',
+            '3 cells and its header 2: GitHub drops the rest (write a pipe inside a cell as \\|)',
+        ],
+        ['fewer', '| 1 |', '1 cells and its header 2: GitHub leaves the missing ones empty'],
+    ])('fails a row with %s cells than its header', (_, row, message) => {
+        expect(check(`| a | b |\n|---|---|\n${row}`, html(2))).toEqual([
+            { line: 3, message: `table row has ${message}` },
         ]);
     });
 
-    it('fails a table whose separator row does not match its header', () => {
-        expect(checkTables('| a | b | c |\n|---|---|\n| 1 | 2 |', '<p>| a | b | c |</p>')).toEqual([
-            { line: 1, message: 'table does not render: its header has 3 cells and its separator row 2' },
+    it.each([
+        ['| a | b | c |', '3 cells and its separator row 2 (write a pipe inside a cell as \\|)'],
+        ['| a |', '1 cells and its separator row 2'],
+    ])('fails a table whose separator row does not match its header %j', (header, message) => {
+        expect(check(`${header}\n|---|---|\n| 1 | 2 |`, '<p>no table</p>')).toEqual([
+            { line: 1, message: `table does not render: its header has ${message}` },
         ]);
     });
 
     it('fails when GitHub renders another number of tables or rows', () => {
-        expect(checkTables(`\n${TABLE}`, html())).toMatchObject([
+        expect(check(`\n${TABLE}`, html())).toMatchObject([
             { line: 2, message: expect.stringContaining('renders 0 tables') as string },
         ]);
-        expect(checkTables(TABLE, html(4))).toMatchObject([
+        expect(check(TABLE, html(4))).toMatchObject([
             { line: 1, message: expect.stringContaining('renders 4 rows') as string },
         ]);
     });
@@ -216,7 +244,7 @@ describe('the script, run through a symlink with a stub gh', () => {
         );
         symlinkSync(join(import.meta.dirname, '../skills/review'), join(root, 'skill'));
         writeFileSync(join(root, 'table.md'), `${TABLE}\n\n[table](table.md)\n`);
-        writeFileSync(join(root, 'broken.md'), '[a](gone.md)\n\n[b](lost.md)\n');
+        writeFileSync(join(root, 'broken.md'), '[a](gone.md)\n\n| 1 | 2 |\n\n[b](lost.md)\n');
     });
 
     afterEach(() => {
@@ -239,9 +267,10 @@ describe('the script, run through a symlink with a stub gh', () => {
             status: 1,
             stdout: [
                 'broken.md:1: link gone.md points at a file that does not exist',
-                'broken.md:3: link lost.md points at a file that does not exist',
+                'broken.md:3: row belongs to no table: look for a blank line or a broken separator above it',
+                'broken.md:5: link lost.md points at a file that does not exist',
                 'table.md:1: GitHub renders 3 rows of this table and the source holds 2, the header included',
-                'Checked 2 files, 1 tables, 3 relative links. Problems found: 3.\n',
+                'Checked 2 files, 1 tables, 3 relative links. Problems found: 4.\n',
             ].join('\n'),
             stderr: '',
         });

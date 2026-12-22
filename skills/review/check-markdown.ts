@@ -35,7 +35,9 @@ export interface Link {
 const FENCE = /^(\s*)(`{3,}|~{3,})(.*)$/;
 const SEPARATOR = /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$/;
 const LIST_ITEM = /^(\s*(?:[-*+]|\d{1,9}[.)])\s+)/;
-const OTHER_BLOCK = /^(#{1,6}\s|>|`{3,}|~{3,}|[-*+]\s|\d{1,9}[.)]\s|<[a-z!/])/i;
+const OTHER_BLOCK = /^(#{1,6}\s|>|`{3,}|~{3,}|[-*+]\s|\d{1,9}[.)]\s|<[a-z!/]|([-*_])[ \t]*(?:\2[ \t]*){2,}$)/i;
+const PIPED_ROW = /^\|.+(?<!\\)\|$/;
+const ESCAPE_HINT = ' (write a pipe inside a cell as \\|)';
 const MARKDOWN = /\.(md|markdown)$/i;
 
 const blank = (text: string) => text.replace(/[^\n]/g, ' ');
@@ -75,10 +77,14 @@ export function countCells(row: string): number {
     return inner.split(/(?<!\\)\|/).length;
 }
 
-/** Finds each table of a Markdown text, one GitHub does not render for its separator row included. */
-export function sourceTables(text: string): SourceTable[] {
+/**
+ * Finds each table of a Markdown text, one GitHub does not render for its separator row included, and the line of each
+ * row between outer pipes that no table holds.
+ */
+export function sourceTables(text: string): { tables: SourceTable[]; strayRows: number[] } {
     const lines = maskBlocks(text).split('\n');
     const tables: SourceTable[] = [];
+    const strayRows: number[] = [];
     let listIndent = 0;
 
     const strip = (line: string) => line.replace(/^(\s*>)+ ?/, '');
@@ -98,12 +104,13 @@ export function sourceTables(text: string): SourceTable[] {
         const header = marker === undefined ? line : line.slice(marker.length);
         const separator = strip(lines[index + 1] ?? '');
 
-        if (
-            header.trim() === '' ||
-            (marker === undefined && indent(header) - listIndent >= 4) ||
-            !separator.includes('|') ||
-            !SEPARATOR.test(separator.trim())
-        ) {
+        if (header.trim() === '' || indent(header) - listIndent >= 4) {
+            continue;
+        }
+        if (!separator.includes('|') || !SEPARATOR.test(separator.trim())) {
+            if (PIPED_ROW.test(header.trim())) {
+                strayRows.push(index + 1);
+            }
             continue;
         }
         const table: SourceTable = {
@@ -128,7 +135,7 @@ export function sourceTables(text: string): SourceTable[] {
         }
         tables.push(table);
     }
-    return tables;
+    return { tables, strayRows };
 }
 
 /** Returns the number of rows, the header included, of each table in the HTML GitHub renders. */
@@ -138,18 +145,18 @@ export function renderedTables(html: string): number[] {
     );
 }
 
-/** Compares the tables of a Markdown text with the HTML GitHub renders for it. */
-export function checkTables(text: string, html: string): Problem[] {
+/** Compares the tables found in a Markdown text with the HTML GitHub renders for it. */
+export function checkTables(tables: SourceTable[], html: string): Problem[] {
     const problems: Problem[] = [];
     const expected: SourceTable[] = [];
 
-    for (const table of sourceTables(text)) {
+    for (const table of tables) {
         if (table.header === table.separator) {
             expected.push(table);
         } else {
             problems.push({
                 line: table.line,
-                message: `table does not render: its header has ${String(table.header)} cells and its separator row ${String(table.separator)}`,
+                message: `table does not render: its header has ${String(table.header)} cells and its separator row ${String(table.separator)}${table.header > table.separator ? ESCAPE_HINT : ''}`,
             });
             continue;
         }
@@ -157,7 +164,7 @@ export function checkTables(text: string, html: string): Problem[] {
             if (row.cells !== table.header) {
                 problems.push({
                     line: row.line,
-                    message: `table row has ${String(row.cells)} cells and its header ${String(table.header)}: GitHub drops or pads the difference (write a pipe inside a cell as \\|)`,
+                    message: `table row has ${String(row.cells)} cells and its header ${String(table.header)}: GitHub ${row.cells > table.header ? `drops the rest${ESCAPE_HINT}` : 'leaves the missing ones empty'}`,
                 });
             }
         }
@@ -326,11 +333,17 @@ async function main(): Promise<number> {
 
     for (const file of positionals) {
         const text = readFileSync(resolve(root, file), 'utf8');
-        const found = sourceTables(text);
+        const { tables: found, strayRows } = sourceTables(text);
         const targets = relativeLinks(text);
         // Only a file with a table needs the render, which costs a request.
-        const results = found.length === 0 ? [] : checkTables(text, await render(resolve(root, file), repo, hostname));
+        const results = found.length === 0 ? [] : checkTables(found, await render(resolve(root, file), repo, hostname));
 
+        for (const line of strayRows) {
+            results.push({
+                line,
+                message: 'row belongs to no table: look for a blank line or a broken separator above it',
+            });
+        }
         for (const { line, target } of targets) {
             const message = checkLink(root, file, target);
 
