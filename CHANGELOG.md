@@ -15,6 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `review` and `clean-up` let `record-lessons` pick the file for a lesson from a declined point, rather than always propose a personal one.
 - `implement` finishes an issue whose remaining criteria need no change to the repository, such as decisions to record or issues to file, without a branch or a pull request: it drafts those writes, makes them once you approve, and closes the issue.
 - `implement` assigns a criterion that several slices share to each of them by part. It drafts a comment on the issue for a part a slice meets, or for a note of the issue it settles, and its report lists what it changed on the issue.
+- `clean-up`, run without a number on the default branch, takes the pull request the session worked on, or lists the merged ones that still have a branch or worktree and asks.
+- `clean-up` checks whether GitHub deletes the head branch on the remote, and offers to delete it only when GitHub does not. It names the commands that read a pull request's own commits and an issue's parent.
+- `clean-up` and `review` report each point a review left open in a sentence or two that reads without the review, and include claims the review could not verify and you have not settled. Both remove a repository's worktree folder once it is empty.
 
 ## [3.2.3] - 2026-12-11
 
