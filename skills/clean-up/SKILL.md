@@ -23,7 +23,7 @@ Go on when `state` is `MERGED`. When it is `OPEN`, stop and say so. When it is `
 
 ## 2. Find the worktree and the branch
 
-Find the worktree that holds `headRefName` in `git worktree list --porcelain`, and the local branch in `git branch --list <headRefName>`. Either may be missing; skip what is.
+Find the worktree that holds `headRefName` in `git worktree list --porcelain`, and the local branch in `git branch --list <headRefName>`. Either may be missing; skip what is. When the main checkout, the first entry of the list, holds `headRefName`, it stays and only the branch goes. Of the checks below, run only those on its tip and on changes to tracked files (`git status --porcelain --untracked-files=no`), since nothing else there is removed.
 
 Also find what the `review` skill left behind for the pull request: its state file, `review-<repo>-<number>.md`, in the folder the agent instructions name for notes or else in the git common dir (`git rev-parse --git-common-dir`), and its worktree. That worktree is detached, so it does not show under `headRefName`: take the path the state file records, else a worktree the porcelain list shows `detached` at `headRefOid`. Check and remove it like the head branch's worktree below; its tip is part of what merged when it equals `headRefOid` or is an ancestor of it.
 
@@ -41,7 +41,7 @@ From the main checkout, since a worktree cannot remove the folder you stand in:
 git worktree remove <path>
 ```
 
-Run it in the background and wait for it to finish, since a worktree with its own dependency folder, such as `node_modules`, can take minutes to remove. Remove only a clean worktree: when git refuses because of uncommitted or untracked files, report it and leave the worktree, rather than pass `--force`. Once it is gone, run `rmdir` on its parent folder when that is the repository's own folder under the place where worktrees go, such as `.worktrees/<repo>`. `rmdir` refuses a folder that still holds anything: leave that one.
+When the worktree holds a dependency folder, such as `node_modules`, run it in the background and wait for it to finish, since that can take minutes. Otherwise, run it in the foreground. Remove only a clean worktree: when git refuses because of uncommitted or untracked files, report it and leave the worktree, rather than pass `--force`. Once it is gone, run `rmdir` on its parent folder when that is the repository's own folder under the place where worktrees go, such as `.worktrees/<repo>`. `rmdir` refuses a folder that still holds anything: leave that one.
 
 When the session's working directory is a worktree to remove, move the session to the main checkout first where the host allows it, then remove the worktree and delete its branch as this step describes. The Claude desktop app's `change_directory` tool moves the session only when the turn ends, so end the turn right after it by asking the user to go on, and remove the worktree in the next one. Where the host cannot move the session, or the user declines the move, leave the worktree and its branch, and tell the user to run `git worktree remove <path>` and `git branch -d <headRefName>` (`-D` after a squash or rebase merge) from the main checkout once the session ends.
 
@@ -51,9 +51,9 @@ Before deleting the branch, update the main checkout as step 4 describes. `git b
 git branch -d <headRefName>
 ```
 
-When `git branch -d` still refuses a branch step 2 found merged, delete it with `git branch -D <headRefName>` and say why: it refuses after a squash or rebase merge, after a rebase of its remote, or while the main checkout is busy. Run `git worktree prune` when the worktree folder was already gone.
+When `git branch -d` still refuses a branch step 2 found merged, delete it with `git branch -D <headRefName>` and say why: it refuses after a squash or rebase merge, after a rebase of its remote, or while the main checkout is busy or could not fast-forward. Run `git worktree prune` when the worktree folder was already gone.
 
-Then settle the head branch on the remote, unless `isCrossRepository` is true, since a fork's branch is its owner's. Read whether GitHub deletes it by itself: `gh api repos/<owner>/<repo> --jq .delete_branch_on_merge`. When that prints `true`, run `git fetch --prune <remote>` again right before the report, and say whether the branch is gone. When it prints `false`, and `git ls-remote --heads <remote> <headRefName>` still lists the branch, offer to delete it (`git push <remote> --delete <headRefName>`), which waits for the user's yes; leave it while an open pull request is based on it. When it prints anything else, report the branch and leave it.
+Then settle the head branch on the remote, unless `isCrossRepository` is true, since a fork's branch is its owner's. Read whether GitHub deletes it by itself: `gh api repos/<owner>/<repo> --jq .delete_branch_on_merge`. When that prints `true`, run `git fetch --prune <remote>` again right before the report, and say whether the branch is gone. When it prints `false`, and `git ls-remote --heads <remote> <headRefName>` still lists the branch, compare the tip it prints with what merged. The tip is part of that when it equals `headRefOid` or is an ancestor of it (`git merge-base --is-ancestor <tip> <headRefOid>`). When it is not, or the command fails, commits may have been pushed after the merge: report the branch and leave it. Leave it too while an open pull request has it as its base or its head (`gh pr list -R <owner>/<repo> --state open`, with `--base <headRefName>` and with `--head <headRefName>`). Otherwise offer to delete it, which waits for the user's yes: `git push --force-with-lease=<headRefName>:<tip> <remote> --delete <headRefName>`, which git rejects when the branch moved since. When it prints anything else, report the branch and leave it.
 
 Before you remove the review's state file, report from it what the review leaves open, as the review's step 8 does: each Suggestion and Nit never offered, each follow-up never offered, each claim it records as unverified or unassessed that the user has neither settled nor accepted, and the commits pushed after the last reviewed head. Write each point in a sentence or two that reads without the review: what the pull request changed, the gap that leaves, and the file and line or the page it is on. For a claim, add what would settle it. The **reviewed commit** is the latest review's commit (`commit.oid` in `gh pr view --json reviews`), or the head the state file's latest round records when that head descends from it, since a round that posts nothing records the head it checked.
 
@@ -73,9 +73,11 @@ Done when the worktree and the branch are gone, or the reason each stays is repo
 
 ## 4. Update the main checkout
 
-Skip what step 3 already ran. When the main checkout is on the default branch with a clean tree, fast-forward it (`git pull --ff-only`). Then install from the lockfile in frozen mode (`pnpm install --frozen-lockfile`, `npm ci`) when the lockfile is newer than the install's own record (`node_modules/.pnpm/lock.yaml` for pnpm, `node_modules/.package-lock.json` for npm) or the record is missing, whoever pulled, since another session may have pulled first.
+Skip what step 3 already ran. The main checkout is free when `git status --porcelain --untracked-files=no` prints nothing and it is on the default branch, or on the merged branch whose tip step 2 found merged or the user agreed to lose. From the merged branch, switch it to the default branch first (`git switch <default branch>`). When git refuses, as when another worktree holds the default branch, say so, and leave the checkout and its branch.
 
-When it is on another branch or has uncommitted changes, it is busy: leave it as it is, and tell the user what to run once it is free. When an install changes the lockfile, report the drift and what would settle it, and leave the stash to the user.
+Fast-forward a free checkout (`git pull --ff-only`). Untracked files do not hold it up: when git refuses because one is in the way, report the files it names and leave them. Then install from the lockfile in frozen mode (`pnpm install --frozen-lockfile`, `npm ci`) when the lockfile is newer than the install's own record (`node_modules/.pnpm/lock.yaml` for pnpm, `node_modules/.package-lock.json` for npm) or the record is missing, whoever pulled, since another session may have pulled first.
+
+When it is on any other branch or has changes to tracked files, it is busy: leave it as it is, and tell the user what to run once it is free. When an install changes the lockfile, report the drift and what would settle it, and leave the stash to the user.
 
 ## 5. Run the post-merge steps
 
@@ -101,7 +103,7 @@ Offer to clean up each one whose pull request merged or closed, each branch with
 
 ## 8. Report
 
-Report what was removed and what stays, with the reason each stays, the worktree's parent folder and the head branch on the remote included; each daemon stopped; the session's move to the main checkout; the main checkout's state; each linked issue's state, with the boxes ticked, the edits and comments made, and the open pull requests that still cite it; the test plan items ticked, and each left unticked with the reason; the folder of kept checks, removed or kept; the follow-up issue filed; the notes updated; and the post-merge steps run or left to the user.
+Report what was removed and what stays, with the reason each stays, the worktree's parent folder and the head branch on the remote included; each daemon stopped; the session's move to the main checkout; the main checkout's state, with a switch to the default branch and each untracked file that kept it from fast-forwarding; each linked issue's state, with the boxes ticked, the edits and comments made, and the open pull requests that still cite it; the test plan items ticked, and each left unticked with the reason; the folder of kept checks, removed or kept; the follow-up issue filed; the notes updated; and the post-merge steps run or left to the user.
 
 ## Stacks
 
