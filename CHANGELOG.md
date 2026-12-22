@@ -17,6 +17,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `implement` plans the changes the work needs outside the repository, and says who makes each. It lists the steps left to you, and leaves the test plan items that depend on them unticked until you confirm them.
 - `implement` stops to ask when the change has to depart from the approved plan in its approach or its criteria, and names smaller departures with the drafts.
 - `implement` titles the desktop app's session after the issue alone until the branch exists, so the title never names another branch.
+- `implement` records a lesson after the pull request opens, so the lesson can cite its number, and covers it in the description you approve.
+- `implement` links a follow-up about something the change adds to the pull request, rather than to a file the default branch lacks until the merge. For a check due at a set time, it offers a scheduled session where the host can create one.
+- `implement` checks the description against the issue as its drafted updates will leave it, and searches the docs for lists and instructions that should now name what the change adds.
 
 ## [3.2.4] - 2026-12-22
 
