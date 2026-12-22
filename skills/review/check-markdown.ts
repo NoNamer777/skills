@@ -149,7 +149,7 @@ export function sourceTables(text: string): { tables: SourceTable[]; strayRows: 
 
 /** Returns the number of rows, the header included, of each table in the HTML GitHub renders. */
 export function renderedTables(html: string): number[] {
-    return [...html.matchAll(/<table role="table">([\s\S]*?)<\/table>/g)].map(
+    return [...html.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/g)].map(
         ([, body = '']) => [...body.matchAll(/<tr\b/g)].length,
     );
 }

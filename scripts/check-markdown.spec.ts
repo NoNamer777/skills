@@ -108,6 +108,12 @@ describe('checkTables', () => {
         expect(check(text, html(2, 7, 3))).toEqual([]);
     });
 
+    it('counts a rendered table that keeps attributes such as align', () => {
+        const text = `<table align="center"><tr><td>raw</td></tr></table>\n\n${TABLE}`;
+
+        expect(check(text, html(1, 2).replace('<table', '<table align="center"'))).toEqual([]);
+    });
+
     it.each([
         [
             'more',
