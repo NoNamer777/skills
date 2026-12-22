@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - `improve-skills` proposes how the pull requests ship when it presents the triage of the inbox, and asks you to approve that with the verdicts.
+- `record-lessons` proposes `docs/agents/lessons.md` for every lesson about your own repository, including those on descriptions, replies, and how the agent works, worded without private details.
+- `record-lessons` keeps its fallback file in the folder your agent instructions name for notes, and in `~/.agents/` when they name none. It still reads a file at the old path, and offers to move its lessons.
+- `record-lessons` asks where a lesson lands when no open pull request can take it: on the next one it bears on, kept in a drafts file until then, or on one of its own. It accepts an issue as a source, and puts the sources in a posted comment in code spans, so GitHub adds no cross-references.
+- `review` and `clean-up` let `record-lessons` pick the file for a lesson from a declined point, rather than always propose a personal one.
 
 ## [3.2.3] - 2026-12-11
 
