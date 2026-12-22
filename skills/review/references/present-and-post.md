@@ -31,6 +31,7 @@ Before you name a follow-up or call a failure new, search for it in the tracker 
 After the draft, list for the user:
 
 - The findings dropped by vote, one line each with its claim and `path:line`, so the user can restore one.
+- The findings step 5 re-leveled without a vote, each with the reviewer's level, the new one, and the reason, so the user can restore the reviewer's level.
 - The pre-existing failures, and the checks that failed in the pull request's own CI on `headRefOid`, each with its cause and whether it holds the verdict back. Offer to raise a CI failure with the author, which waits for the user's yes.
 - The observations, failures unrelated to the change, each with its output, commit, and conditions, and an offer to file an issue for it, which waits for the user's yes.
 - The findings marked unverified, each with the measurement that would settle it and what it needs.
@@ -46,7 +47,7 @@ After the draft, list for the user:
 
 For local changes, present the surviving findings by `path:line` and level, with no verdict or draft; there is nothing to post.
 
-Ask the user in one question which comments to post, which verdict to use, and which threads to resolve, naming them: "Post X and resolve threads A and B?". They may approve any subset by number, reword a comment, restore a dropped finding, add a comment of their own, or change the verdict. An approval that names the comments to post and leaves out the offered Nits declines them: record that in the state file. Stop here until the user answers.
+Ask the user in one question which comments to post, which verdict to use, and which threads to resolve, naming them: "Post X and resolve threads A and B?". Ask in the same message each blocking Question step 5 left to the user. Once they answer, drop its comment when the answer clears the change, or redraft it from the answer, with the verdict, and present the draft again before posting. They may approve any subset by number, reword a comment, restore a dropped finding, add a comment of their own, or change the verdict. An approval that names the comments to post and leaves out the offered Nits declines them: record that in the state file. Stop here until the user answers.
 
 ## 7. Post
 
