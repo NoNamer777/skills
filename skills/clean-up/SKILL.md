@@ -17,6 +17,8 @@ Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to 
 gh pr view <number> -R <owner>/<repo> --json author,state,mergedAt,url,body,baseRefName,headRefName,headRefOid,isCrossRepository,closingIssuesReferences
 ```
 
+After any call, `gh` may print a hint on stderr to try `gh event listen`: ignore the hint, and keep stderr visible on every `gh` call, since it also carries `gh`'s errors.
+
 Go on when `state` is `MERGED`. When it is `OPEN`, stop and say so. When it is `CLOSED` without a merge, the branch may hold work that exists nowhere else: say so, and remove nothing until the user confirms. When the pull request belongs to a stack, clean up the stack as [Stacks](#stacks) describes.
 
 ## 2. Find the worktree and the branch

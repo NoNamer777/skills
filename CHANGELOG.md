@@ -18,6 +18,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `clean-up`, run without a number on the default branch, takes the pull request the session worked on, or lists the merged ones that still have a branch or worktree and asks.
 - `clean-up` checks whether GitHub deletes the head branch on the remote, and offers to delete it only when GitHub does not. It names the commands that read a pull request's own commits and an issue's parent.
 - `clean-up` and `review` report each point a review left open in a sentence or two that reads without the review, and include claims the review could not verify and you have not settled. Both remove a repository's worktree folder once it is empty.
+- `address-comments` and `update-branch` skip the wait for CI when the repository has no workflows and the previous head got no checks.
+- `address-comments` offers to keep a test plan item's tick when a fix leaves what its run executed unchanged. When this machine lacks what a rerun needs, it and `update-branch` offer an equivalent run or leave the item unticked for you.
+- `address-comments`, `update-branch`, and `clean-up` ignore the `gh event listen` hint and keep `gh`'s errors visible.
 
 ## [3.2.3] - 2026-12-11
 
