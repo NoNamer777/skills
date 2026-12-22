@@ -67,7 +67,7 @@ Ask each question the drafts depend on first, as step 3 does. Then present the d
 
 Push the branch and open the pull request ready for review, then make the approved updates and ticks to the issue and post the approved comments on it. Open it as a draft only when its base is another pull request's branch, where the default branch's rules do not keep it from merging unreviewed. Once GitHub retargets it to the default branch, it can be marked ready (`gh pr ready <number>`). In the Claude desktop app, bind it to the session with the `ccd_pr` tools, and put its number in the session title: `PR #<number> <issue>: <slug>`, or `PR #<number>: <slug>` without an issue.
 
-Report the pull request's URL, the updates, ticks, and comments made on the issue, the changes made outside the repository, the steps left to the user, the checks you ran, the lessons you added, the follow-ups you recorded, and the slices still to come. Suggest reviewing it with `/review`, and once it merges, cleaning up with `/clean-up <number>`. Only the user can start either, and the clean-up runs checks that cleaning up by hand skips.
+Report the pull request's URL, the updates, ticks, and comments made on the issue, the changes made outside the repository, the steps left to the user, the checks you ran, the lessons you added or changed, the follow-ups you recorded, and the slices still to come. Suggest reviewing it with `/review`, and once it merges, cleaning up with `/clean-up <number>`. Only the user can start either, and the clean-up runs checks that cleaning up by hand skips.
 
 A correction after the pull request opens becomes a lesson the same way: propose it, and once approved, push its commit and update the description to cover it.
 

@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `record-lessons` says that the fallback file can hold personal lessons beside a committed `docs/agents/lessons.md`, so both get read. `implement` names each lessons file it read.
 - `implement` asks its open questions before it presents the plan or the drafts, so approval is the only thing left to answer. It asks about each decision an issue leaves open, even when the repository's docs suggest one answer, and which open issue a request belongs to.
 - `implement` plans the changes the work needs outside the repository, and says who makes each. It lists the steps left to you, and leaves the test plan items that depend on them unticked until you confirm them.
+- `implement` names in its report each lesson it changed, not only those it added.
 - `implement` stops to ask when the change has to depart from the approved plan in its approach or its criteria, and names smaller departures with the drafts.
 - `implement` titles the desktop app's session after the issue alone until the branch exists, so the title never names another branch.
 
