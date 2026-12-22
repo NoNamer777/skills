@@ -24,7 +24,7 @@ Group lessons under area headings, such as Tests, Stories, Styles, or Docs. Writ
 ```markdown
 # Lessons
 
-Rules that review feedback taught on earlier pull requests, for every change to this repository. A reviewer cites one as a Suggestion.
+Rules that review feedback taught on earlier pull requests, for every change to this repository. A reviewer cites one about the change as a Suggestion.
 
 ## Tests
 
@@ -55,4 +55,4 @@ When the user calls this skill, take the rule from the argument, or ask for it, 
 
 ## Citing a lesson
 
-A lesson is a Suggestion when a reviewer cites it, and the review comment quotes the lesson and names its sources, each in a code span, as in `` `<owner>/<repo>#<number>` ``, so GitHub adds no cross-reference to the pull requests and issues that taught it. It becomes Blocking only by moving into `AGENTS.md` or `CONTRIBUTING.md` in mandatory wording.
+A lesson about the change is a Suggestion when a reviewer cites it, and the review comment quotes the lesson and names its sources, each in a code span, as in `` `<owner>/<repo>#<number>` ``, so GitHub adds no cross-reference to the pull requests and issues that taught it. It becomes Blocking only by moving into `AGENTS.md` or `CONTRIBUTING.md` in mandatory wording. A lesson about how to review is never cited against a change.

@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `record-lessons` proposes `docs/agents/lessons.md` for every lesson about your own repository, including those on descriptions, replies, and how the agent works, worded without private details.
 - `record-lessons` keeps its fallback file in the folder your agent instructions name for notes, and in `~/.agents/` when they name none. It still reads a file at the old path, and offers to move its lessons.
 - `record-lessons` asks where a lesson lands when no open pull request can take it: on the next one it bears on, kept in a drafts file until then, or on one of its own. It accepts an issue as a source, and puts the sources in a posted comment in code spans, so GitHub adds no cross-references.
+- `record-lessons` says that a lesson about how to review is never cited against a change.
 - `review` and `clean-up` let `record-lessons` pick the file for a lesson from a declined point, rather than always propose a personal one.
 - `implement` finishes an issue whose remaining criteria need no change to the repository, such as decisions to record or issues to file, without a branch or a pull request: it drafts those writes, makes them once you approve, and closes the issue.
 - `implement` assigns a criterion that several slices share to each of them by part. It drafts a comment on the issue for a part a slice meets, or for a note of the issue it settles, and its report lists what it changed on the issue.
@@ -31,6 +32,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `review` ships `check-markdown.ts`, which renders changed Markdown through GitHub to check that each Markdown table keeps all its rows, and checks that each row has as many cells as its header and that relative links point at files and headings that exist. It needs Node.js 22.18 or later, and the review checks by hand without it.
 - `review` rates a false statement as a Suggestion when the text beside it is right, and a conclusion its evidence does not support as one until it is shown false. It re-levels an unvoted finding the level table rates otherwise, and lists each change so you can restore the level.
 - `review` settles a non-blocking Question itself when one read answers it, asks you a blocking Question only your own records can answer rather than vote on it, and lowers a blocking Question that one of three voters refutes.
+- `review` reads open pull requests that change files directly in the same or the parent folder too, and names each one that repeats a claim the review found false. It traces a claim about a program's behavior through its callers, and checks a claim that something is absent or common against the whole set it names.
+- `review` launches the measurement sub agent only for what needs an install, a build, a server, or a browser, with or without CI. The reviewers take the quick measurements, the commands of the description's test plan included, and the main agent runs the quick checks that have no CI result. Before either runs code from a fork or an outside author, the review asks you. It maps checks that a repository setting defines, such as code scanning, again when that setting changes.
+- `review` treats lessons about reviewing as guidance for the review, never as a standard for the change, on your own pull requests too.
 
 ## [3.2.3] - 2026-12-11
 

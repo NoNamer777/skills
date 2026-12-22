@@ -35,6 +35,7 @@ After the draft, list for the user:
 - The pre-existing failures, and the checks that failed in the pull request's own CI on `headRefOid`, each with its cause and whether it holds the verdict back. Offer to raise a CI failure with the author, which waits for the user's yes.
 - The observations, failures unrelated to the change, each with its output, commit, and conditions, and an offer to file an issue for it, which waits for the user's yes.
 - The findings marked unverified, each with the measurement that would settle it and what it needs.
+- Each overlapping pull request (step 3) whose text repeats a claim this review found false, with the line that repeats it. Search their diffs for each such claim once the findings are settled, and again when step 7 repeats the overlap check.
 - The data a browser test's delete only moved to a trash, with an offer to purge it, which waits for the user's yes.
 - The paths the browser could not reach, each with the setting that hid it and the local backend or own environment that would reach it.
 - On someone else's pull request, the gaps in its title, labels, or template, which go to the user rather than into the draft.
