@@ -24,4 +24,4 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 ## Security
 
 - When a skill has an agent read an outside system with the user's credentials, have the user pick the identity, through the main agent when a sub agent reads, and quote no secret from what it reads, since only some log sources mask them. NoNamer777/skills#154
-- When a skill's command takes file names or other values from the change under review, put `--` before them, since a file named like an option, such as `--hostname=<host>.md`, is read as one. NoNamer777/skills#204
+- When a skill's command takes file names from the change under review, put `--` before them, since a file named like an option, such as `--hostname=<host>.md`, is read as one. Leave it out before a git ref, which commands such as `git log` then read as a path. NoNamer777/skills#204
