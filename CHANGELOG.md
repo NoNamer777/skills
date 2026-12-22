@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `improve-skills` recommends applying a correction you made after the choice it changes had merged, rather than rejecting it for undoing that choice.
 - `improve-skills` reads the part of a session that a compaction replaced from the session's transcript, when your agent keeps one.
 - `record-lessons` proposes rewording a lesson that comes back in a case its wording left out, and `address-comments` does the same.
-- `record-lessons` says that the fallback file can hold personal lessons beside a committed `docs/agents/lessons.md`, so both get read. `implement` names each lessons file it read.
+- `record-lessons` says that the fallback file can hold personal lessons beside a committed `docs/agents/lessons.md`, so both get read. `implement` starts its plan only once it has looked for each lessons file.
 
 ## [3.2.4] - 2026-12-22
 
