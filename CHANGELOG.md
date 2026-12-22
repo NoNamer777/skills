@@ -37,6 +37,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `review` treats lessons about reviewing as guidance for the review, never as a standard for the change, on your own pull requests too.
 - `review` shows the comments it left out inside the draft, in full and under a heading of their own, and takes an approval that leaves one out as declining it. It keeps every Nit on your own pull request unless something is Blocking, and drafts a comment on an older problem when the fix stays within the changed lines or the linked issue asks for it.
 - `review` combines several fixes of one line instead of posting suggestions that undo each other, fits a suggestion to an aligned table, and links files through a commit, so links survive the branch. It checks each effect a comment claims for its fix, and the evidence behind a conclusion it words.
+- `review` offers a comment on the issue that already tracks an observation, or the settings change when a repository setting is missing, instead of a new issue. It reads a setting's current state before it offers a fix for the CI failure it caused, and offers an earlier round's open observations again.
+- `review` posts on the approval you gave when a last check of overlapping pull requests changes nothing, checks the line numbers its summary cites, and looks for the review before it submits again after a network error. It shortens its state file after every post.
 
 ## [3.2.3] - 2026-12-11
 
