@@ -40,6 +40,7 @@ describe('sourceTables', () => {
         ['in a list item', `- item\n\n${TABLE.replace(/^/gm, '  ')}`],
         ['deep in a nested list', `- item\n  - nested\n\n${TABLE.replace(/^/gm, '    ')}`],
         ['without outer pipes', 'a | b\n--|--\n1 | 2'],
+        ['between two pre elements', `<pre>x</pre>\n\n${TABLE}\n\n<pre>x</pre>`],
     ])('finds a table %s', (_, text) => {
         expect(sourceTables(text)).toMatchObject({
             tables: [{ header: 2, separator: 2, rows: [{ cells: 2 }] }],
@@ -53,6 +54,11 @@ describe('sourceTables', () => {
         ['a comment', `<!--\n${TABLE}\n-->`],
         ['an indented code block', TABLE.replace(/^/gm, '    ')],
         ['a setext heading', 'Title\n---\n'],
+        ['a pre element', `<pre>\n${TABLE}\n\n| 3 | 4 |\n</pre>`],
+        ['a pre element in a block quote', '> <pre>\n> | 1 | 2 |\n> </pre>'],
+        ['a paragraph of math', '$$\n|A| + |B|\n$$'],
+        ['math that starts on its first line', '$$ x =\n|A| + |B|\n$$'],
+        ['math in a block quote', '> $$\n> |A| + |B|\n> $$'],
     ])('finds no table in %s', (_, text) => {
         expect(sourceTables(text)).toEqual({ tables: [], strayRows: [] });
     });
@@ -68,9 +74,19 @@ describe('sourceTables', () => {
         ['around a broken separator', '| a | b |\n|-- -|---|\n| 1 | 2 |', [1, 2, 3]],
         ['in a list item', '- | a | b |', [1]],
         ['when it is a separator without a header', '\n|---|---|\n', [2]],
+        ['between dollar signs in separate paragraphs', '$$\n\n| 1 | 2 |\n\n$$', [3]],
         ['but not one with an escaped last pipe, or a lone pair', '| a \\|\n\n||', []],
     ])('finds a row that no table holds %s', (_, text, strayRows) => {
         expect(sourceTables(text).strayRows).toEqual(strayRows);
+    });
+});
+
+describe('sourceTables in math', () => {
+    it('finds a table between dollar signs, since GitHub renders it and shows no math', () => {
+        expect(sourceTables(`$$\n${TABLE}\n$$`)).toMatchObject({
+            tables: [{ line: 2, rows: [{ cells: 2 }, { cells: 1 }] }],
+            strayRows: [],
+        });
     });
 });
 

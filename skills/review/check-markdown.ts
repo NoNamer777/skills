@@ -39,6 +39,10 @@ const FENCE = /^(\s*)(`{3,}|~{3,})(.*)$/;
 const SEPARATOR = /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$/;
 const LIST_ITEM = /^(\s*(?:[-*+]|\d{1,9}[.)])\s+)/;
 const OTHER_BLOCK = /^(#{1,6}\s|>|`{3,}|~{3,}|[-*+]\s|\d{1,9}[.)]\s|<[a-z!/]|([-*_])[ \t]*(?:\2[ \t]*){2,}$)/i;
+/** A `<pre>` element, where GitHub reads no Markdown. */
+const PRE = /^[ \t>]*<pre\b[\s\S]*?<\/pre>/gim;
+/** Math within a paragraph. A table takes precedence over it, so it only excuses rows that no table holds. */
+const MATH = /^[ \t>]*\$\$(?:(?!\$\$|\n[ \t>]*\n)[\s\S])*\$\$/gm;
 const PIPED_ROW = /^\|.+(?<!\\)\|$/;
 const ESCAPE_HINT = ' (write a pipe inside a cell as \\|)';
 const MARKDOWN = /\.(md|markdown)$/i;
@@ -85,7 +89,9 @@ export function countCells(row: string): number {
  * row between outer pipes that no table holds.
  */
 export function sourceTables(text: string): { tables: SourceTable[]; strayRows: number[] } {
-    const lines = maskBlocks(text).split('\n');
+    const body = maskBlocks(text).replace(PRE, blank);
+    const lines = body.split('\n');
+    const prose = body.replace(MATH, blank).split('\n');
     const tables: SourceTable[] = [];
     const strayRows: number[] = [];
     let listIndent = 0;
@@ -111,7 +117,7 @@ export function sourceTables(text: string): { tables: SourceTable[]; strayRows: 
             continue;
         }
         if (!separator.includes('|') || !SEPARATOR.test(separator.trim())) {
-            if (PIPED_ROW.test(header.trim())) {
+            if (PIPED_ROW.test(header.trim()) && prose[index]?.trim() !== '') {
                 strayRows.push(index + 1);
             }
             continue;
