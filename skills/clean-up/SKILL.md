@@ -73,9 +73,9 @@ Done when the worktree and the branch are gone, or the reason each stays is repo
 
 ## 4. Update the main checkout
 
-Skip what step 3 already ran. The main checkout is free when `git status --porcelain --untracked-files=no` prints nothing and it is on the default branch, or on the merged branch whose tip step 2 found merged or the user agreed to lose. From the merged branch, switch it to the default branch first (`git switch <default branch>`). When git refuses, as when another worktree holds the default branch, say so, and leave the checkout and its branch.
+Skip what step 3 already ran. The main checkout is free when `git status --porcelain --untracked-files=no` prints nothing and it is on the default branch, or on the merged branch whose tip step 2 found merged or the user agreed to lose. From the merged branch, first bring the local default branch up to date (`git fetch <remote> <default branch>:<default branch>`), and go on when that fails. Then switch to it (`git switch --no-overwrite-ignore <default branch>`), since a plain `git switch` overwrites an ignored file that branch still tracks. When git refuses the switch, as when another worktree holds the default branch or a file is in the way, say so, and leave the checkout and its branch.
 
-Fast-forward a free checkout (`git pull --ff-only`). Untracked files do not hold it up: when git refuses because one is in the way, report the files it names and leave them. Then install from the lockfile in frozen mode (`pnpm install --frozen-lockfile`, `npm ci`) when the lockfile is newer than the install's own record (`node_modules/.pnpm/lock.yaml` for pnpm, `node_modules/.package-lock.json` for npm) or the record is missing, whoever pulled, since another session may have pulled first.
+Fast-forward a free checkout: `git fetch <remote>`, then `git merge --ff-only --no-overwrite-ignore <remote>/<default branch>`, since `git pull` overwrites an ignored file in the way. Untracked and ignored files do not hold it up: when git refuses because one is in the way, report the files it names and leave them. Then install from the lockfile in frozen mode (`pnpm install --frozen-lockfile`, `npm ci`) when the lockfile is newer than the install's own record (`node_modules/.pnpm/lock.yaml` for pnpm, `node_modules/.package-lock.json` for npm) or the record is missing, whoever pulled, since another session may have pulled first.
 
 When it is on any other branch or has changes to tracked files, it is busy: leave it as it is, and tell the user what to run once it is free. When an install changes the lockfile, report the drift and what would settle it, and leave the stash to the user.
 
@@ -103,7 +103,7 @@ Offer to clean up each one whose pull request merged or closed, each branch with
 
 ## 8. Report
 
-Report what was removed and what stays, with the reason each stays, the worktree's parent folder and the head branch on the remote included; each daemon stopped; the session's move to the main checkout; the main checkout's state, with a switch to the default branch and each untracked file that kept it from fast-forwarding; each linked issue's state, with the boxes ticked, the edits and comments made, and the open pull requests that still cite it; the test plan items ticked, and each left unticked with the reason; the folder of kept checks, removed or kept; the follow-up issue filed; the notes updated; and the post-merge steps run or left to the user.
+Report what was removed and what stays, with the reason each stays, the worktree's parent folder and the head branch on the remote included; each daemon stopped; the session's move to the main checkout; the main checkout's state, with a switch to the default branch and each untracked or ignored file that kept it from switching or fast-forwarding; each linked issue's state, with the boxes ticked, the edits and comments made, and the open pull requests that still cite it; the test plan items ticked, and each left unticked with the reason; the folder of kept checks, removed or kept; the follow-up issue filed; the notes updated; and the post-merge steps run or left to the user.
 
 ## Stacks
 

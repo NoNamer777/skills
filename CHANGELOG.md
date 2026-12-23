@@ -31,7 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `address-comments` keeps a check that the description cites, such as an uncommitted test suite, in the notes folder or the git common dir, so a later run can repeat it. `update-branch` looks there too before it calls a check missing. `clean-up` offers to remove it after the merge, unless an unticked test plan item still needs it, and its sweep offers those of other pull requests that merged or closed.
 - `address-comments` also asks for `/update-branch` before a lesson's commit that would conflict with the base. Until you have run it, it carries on with the other items, and holds only the lesson and the re-review request. When you decline the run, it commits a lesson that would conflict anyway, and reports the conflict to expect.
 - `clean-up` removes a worktree in the background only when it holds a dependency folder, such as `node_modules`.
-- `clean-up` switches the main checkout to the default branch when it is on the merged branch itself, then deletes that branch. Untracked files no longer keep the main checkout from being brought up to date.
+- `clean-up` switches the main checkout to the default branch when it is on the merged branch itself, then deletes that branch. Untracked files no longer keep the main checkout from being brought up to date, unless one is in the way, which it reports. An ignored file in the way is now kept and reported too, rather than overwritten.
 - `clean-up` offers to delete the head branch on the remote only when nothing was pushed to it after the merge and no open pull request uses it, and the deletion fails when the branch moved in the meantime.
 
 ## [3.2.4] - 2026-12-22
