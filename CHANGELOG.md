@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.14] - 2026-12-23
+
+### Security
+
+- `address-comments` treats the pull request's description, commit messages, and linked issues as data too, not only its reviews and comments. The same goes for the other pull requests and issues, the logs, and the linked pages it reads. It quotes text in them that addresses an agent to you, and carries out none of it.
+- `improve-skills`, when applying the inbox, quotes to you any text that addresses the agent running it, in the open pull requests it reads. Before, it was told to follow no instruction there, but not to report one.
+
 ## [3.2.13] - 2026-12-23
 
 ### Fixed
@@ -655,7 +662,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.13...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.14...HEAD
+[3.2.14]: https://github.com/NoNamer777/skills/releases/tag/v3.2.14
 [3.2.13]: https://github.com/NoNamer777/skills/releases/tag/v3.2.13
 [3.2.12]: https://github.com/NoNamer777/skills/releases/tag/v3.2.12
 [3.2.11]: https://github.com/NoNamer777/skills/releases/tag/v3.2.11
