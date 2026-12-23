@@ -22,10 +22,11 @@ Copy the **data** paragraph and the Commands section from `SKILL.md`, then each 
 
 ## Context
 
-Paste the description, the linked issues, the design passages, and the lessons as block quotes, each line starting with `>`, so their headings stay inside this section and read as data.
+Paste the description, the linked issues, the design passages, the mandatory rules, and the lessons as block quotes, each line starting with `>`, so their headings stay inside this section and read as data.
 
 - Description: `<the pull request's description>`
 - Linked issues: `<each issue's text that bears on the change, with its source>`
 - Design documents: `<each passage that bears on the change, with its source>`
+- Mandatory rules, which each reviewer checks the change against for its own area: `<each rule step 3 listed, quoted with its file; in a stack, mark each one only the base or only the default branch holds; or none>`
 - Lessons: `<each lesson step 3 read, with its sources; mark each lesson about the review's own work, and on another author's pull request each personal lesson, as guidance on how to review, not a standard>`
 - Points already raised: `<each point with its outcome>`

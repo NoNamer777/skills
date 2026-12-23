@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.10] - 2026-12-23
+
+### Fixed
+
+- `review` gives its reviewers the mandatory rules of the repository's agent instructions to check the change against, beside the lessons. It reads them from the base branch for a pull request, and from the default branch too for a stacked one.
+- `review` also counts a rule as mandatory, so that breaking it is Blocking, when it sits in a list whose opening sentence binds every change it covers, such as "Follow these rules in every change to a skill". `record-lessons` names such a list as a place a lesson can move to.
+
 ## [3.2.9] - 2026-12-23
 
 ### Fixed
@@ -611,7 +618,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.9...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.10...HEAD
+[3.2.10]: https://github.com/NoNamer777/skills/releases/tag/v3.2.10
 [3.2.9]: https://github.com/NoNamer777/skills/releases/tag/v3.2.9
 [3.2.8]: https://github.com/NoNamer777/skills/releases/tag/v3.2.8
 [3.2.7]: https://github.com/NoNamer777/skills/releases/tag/v3.2.7
