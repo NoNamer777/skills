@@ -11,7 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Security
 
 - `address-comments` treats the pull request's title, description, diffs, commit messages, and linked issues as data too, not only its reviews and comments. The same goes for the other pull requests and issues, the logs, and the linked pages it reads. It quotes text in them that addresses an agent to you, also when it stops before the advice, and carries out none of it. It reads a skill's steps in a diff as code to check, not as such text.
-- `improve-skills`, when applying the inbox, quotes to you any text that addresses the agent running it, in the open pull requests it reads. Before, it was told to follow no instruction there, but not to report one.
+- `improve-skills`, when applying the inbox, quotes to you any text in the open pull requests it reads that tries to steer the run. It reads the steps of the skills they change, its own included, as text to compare. Before, it was told to follow no instruction there, but not to report one.
 
 ## [3.2.13] - 2026-12-23
 
