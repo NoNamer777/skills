@@ -153,7 +153,7 @@ Once the checkout is up to date, or on that new branch, resolve the toolchain in
 
 A new worktree is a fresh clone, and an existing one may have nothing installed: install its own dependencies through the toolchain invocation, from the lockfile in frozen mode (`pnpm install --frozen-lockfile`, `npm ci`) before any check, rather than link another checkout's, whose versions may differ.
 
-Items that change neither code nor `docs/agents/lessons.md` skip this step.
+Items that change neither code nor `docs/agents/lessons.md` skip this step. A run with only such items still resolves the toolchain as above, in the checkout it works in, before its first command that runs the repository's tools or hooks, such as an approved rerun or the rewrite of a pushed commit.
 
 ## 7. Make the changes
 
