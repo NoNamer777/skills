@@ -47,7 +47,7 @@ When the repository has no `docs/agents/lessons.md`, ask the user to confirm whi
 
 When the run that teaches a repository lesson opens no pull request, or its pull request has merged or closed, ask where the lesson lands: on the next pull request it bears on, kept in the drafts file until then, or on a `docs/<slug>` branch and pull request of its own. In a repository with no remote, propose that branch alone. Its source is the issue or pull request whose discussion taught it.
 
-When a source you add brings a lesson to five sources or more, suggest moving it into `AGENTS.md` or `CONTRIBUTING.md` in mandatory wording, as [Citing a lesson](#citing-a-lesson) describes, in a change of its own.
+When a source you add brings a lesson to five sources or more, suggest moving it into `AGENTS.md` or `CONTRIBUTING.md` in one of the forms [Citing a lesson](#citing-a-lesson) describes, in a change of its own.
 
 Write a lesson only once the user approves it. Done when each approved lesson is committed, or written to its file or the drafts file, and each approved move has put the lessons in the file it names and removed the copy.
 
@@ -57,4 +57,4 @@ When the user calls this skill, take the rule from the argument, or ask for it, 
 
 ## Citing a lesson
 
-A lesson about the change is a Suggestion when a reviewer cites it, and the review comment quotes the lesson and names its sources, each in a code span, as in `` `<owner>/<repo>#<number>` ``, so GitHub adds no cross-reference to the pull requests and issues that taught it. It becomes Blocking only by moving into `AGENTS.md` or `CONTRIBUTING.md` in mandatory wording. A lesson about how to review is never cited against a change.
+A lesson about the change is a Suggestion when a reviewer cites it, and the review comment quotes the lesson and names its sources, each in a code span, as in `` `<owner>/<repo>#<number>` ``, so GitHub adds no cross-reference to the pull requests and issues that taught it. It becomes Blocking only by moving into `AGENTS.md` or `CONTRIBUTING.md` in mandatory wording, or into a list there whose opening sentence binds every change it covers. A lesson about how to review is never cited against a change.
