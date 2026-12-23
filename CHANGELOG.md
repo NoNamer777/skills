@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `update-branch` and `address-comments` leave the main checkout on its branch, and work there, when an ignored file is in the way of its switch to the default branch, and name the file.
 - `update-branch` fetches and merges the pull request's head after a rejected push, rather than run `git pull`, so it merges the commit it checked for ignored files.
 - `update-branch` and `address-comments` report each ignored file that was in the way, and what became of it.
+- `update-branch`, `address-comments`, and `review` say what is left undone when you neither move an ignored file nor give it up.
 - `address-comments` names the command that brings a branch up to date when it stops because the branch is behind its remote.
 - `review` records a fresh worktree you pick over resetting a branch or losing an ignored file, so its clean-up finds it.
 
