@@ -85,7 +85,7 @@ When it is on any other branch or has changes to tracked files, it is busy: leav
 
 ## 5. Run the post-merge steps
 
-Run the steps the agent instructions, and the guides they point to for merges and for issues, name for after a merge, such as tagging a release or unassigning a closed issue, in the order they give, and through the toolchain invocation when they run the repository's tools or hooks, as pushing a tag does. Ask before any step that writes outside the local checkout, such as pushing a tag or publishing a release, unless the instructions already make it part of every merge.
+Run the steps the agent instructions, and the guides they point to for merges and for issues, name for after a merge, such as tagging a release or unassigning a closed issue, in the order they give, and through the toolchain invocation when they run the repository's tools or hooks, as pushing a tag does. When such a step acts on a linked GitHub issue, name the issue by its URL from `closingIssuesReferences` (step 1) rather than by the number a guide's command shows. Take the owner, repository, and number of a `gh api` path from that URL too. A bare number names an issue in the current repository. Ask before any step that writes outside the local checkout, such as pushing a tag or publishing a release, unless the instructions already make it part of every merge.
 
 ## 6. Check the linked issues, test plan, and notes
 
