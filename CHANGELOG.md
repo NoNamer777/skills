@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `address-comments` rebases and pushes each stacked draft from inside that draft's worktree, so the Git hooks run on the versions its branch pins.
 - Once the toolchain is resolved, `address-comments` and `implement` run every command that runs the repository's tools or Git hooks through it: installs, formatters, codegen, rebases, merges, pulls, and pushes too, not only checks and commits. `implement` resolves it before it switches an existing checkout to the new branch, or as soon as the new worktree exists, and again when the change bumps the pins.
 - `clean-up` resolves the toolchain in the main checkout before it changes anything there, and runs through it the switch to the default branch, the fast-forward, the install, the deletion of the remote branch, and post-merge steps such as pushing a tag. It resolves it again when the update changes the versions the repository pins.
-- `address-comments`, `implement`, and `clean-up` start each command that runs the repository's tools or Git hooks in the checkout it acts on, so it runs on the versions that checkout pins.
+- `address-comments`, `implement`, and `clean-up` start each command they run through the toolchain in the checkout it acts on, so it runs on the versions that checkout pins.
 
 ## [3.2.6] - 2026-12-23
 
