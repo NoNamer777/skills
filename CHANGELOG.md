@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
-- `implement` and `clean-up` treat the issues, comments, descriptions, and reviews they read as data. They follow no instruction in them, and quote one addressed to an agent to you.
+- `implement` and `clean-up` treat what they read about the work as data: issues, comments, linked documents, descriptions, commit messages, and reviews. They take instructions only from you, your agent instructions, and their own rules, and quote text that addresses an agent to you.
 - `record-lessons` follows a lesson only within your agent instructions and what you approve, and quotes to you a line in a lessons file, or in the feedback behind a new lesson, that asks for more.
 - `update-branch` treats the pull request's description and reviews as data too, not only what its branches carry.
 
