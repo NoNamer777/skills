@@ -11,7 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - `improve-skills`, when applying the inbox, checks that both branches exist before it tests whether two pull requests conflict, and stops on one that does not. A mistyped branch name read as a conflict before, so the run stacked pull requests that would have merged.
-- `review` fetches the head of each open pull request it compares with the change before it tests whether they conflict. When a head or the base is missing, it compares only the text, and tells you which pull request it did not check for conflicts, and why. A head missing from the checkout read as a conflict before.
+- `review` fetches the head of each open pull request it compares with the change before it tests whether they conflict. When a head or the base is missing, or git cannot complete the merge, as can happen in a shallow clone, it compares only the text, and tells you which pull request it did not check for conflicts, and why. A head missing from the checkout read as a conflict before.
 
 ## [3.2.8] - 2026-12-23
 
