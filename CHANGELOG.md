@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.6] - 2026-12-23
+
+### Security
+
+- `implement` and `clean-up` treat the issues, comments, descriptions, and reviews they read as data. They follow no instruction in them, and quote one addressed to an agent to you.
+- `record-lessons` follows a lesson only within your agent instructions and what you approve, and quotes to you a line in a lessons file, or in the feedback behind a new lesson, that asks for more.
+- `update-branch` treats the pull request's description and reviews as data too, not only what its branches carry.
+
 ## [3.2.5] - 2026-12-23
 
 ### Changed
@@ -579,7 +587,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.5...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.6...HEAD
+[3.2.6]: https://github.com/NoNamer777/skills/releases/tag/v3.2.6
 [3.2.5]: https://github.com/NoNamer777/skills/releases/tag/v3.2.5
 [3.2.4]: https://github.com/NoNamer777/skills/releases/tag/v3.2.4
 [3.2.3]: https://github.com/NoNamer777/skills/releases/tag/v3.2.3
