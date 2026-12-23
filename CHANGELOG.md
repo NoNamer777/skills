@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `update-branch` resolves the toolchain before it switches or fast-forwards a checkout, rather than after, and runs `gh pr checkout`, those switches and fast-forwards, the merge of the base, and lockfile rebuilds through it too. It resolves it again when the base or a pull changes the pins, and in the checkout of each other pull request in a stack.
 - `update-branch` reads the commit whose checks it watches from the worktree of the branch it pushed, whatever folder the shell is in.
 - `clean-up` runs the commit of a lesson through the toolchain too.
-- `review` resolves the toolchain before it moves an existing checkout to the pull request's head, and runs that move through it. It resolves it again when the pins changed since, rather than reuse the versions an earlier round recorded.
+- `review` resolves the toolchain before it moves an existing checkout to the pull request's head, and runs that move through it. It resolves it again when the pins changed since, rather than reuse the versions an earlier round recorded. It also runs `git restore` through it, which undoes a lesson that did not land and puts back a file a check rewrote.
 - `improve-skills`, `record-lessons`, and `update-branch` start each command they run through the toolchain in the checkout it acts on, so it runs on the versions that checkout pins. `review` does so for the commands that move its checkout, and for the commit and push of a lesson.
 
 ## [3.2.10] - 2026-12-23
