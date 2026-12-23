@@ -42,4 +42,4 @@ Done when each approved edit belongs to an open pull request, or to one whose dr
 
 Set the status of each entry whose edit is in an open pull request to `applied <pull request URL>`, and leave the entries of a declined draft `open`. Then record this run's own friction as an `improve-skills` entry, as steps 2 to 4 of [SKILL.md](SKILL.md) describe, limited to this run.
 
-Report each pull request, the entries per status, and the open entries left, naming those whose draft the user declined and the stash that holds its edits.
+Report each pull request, the entries per status, and the open entries left, naming those whose draft the user declined and what holds its edits: the stash, or its local branch when they were committed.
