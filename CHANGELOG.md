@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.16] - 2026-12-23
+
+### Fixed
+
+- `implement` names a GitHub issue in another repository in full, as `Closes <owner>/<repo>#<number>` or `Refs: <owner>/<repo>#<number>`, in the pull request's description and the commit messages, also where your guides show only the short form. Before, it wrote only the number, which GitHub reads as an issue in the pull request's own repository. The merge could then close an unrelated issue there, and leave the one it implements open.
+- `implement` names a GitHub issue, its parent, and each linked issue by its URL in every `gh issue` command after the one that first reads the issue, such as when it assigns, ticks, edits, comments on, or closes one. It takes the owner, repository, and number of a `gh api` path from that URL too. This covers the commands your guides show with a bare number, which could change whichever issue had that number in the current repository.
+- `implement` cites an issue, a pull request, or a commit by its URL in text that lands in another repository, such as a comment on the issue that names the pull request. It can also cite an issue or a pull request there as `<owner>/<repo>#<number>`.
+
 ## [3.2.15] - 2026-12-23
 
 ### Fixed
@@ -673,7 +681,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.15...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.16...HEAD
+[3.2.16]: https://github.com/NoNamer777/skills/releases/tag/v3.2.16
 [3.2.15]: https://github.com/NoNamer777/skills/releases/tag/v3.2.15
 [3.2.14]: https://github.com/NoNamer777/skills/releases/tag/v3.2.14
 [3.2.13]: https://github.com/NoNamer777/skills/releases/tag/v3.2.13
