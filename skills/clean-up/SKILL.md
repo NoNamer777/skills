@@ -37,7 +37,7 @@ When `git -C <path> status --porcelain` lists only deletions, a removal may stil
 
 ## 3. Remove the worktree and the branch
 
-First, once per run, resolve the toolchain in the main checkout: compare the version each tool reports (`node --version`, `pnpm --version`, and the like) with the repository's pins, and find the **toolchain invocation**, the one that resolves the pinned versions, such as `mise exec --`. When the repository pins no tools, skip this and run each command as it is. For the rest of the run, run through it every command that runs the repository's tools or hooks: each install, and each `git switch`, `git merge`, and `git push`, one that deletes a branch included, since Git hooks call the project's tools too.
+First, once per run, resolve the toolchain in the main checkout: compare the version each tool reports (`node --version`, `pnpm --version`, and the like) with the repository's pins, and find the **toolchain invocation**, the one that resolves the pinned versions, such as `mise exec --`. When the repository pins no tools, skip this and run each command as it is. For the rest of the run, run through it every command that runs the repository's tools or hooks: each install, and each `git switch`, `git merge`, and `git push`, one that deletes a branch included, since Git hooks call the project's tools too. Run each one from inside the checkout it acts on, since an invocation such as `mise exec --` takes the pins of the folder it starts in, even with `git -C`.
 
 Remove the worktree from the main checkout, since a worktree cannot remove the folder you stand in:
 
