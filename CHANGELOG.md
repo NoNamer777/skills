@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `implement` notes the mandatory rules of your agent instructions and the guides they point to, names in its plan the ones that apply, and checks the change against them before it drafts the pull request. It left these rules out of that check before, so a lesson that moved into `CONTRIBUTING.md` dropped out of it.
 - `review` gives its reviewers the mandatory rules of the repository's agent instructions to check the change against, beside the lessons. It reads them from the base branch for a pull request, and from the default branch too for a stacked one.
 - `review` also counts a rule as mandatory, so that breaking it is Blocking, when it sits in a list whose opening sentence binds every change it covers, such as "Follow these rules in every change to a skill". `record-lessons` names such a list as a place a lesson can move to.
 
