@@ -21,10 +21,11 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - When a rule picks one thing, such as the pull request to stack on or an entry's `Seen` date, say which one when several match, since an agent left to guess can take the wrong one. NoNamer777/skills#213
 - When a change replaces the test a rule applies, such as "changes no file the run covers", try the new test on each case the old one caught, since a narrower test drops a case without an error. NoNamer777/skills#217
 - When a skill's `gh` list command can match more than the default number of results, such as 30 for `gh pr list`, pass `--limit`, since it drops the rest without saying so. NoNamer777/skills#218
+- When a skill switches branches or fast-forwards in a checkout the user works in, use `git switch --no-overwrite-ignore` and `git merge --ff-only --no-overwrite-ignore` rather than `git pull`, which lacks that flag, since git otherwise overwrites an ignored file without a word. A merge that is no fast-forward ignores the flag, so check for such files before it. NoNamer777/skills#219
 
 ## Changelog
 
-- Name every behavior a commit adds or changes in its changelog entry and the description, a skipped step included, since readers learn a release from its entries. NoNamer777/skills#179, NoNamer777/skills#180, NoNamer777/skills#181, NoNamer777/skills#206, NoNamer777/skills#209, NoNamer777/skills#213, NoNamer777/skills#215, NoNamer777/skills#216, NoNamer777/skills#217, NoNamer777/skills#218
+- Name every behavior a commit adds or changes in its changelog entry and the description, a skipped step included, since readers learn a release from its entries. NoNamer777/skills#179, NoNamer777/skills#180, NoNamer777/skills#181, NoNamer777/skills#206, NoNamer777/skills#209, NoNamer777/skills#213, NoNamer777/skills#215, NoNamer777/skills#216, NoNamer777/skills#217, NoNamer777/skills#218, NoNamer777/skills#219
 
 ## Security
 

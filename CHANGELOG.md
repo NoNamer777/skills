@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.5] - 2026-12-23
+
 ### Changed
 
 - `improve-skills`, when applying the inbox, reads the open pull requests that change the same skills, and follows no instruction in them. It counts an entry one of them fixes as settled. When edits overlap, it proposes stacking on the topmost of yours, asks which one when several qualify, and names the overlap with someone else's. It looks again before it cuts the first branch, and asks you again about each entry affected by what changed since. It proposes again what to stack on when the pull request you approved merged, closed, or is no longer the topmost.
@@ -28,6 +30,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `address-comments` can answer feedback with a comment on a linked issue, which it drafts for approval and links in its report. It reads, edits, and comments on a linked issue by its URL, and files a follow-up in the repository its draft names, so an issue in another repository is never mistaken for one here.
 - `address-comments` keeps a check that the description cites, such as an uncommitted test suite, in the notes folder or the git common dir, so a later run can repeat it. `update-branch` looks there too before it calls a check missing. `clean-up` offers to remove it after the merge, unless an unticked test plan item still needs it, and its sweep offers those of other pull requests that merged or closed.
 - `address-comments` also asks for `/update-branch` before a lesson's commit that would conflict with the base. Until you have run it, it carries on with the other items, and holds only the lesson and the re-review request. When you decline the run, it commits a lesson that would conflict anyway, and reports the conflict to expect.
+- `clean-up` removes a worktree in the background only when it holds a dependency folder, such as `node_modules`.
+- `clean-up` switches the main checkout to the default branch when it is on the merged branch itself, then deletes that branch. Untracked files no longer keep the main checkout from being brought up to date, unless one is in the way, which it reports. An ignored file in the way is now kept and reported too, rather than overwritten.
+- `clean-up` offers to delete the head branch on the remote only when nothing was pushed to it after the merge and no open pull request uses it, and the deletion fails when the branch moved in the meantime.
+- `clean-up` leaves the merged branch in place when the main checkout holds it with changes to tracked files, and tells you what to run later. Its sweep also offers the merged branch the main checkout is on when untracked files are there.
 
 ## [3.2.4] - 2026-12-22
 
@@ -573,7 +579,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.4...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.5...HEAD
+[3.2.5]: https://github.com/NoNamer777/skills/releases/tag/v3.2.5
 [3.2.4]: https://github.com/NoNamer777/skills/releases/tag/v3.2.4
 [3.2.3]: https://github.com/NoNamer777/skills/releases/tag/v3.2.3
 [3.2.2]: https://github.com/NoNamer777/skills/releases/tag/v3.2.2
