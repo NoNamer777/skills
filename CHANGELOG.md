@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- `address-comments`, `review`, and `update-branch` no longer offer a hard reset of a diverged branch when `git range-diff` or `git cherry`, which skip merge commits, missed an unpushed merge, such as one of the base with its own conflict resolution. The reset would have discarded it.
+- `address-comments`, `review`, and `update-branch` no longer offer a hard reset of a diverged branch when `git range-diff` or `git cherry`, which skip merge commits, missed an unpushed merge, such as one of the base with its own conflict resolution. The reset would have discarded it. They no longer offer it either for a merge that was pushed before the remote was rebased, except that `review` still does when the branch's reflog shows only its creation and fast-forwards.
 
 ## [3.2.7] - 2026-12-23
 
