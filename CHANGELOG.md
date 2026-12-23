@@ -16,7 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `update-branch`, `address-comments`, and `review` report each ignored file that was in the way, and what became of it.
 - `update-branch`, `address-comments`, and `review` say what is left undone when you neither move an ignored file nor give it up.
 - `address-comments` names the command that brings a branch up to date when it stops because the branch is behind its remote.
-- `review` records each worktree it creates and marks the one in use, so later rounds, `address-comments`, and the clean-up find the right one. Its clean-up lists the ignored files of each worktree, and asks before it removes one that holds a file you kept, or another that may exist nowhere else. `clean-up` removes each worktree a review recorded.
+- `review` records each worktree it creates and marks the one in use, so later rounds, `address-comments`, and the clean-up find the right one. Its clean-up lists the ignored files of each worktree, and asks before it removes one that holds a file you kept, or another that may exist nowhere else. It keeps the review's state file until each worktree the file records is gone. `clean-up` removes each worktree a review recorded.
 
 ## [3.2.12] - 2026-12-23
 
