@@ -10,8 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- `address-comments` resolves the toolchain the repository pins before it installs dependencies, and before it runs a check to try a reviewer's claim, rather than only before its own checks. It resolves it again in the worktree of another pull request whose branch pins other versions.
-- `address-comments` and `implement` run every command that runs the repository's tools or Git hooks through that toolchain: installs, formatters, codegen, rebases, merges, pulls, and pushes too, not only checks and commits. `implement` resolves it as soon as the branch or worktree exists.
+- `address-comments` resolves the toolchain the repository pins before it switches a checkout that already exists, before it installs dependencies, and before it runs a check to try a reviewer's claim, rather than only before its own checks. A run that changes no code resolves it too, before its first command that runs the repository's tools or Git hooks. It resolves it again when the pins change, and in the worktree of another pull request whose branch pins other versions.
+- `address-comments` rebases and pushes each stacked draft from inside that draft's worktree, so the Git hooks run on the versions its branch pins.
+- Once the toolchain is resolved, `address-comments` and `implement` run every command that runs the repository's tools or Git hooks through it: installs, formatters, codegen, rebases, merges, pulls, and pushes too, not only checks and commits. `implement` resolves it before it switches an existing checkout to the new branch, or as soon as the new worktree exists, and again when the change bumps the pins.
 - `clean-up` resolves the toolchain in the main checkout before it changes anything there, and runs through it the switch to the default branch, the fast-forward, the install, the deletion of the remote branch, and post-merge steps such as pushing a tag. It resolves it again when the update changes the versions the repository pins.
 
 ## [3.2.6] - 2026-12-23
