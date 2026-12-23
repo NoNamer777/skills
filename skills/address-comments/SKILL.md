@@ -155,7 +155,11 @@ git diff-tree -r -t -z --name-only --no-renames --diff-filter=A --line-prefix=':
 
 - For a reset, the commit it resets to.
 - For `gh pr checkout`, the pull request's head: run `git fetch <remote> pull/<number>/head`, with the remote whose URL names `<owner>/<repo>`, and pass `FETCH_HEAD`. When the head branch exists locally, check that branch too, since `gh` switches to it first.
-- For a rebase, the commit it starts from, such as `<commit>^` or the branch given to `--onto`.
+- For a rebase, the commit it starts from, such as `<commit>^` or the branch given to `--onto`. A rebase also replays commits, and a file that one adds and a later one deletes is in neither tree. So run this too, and treat each file it prints the same way:
+
+  ```bash
+  git rev-list <target>..HEAD | git diff-tree --stdin -r -z --no-commit-id --name-only --no-renames --diff-filter=A --line-prefix=':(literal,icase)' | xargs -0 git ls-files --others --ignored --exclude-standard -- .git
+  ```
 
 The `.git` at the end keeps it from printing every ignored file when the target adds nothing. Each file it prints is in the way, with two exceptions. When the target adds the first tracked files to an ignored folder, the check prints every file in that folder, and git overwrites only those the target tracks too. On a case-sensitive file system, it also prints a file whose name differs from the target's only in letter case, which git keeps. An error is no empty list: when a command here prints one, the check has not run, so report it and ask the user before going on. When a file is in the way, by the check or by git's refusal, name it, and wait until the user has moved it or said that it may be overwritten. Then run the check or the refused command again, and go on once each file still in the way is one they gave up, without the flag for a command that has it. Only the switch of the main checkout below differs, and says what to do instead. Name each such file in the final report, with whether the user moved it, it was overwritten, or it kept the main checkout from switching.
 
