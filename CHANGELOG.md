@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.7] - 2026-12-23
+
+### Fixed
+
+- `address-comments` resolves the toolchain the repository pins before it installs dependencies, and before it runs a check to try a reviewer's claim, rather than only before its own checks. It resolves it again in the worktree of another pull request whose branch pins other versions.
+- `address-comments` and `implement` run every command that runs the repository's tools or Git hooks through that toolchain: installs, formatters, codegen, rebases, merges, pulls, and pushes too, not only checks and commits. `implement` resolves it as soon as the branch or worktree exists.
+- `clean-up` resolves the toolchain in the main checkout before it changes anything there, and runs through it the switch to the default branch, the fast-forward, the install, the deletion of the remote branch, and post-merge steps such as pushing a tag. It resolves it again when the update changes the versions the repository pins.
+
 ## [3.2.6] - 2026-12-23
 
 ### Security
@@ -587,7 +595,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.6...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.7...HEAD
+[3.2.7]: https://github.com/NoNamer777/skills/releases/tag/v3.2.7
 [3.2.6]: https://github.com/NoNamer777/skills/releases/tag/v3.2.6
 [3.2.5]: https://github.com/NoNamer777/skills/releases/tag/v3.2.5
 [3.2.4]: https://github.com/NoNamer777/skills/releases/tag/v3.2.4
