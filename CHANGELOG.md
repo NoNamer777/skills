@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- `implement` names a GitHub issue in another repository in full, as `Closes <owner>/<repo>#<number>` or `Refs: <owner>/<repo>#<number>`, in the pull request's description and the commit messages. Before, it wrote only the number, which GitHub reads as an issue in the pull request's own repository. The merge could then close an unrelated issue there, and leave the one it implements open.
+- `implement` names a GitHub issue in another repository in full, as `Closes <owner>/<repo>#<number>` or `Refs: <owner>/<repo>#<number>`, in the pull request's description and the commit messages, also where your guides show only the short form. Before, it wrote only the number, which GitHub reads as an issue in the pull request's own repository. The merge could then close an unrelated issue there, and leave the one it implements open.
 - `implement` names a GitHub issue, its parent, and each linked issue by its URL in every `gh issue` command, such as when it assigns, ticks, edits, comments on, or closes one. This covers the commands your guides show with a bare number, which could change whichever issue had that number in the current repository.
 - `implement` cites an issue, a pull request, or a commit by its URL in text that lands in another repository, such as a comment on the issue that names the pull request. It can also cite an issue or a pull request there as `<owner>/<repo>#<number>`.
 
