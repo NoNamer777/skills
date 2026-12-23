@@ -4,7 +4,7 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 
 ## Skills
 
-- When a skill routes the repository's tools through a toolchain invocation, resolve it before the first command that runs them, and route every such command through it, installs and pushes included. Hooks run on commit, pull, and push, and a lockfile rebuild or codegen runs the tools too. NoNamer777/skills#150, NoNamer777/skills#180, NoNamer777/skills#209
+- When a skill routes the repository's tools through a toolchain invocation, resolve it before the first command that runs them, and again when the pins change, and route every such command through it, installs and pushes included. Hooks run on commit, switch, merge, rebase, pull, and push, and a lockfile rebuild or codegen runs the tools too. Run each one from inside the checkout it acts on, since the invocation takes the pins of the folder it starts in, even with `git -C`. NoNamer777/skills#150, NoNamer777/skills#180, NoNamer777/skills#209, NoNamer777/skills#230
 - When a skill decides from `git cherry` or `git range-diff` that local commits already exist elsewhere, also rule out merge commits (`git rev-list --merges`), since both skip them and a merge can hold content nowhere else. NoNamer777/skills#152, NoNamer777/skills#173
 - When a skill's text acts on part of a command's output, such as naming the merges a log prints, run the command on a real case and check that its flags keep that part, since a flag such as `--no-merges` can drop it without an error. NoNamer777/skills#153
 - Never search for a bare issue or pull request number, since it matches any text holding those digits: read a GitHub issue's cross-references from its timeline, and search text for `#<number>`. NoNamer777/skills#153
