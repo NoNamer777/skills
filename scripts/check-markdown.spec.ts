@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
     anchors,
@@ -295,6 +296,29 @@ describe('checkLink', () => {
     });
 });
 
+/**
+ * A module that answers for gh in a Node.js started under that name, and leaves any other alone. Node.js makes the first
+ * argument a path, as it does for a script to run, so the log takes its last part.
+ */
+const GH_STUB = `
+import { appendFileSync, readFileSync, writeSync } from 'node:fs';
+import { basename } from 'node:path';
+
+if (process.argv0 === 'gh') {
+    const { STUB_HTML, STUB_LOG } = process.env;
+    const [, command, ...args] = process.argv;
+
+    appendFileSync(STUB_LOG, [basename(command), ...args].join(' ') + '\\n');
+    appendFileSync(STUB_LOG + '.in', readFileSync(0));
+
+    if (!STUB_HTML) {
+        process.exit(1);
+    }
+    writeSync(1, STUB_HTML);
+    process.exit(0);
+}
+`;
+
 describe('the script, run through a symlink with a stub gh', () => {
     let root: string;
 
@@ -308,7 +332,9 @@ describe('the script, run through a symlink with a stub gh', () => {
                 encoding: 'utf8',
                 env: {
                     ...process.env,
-                    PATH: `${join(root, 'bin')}${delimiter}${process.env['PATH'] ?? ''}`,
+                    NODE_OPTIONS: `--import=${pathToFileURL(join(root, 'gh-stub.mjs')).href}`,
+                    // Only the stub's folder, so a stub that does not start fails the test rather than reach the real gh.
+                    PATH: join(root, 'bin'),
                     STUB_HTML: rendered,
                     STUB_LOG: join(root, 'gh.log'),
                 },
@@ -321,11 +347,9 @@ describe('the script, run through a symlink with a stub gh', () => {
     beforeEach(() => {
         root = mkdtempSync(join(tmpdir(), 'check-markdown-'));
         mkdirSync(join(root, 'bin'));
-        writeFileSync(
-            join(root, 'bin/gh'),
-            '#!/bin/sh\necho "$*" >> "$STUB_LOG"\ncat >> "$STUB_LOG.in"\n[ -n "$STUB_HTML" ] || exit 1\nprintf "%s" "$STUB_HTML"\n',
-            { mode: 0o755 },
-        );
+        writeFileSync(join(root, 'gh-stub.mjs'), GH_STUB);
+        // On Windows, execFileSync starts an executable but no script, so the stub runs in a Node.js named gh.
+        symlinkSync(process.execPath, join(root, 'bin', process.platform === 'win32' ? 'gh.exe' : 'gh'));
         symlinkSync(join(import.meta.dirname, '../skills/review'), join(root, 'skill'));
         writeFileSync(join(root, 'table.md'), `${TABLE}\n\n[table](table.md#table) :tada:\n`);
         writeFileSync(join(root, 'broken.md'), '[a](gone.md)\n\n| 1 | 2 |\n\n[b](lost.md)\n');
