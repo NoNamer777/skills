@@ -26,10 +26,6 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - When a skill's step reads Git state, such as the pushed commit from `HEAD`, name the checkout with `git -C <worktree>`, since an earlier step or the host may have left the shell in another folder. NoNamer777/skills#230, NoNamer777/skills#242
 - When a skill reads a branch's upstream after `gh pr checkout`, such as with `@{u}` or the counts of `git status -sb`, use `FETCH_HEAD` after `git fetch <remote> pull/<number>/head` instead, since `gh` stores a URL as the remote of a fork that has no named one, and `@{u}` then does not resolve. A bare `git fetch` can leave `FETCH_HEAD` at another branch when the branch has no upstream. NoNamer777/skills#248
 
-## Changelog
-
-- Name every behavior a commit adds or changes in its changelog entry and the description, a skipped step included, and claim no more than the change does, such as "every command" when some are left out, since readers learn a release from its entries. NoNamer777/skills#179, NoNamer777/skills#180, NoNamer777/skills#181, NoNamer777/skills#206, NoNamer777/skills#209, NoNamer777/skills#213, NoNamer777/skills#215, NoNamer777/skills#216, NoNamer777/skills#217, NoNamer777/skills#218, NoNamer777/skills#219, NoNamer777/skills#226, NoNamer777/skills#230, NoNamer777/skills#233, NoNamer777/skills#242, NoNamer777/skills#248
-
 ## Security
 
 - When a skill has an agent read an outside system with the user's credentials, have the user pick the identity, through the main agent when a sub agent reads, and quote no secret from what it reads, since only some log sources mask them. NoNamer777/skills#154
