@@ -424,5 +424,6 @@ describe('the script, run through a symlink with a stub gh', () => {
             `table.md:1: ${rendered === undefined ? '' : 'GitHub renders 0 tables and the source holds 1: '}${message}`,
         );
         expect(stdout).toContain('Problems found: 0. Files to check by hand: 1.');
+        expect(requests()).toHaveLength(1);
     });
 });
