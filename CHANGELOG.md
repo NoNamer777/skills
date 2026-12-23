@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.17] - 2026-12-23
+
+### Fixed
+
+- `improve-skills`, when applying the inbox, `implement`, and `record-lessons` no longer overwrite an ignored file without a word when they switch or fast-forward an existing checkout to a commit that tracks a file at the same path. Each fetches and fast-forwards rather than run `git pull`, which cannot refuse. When a file is in the way, the skill names it, and waits until you have moved it, said that it may be overwritten, or chosen to go on in a new worktree.
+- `improve-skills`, when applying the inbox, also checks for such files before each rebase, with the commits it replays, and finds one whose name differs only in the case of the letters A to Z. It first switches to the branch it rebases, or goes to the worktree that holds it, since the check reads the checked-out branch. When the check fails, it reports the error and asks before going on. When you neither move a file nor give it up, it skips the rebase, and leaves that pull request and those stacked on it unpushed and their entries open. It then moves the version bump of a release series to the new top one of the rest.
+- `implement` takes the edits along when it goes on in a new worktree and the checkout already holds the change, and resolves any conflict that gives. `improve-skills` and `record-lessons` install the dependencies in such a worktree before they commit there.
+- `improve-skills` and `implement` stop when you decline every option for a switch or a fast-forward, and say what is left undone. `record-lessons` then leaves the lesson uncommitted, and keeps it in the drafts file. In a repository with no remote, which has no drafts file, it only names the lesson.
+- `improve-skills`, `implement`, and `record-lessons` report each ignored file that was in the way, what became of it, and the worktree they added for one.
+
 ## [3.2.16] - 2026-12-23
 
 ### Fixed
@@ -681,7 +691,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.16...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.17...HEAD
+[3.2.17]: https://github.com/NoNamer777/skills/releases/tag/v3.2.17
 [3.2.16]: https://github.com/NoNamer777/skills/releases/tag/v3.2.16
 [3.2.15]: https://github.com/NoNamer777/skills/releases/tag/v3.2.15
 [3.2.14]: https://github.com/NoNamer777/skills/releases/tag/v3.2.14
