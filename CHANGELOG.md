@@ -33,6 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `clean-up` removes a worktree in the background only when it holds a dependency folder, such as `node_modules`.
 - `clean-up` switches the main checkout to the default branch when it is on the merged branch itself, then deletes that branch. Untracked files no longer keep the main checkout from being brought up to date, unless one is in the way, which it reports. An ignored file in the way is now kept and reported too, rather than overwritten.
 - `clean-up` offers to delete the head branch on the remote only when nothing was pushed to it after the merge and no open pull request uses it, and the deletion fails when the branch moved in the meantime.
+- `clean-up` leaves the merged branch in place when the main checkout holds it with changes to tracked files, and tells you what to run later. Its sweep also offers the merged branch the main checkout is on when untracked files are there.
 
 ## [3.2.4] - 2026-12-22
 
