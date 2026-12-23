@@ -24,6 +24,7 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - When a skill moves a checkout that already exists, pass `--no-overwrite-ignore` to `git switch`, `git checkout`, and `git merge --ff-only`, since git otherwise overwrites an ignored file without a word. `git pull`, `git reset --hard`, `git rebase`, and `gh pr checkout` lack that flag, and a merge that is no fast-forward ignores it, so check for such files before each. NoNamer777/skills#219, NoNamer777/skills#222
 - When a change moves a rule to another step, walk each path that skips that step or runs before it, since the old step may have covered a case the new one does not. NoNamer777/skills#230
 - When a skill's step reads Git state, such as the pushed commit from `HEAD`, name the checkout with `git -C <worktree>`, since an earlier step or the host may have left the shell in another folder. NoNamer777/skills#230, NoNamer777/skills#242
+- When a skill reads a branch's upstream after `gh pr checkout`, such as with `@{u}` or the counts of `git status -sb`, use `FETCH_HEAD` after a `git fetch` instead, since `gh` stores a URL as the remote of a fork that has no named one, and `@{u}` then does not resolve. NoNamer777/skills#248
 
 ## Changelog
 
