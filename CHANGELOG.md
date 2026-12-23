@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.9] - 2026-12-23
+
+### Fixed
+
+- `improve-skills`, when applying the inbox, checks that both branches exist before it tests whether two pull requests conflict, and stops on one that does not. A mistyped branch name read as a conflict before, so the run stacked pull requests that would have merged.
+- `review` fetches the head of each open pull request it compares with the change before it tests whether they conflict. When a head or the base is missing, it compares only the text, and tells you which pull request it did not check for conflicts, and why. A head missing from the checkout read as a conflict before.
+
 ## [3.2.8] - 2026-12-23
 
 ### Fixed
@@ -603,7 +610,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.8...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.9...HEAD
+[3.2.9]: https://github.com/NoNamer777/skills/releases/tag/v3.2.9
 [3.2.8]: https://github.com/NoNamer777/skills/releases/tag/v3.2.8
 [3.2.7]: https://github.com/NoNamer777/skills/releases/tag/v3.2.7
 [3.2.6]: https://github.com/NoNamer777/skills/releases/tag/v3.2.6
