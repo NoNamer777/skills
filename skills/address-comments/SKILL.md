@@ -208,6 +208,8 @@ A reviewer may ask to reword a commit already pushed. Weigh it with the push cos
 3. Rewrite the commit through the toolchain invocation: amend the last commit, or rebase for an earlier one, after the ignored-file check of step 6.
 4. Push through the toolchain invocation with `git push --force-with-lease=<headRefName>:<old head>`. Name the old head, since a bare `--force-with-lease` compares the remote with the remote-tracking ref, which any `git fetch` moves. Git then rejects the push with `stale info` when the remote gained a commit, or when the old head was never pushed.
 
+When the rewrite fails, such as when a hook refuses the message, skip the push. Run `git rebase --abort` when a rebase is open, report the error, hold the item's reply, and go on with the rest of the run. Name the reword as not done in the final report.
+
 When the push fails, put the old head back with `git -C <worktree> reset --keep <old head>`, report the error, and hold the item's reply. After `stale info`, check the branch again as step 6 describes, and reword the commit once the branch is up to date. After any other error, go on with the rest of the run, and name the reword as not done in the final report.
 
 ## 9. Reply
@@ -237,7 +239,7 @@ For each approved item, in order, as one chain that stops at the first failure, 
    gh api graphql -f query='mutation($id: ID!) { resolveReviewThread(input: {threadId: $id}) { thread { isResolved } } }' -f id=<thread-id>
    ```
 
-A `self-review` item skips the reply unless the user approved one, and an Acknowledge item, or an occurrence in another open pull request (step 4), skips the reply. An item whose lesson is held (step 4) still gets its reply. Done when every approved item that gets a reply or a reaction has it posted, or is held for a stack update (step 8) or the user's answer (step 5 or 8), and every settled self-review is marked handled. List each Follow-up left unfiled, each held item, lesson, and re-review request, and each self-review marked handled in the final report, so none is lost.
+A `self-review` item skips the reply unless the user approved one, and an Acknowledge item, or an occurrence in another open pull request (step 4), skips the reply. An item whose lesson is held (step 4) still gets its reply. Done when every approved item that gets a reply or a reaction has it posted, or is held for a stack update (step 8), a reword that was not done (step 8), or the user's answer (step 5 or 8), and every settled self-review is marked handled. List each Follow-up left unfiled, each held item, lesson, and re-review request, and each self-review marked handled in the final report, so none is lost.
 
 ## 10. Request a re-review
 
