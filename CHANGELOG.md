@@ -27,7 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `address-comments` commits items that share lines or a hunk one commit at a time as it makes them, once you approved the commits, and runs the checks on the last commit before the push. When a check fails, it stops, and rewrites the commit the fix belongs to only once you approve the fix.
 - `address-comments` can answer feedback with a comment on a linked issue, which it drafts for approval and links in its report.
 - `address-comments` keeps a check that the description cites, such as an uncommitted test suite, in the notes folder or the git common dir, so a later run can repeat it. `clean-up` removes it after the merge, unless an unticked test plan item still needs it.
-- `address-comments` also asks for `/update-branch` before a lesson's commit that would conflict with the base. Until you have run it, it carries on with the other items and holds only the lesson.
+- `address-comments` also asks for `/update-branch` before a lesson's commit that would conflict with the base. Until you have run it, it carries on with the other items, and holds only the lesson and the re-review request. When you decline the run, it commits a lesson that would conflict anyway, and reports the conflict to expect.
 
 ## [3.2.4] - 2026-12-22
 
