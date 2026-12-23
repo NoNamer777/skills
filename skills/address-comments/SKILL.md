@@ -121,7 +121,7 @@ Number the items and group them by category, in the table's order. For each item
 - Its link: a comment's `url`, or for a review summary the `url` from `reviews.graphql`.
 - `path:line`, its tags, and the reviewer's ask in one line.
 - The other occurrences step 4 found of a flagged pattern, each with a recommendation. Draft the edit of each one you recommend as part of the item, so approving the item approves it. List the rest as left out, so the user can bring them into scope or into a Follow-up. When one contradicts what the description claims about the whole change, recommend it, or draft the description edit instead.
-- The recommended action, and the draft reply. Write each reply as concisely as a review comment, in plain words and the reviewer's own terms, with no idioms: answer the point in a sentence or two, and leave `<sha>` as a placeholder where a commit will be cited, and `<issue>` where the link of an issue a Follow-up files will go.
+- The recommended action, and the draft reply. Write each reply as concisely as a review comment, in plain words and the reviewer's own terms, with no idioms: answer the point in a sentence or two, and leave `<sha>` as a placeholder where a commit will be cited, `<issue>` where the link of an issue a Follow-up files will go, and one such as `<count>` for each figure a run will supply.
 - For an item with a question for the user (step 4), the question in place of the draft reply, with the action each answer you can foresee leads to. Once they answer, redraft the item's advice from the answer, and present it for approval before acting on it. When the advice already drafted the action for that answer in full, and the user approved acting without asking, carry it out instead.
 - The reaction to the comment the reply answers: `THUMBS_UP` for a Fix, Already addressed, or Acknowledge item; `EYES` or none for an Answer or Clarify; none for a Push back unless the user asks for one. Approving the item approves its reaction.
 - For a Fix in the code, the draft commit message, in the commits step 8 describes.
@@ -181,7 +181,7 @@ A reviewer may ask to reword a commit already pushed. Rewrite it (amend the last
 
 ## 9. Reply
 
-Fill each `<sha>` placeholder with the short SHA of the pushed commit, and each `<issue>` with the issue its item files below. When a reply's content changed beyond the SHA, because a suggestion was adapted or a check forced a different fix, present it again before posting.
+Fill each `<sha>` placeholder with the short SHA of the pushed commit, each `<issue>` with the issue its item files below, and each figure from the run that supplies it. When a reply's content changed beyond its placeholders, because a suggestion was adapted or a check forced a different fix, present it again before posting.
 
 For each approved item, in order, as one chain that stops at the first failure, so a thread is resolved only after its reply posts. Write each call out with its own arguments, one item at a time, rather than loop over a list: zsh does not split an unquoted variable into words, so `set -- $pair` passes one argument where bash passes several. A `NOT_FOUND` right after a push usually means GitHub has not caught up: fetch the threads again (step 2) and retry once before treating the comment as gone.
 
