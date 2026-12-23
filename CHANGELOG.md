@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.15] - 2026-12-23
+
+### Fixed
+
+- `address-comments` checks the branch before it rewords a pushed commit, as it does before it changes code: it works in the worktree that holds the head branch, with a clean working tree that is up to date with its remote. Before, a reword could remove a commit from the remote that your local branch lacked, or take staged changes along. It checks for uncommitted changes again right before the rewrite, and holds the reword while there are any.
+- `address-comments` rewords a pushed commit before it reruns test plan items, makes the edits that name a commit, and updates the stack, so these build on the new commits.
+- `address-comments` drafts the new message of a commit it rewords in its advice, and asks there where to work when it needs to.
+- `address-comments` names the commit it expects on the remote when it force-pushes a reword, and pushes a rebased stacked draft with `--force-if-includes`. Git then rejects the push when the remote holds a commit your branch never had, even after a `git fetch`. After a failed push of a reword, it puts the old commit back and holds the reply. When the remote had moved, it checks the branch again, and rewords the commit once the branch is up to date. After a failed push of a stacked draft, it stops the stack update, puts that draft back after checking for ignored files the reset would overwrite, holds each reply that cites a commit there, and reports the drafts it left unpushed. It also reports the SHA of each fix the draft no longer holds and the commit a later run has to cut the draft at, and says when the draft has to be brought up to date with its remote first.
+- `address-comments` skips the push when it cannot reword a commit, such as when a hook refuses the message. It aborts a rebase that is still open, holds the reply, and reports the reword as not done.
+- `address-comments` rebases the lowest stacked draft from the head before the first reword, so an empty commit on the head branch is not copied into the draft.
+
 ## [3.2.14] - 2026-12-23
 
 ### Security
@@ -662,7 +673,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.14...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.15...HEAD
+[3.2.15]: https://github.com/NoNamer777/skills/releases/tag/v3.2.15
 [3.2.14]: https://github.com/NoNamer777/skills/releases/tag/v3.2.14
 [3.2.13]: https://github.com/NoNamer777/skills/releases/tag/v3.2.13
 [3.2.12]: https://github.com/NoNamer777/skills/releases/tag/v3.2.12
