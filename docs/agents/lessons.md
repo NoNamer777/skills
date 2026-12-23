@@ -20,6 +20,7 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - Before a skill commits and pushes in a checkout the user also works in, check that its HEAD is the commit the skill expects and its working tree is clean, since a push publishes every local commit under the skill's own. NoNamer777/skills#209
 - When a rule picks one thing, such as the pull request to stack on or an entry's `Seen` date, say which one when several match, since an agent left to guess can take the wrong one. NoNamer777/skills#213
 - When a change replaces the test a rule applies, such as "changes no file the run covers", try the new test on each case the old one caught, since a narrower test drops a case without an error. NoNamer777/skills#217
+- When a skill's `gh` list command can match more than the default number of results, such as 30 for `gh pr list`, pass `--limit`, since it drops the rest without saying so. NoNamer777/skills#218
 
 ## Changelog
 
