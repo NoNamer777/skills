@@ -23,6 +23,7 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - When a skill's `gh` list command can match more than the default number of results, such as 30 for `gh pr list`, pass `--limit`, since it drops the rest without saying so. NoNamer777/skills#218
 - When a skill switches branches or fast-forwards in a checkout the user works in, use `git switch --no-overwrite-ignore` and `git merge --ff-only --no-overwrite-ignore` rather than `git pull`, which lacks that flag, since git otherwise overwrites an ignored file without a word. A merge that is no fast-forward ignores the flag, so check for such files before it. NoNamer777/skills#219
 - When a change moves a rule to another step, walk each path that skips that step or runs before it, since the old step may have covered a case the new one does not. NoNamer777/skills#230
+- When a skill's step reads Git state, such as the pushed commit from `HEAD`, name the checkout with `git -C <worktree>`, since an earlier step or the host may have left the shell in another folder. NoNamer777/skills#230
 
 ## Changelog
 
