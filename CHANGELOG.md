@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.13] - 2026-12-23
+
+### Fixed
+
+- `update-branch`, `address-comments`, and `review` no longer overwrite an ignored file without a word when they move an existing checkout to a commit that tracks a file at the same path, or at one that differs only in the case of the letters A to Z on a file system that ignores case. This covers their switches, fast-forwards, and hard resets, the merges in `update-branch`, the rebases in `address-comments`, with the commits they replay, and `gh pr checkout` in both. Each skill names the file, and waits until you have moved it or said that it may be overwritten. `review` also offers a fresh worktree instead. When the check for such files fails, each reports the error and asks before going on.
+- `update-branch` and `address-comments` leave the main checkout on its branch, and work there, when an ignored file is in the way of its switch to the default branch, and name the file.
+- `update-branch` fetches and merges the pull request's head after a rejected push, rather than run `git pull`, so it merges the commit it checked for ignored files.
+- `update-branch`, `address-comments`, and `review` report each ignored file that was in the way, and what became of it.
+- `update-branch`, `address-comments`, and `review` say what is left undone when you neither move an ignored file nor give it up.
+- `address-comments` names the command that brings a branch up to date when it stops because the branch is behind its remote.
+- `review` records each worktree it creates and marks the one in use, so later rounds, `address-comments`, and the clean-up find the right one. Its clean-up lists the ignored files of each worktree, and asks before it removes one that holds a file you kept, or another that may exist nowhere else. It keeps the review's state file until each worktree the file records is gone. `clean-up` removes each worktree a review recorded.
+
 ## [3.2.12] - 2026-12-23
 
 ### Fixed
@@ -643,7 +655,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.12...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.13...HEAD
+[3.2.13]: https://github.com/NoNamer777/skills/releases/tag/v3.2.13
 [3.2.12]: https://github.com/NoNamer777/skills/releases/tag/v3.2.12
 [3.2.11]: https://github.com/NoNamer777/skills/releases/tag/v3.2.11
 [3.2.10]: https://github.com/NoNamer777/skills/releases/tag/v3.2.10
