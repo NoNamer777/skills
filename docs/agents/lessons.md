@@ -22,7 +22,7 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 
 ## Changelog
 
-- Name every behavior a commit adds or changes in its changelog entry and the description, a skipped step included, since readers learn a release from its entries. NoNamer777/skills#179, NoNamer777/skills#180, NoNamer777/skills#181, NoNamer777/skills#206, NoNamer777/skills#209, NoNamer777/skills#213, NoNamer777/skills#215
+- Name every behavior a commit adds or changes in its changelog entry and the description, a skipped step included, since readers learn a release from its entries. NoNamer777/skills#179, NoNamer777/skills#180, NoNamer777/skills#181, NoNamer777/skills#206, NoNamer777/skills#209, NoNamer777/skills#213, NoNamer777/skills#215, NoNamer777/skills#216
 
 ## Security
 
