@@ -57,7 +57,7 @@ Renovate keeps the dependencies, the pinned actions, Node.js, and pnpm current, 
 - Add a link reference for the version at the bottom of the file, below `[unreleased]` and above the older ones: `[<version>]: https://github.com/NoNamer777/skills/releases/tag/v<version>`.
 - Point the `[unreleased]` link reference at the new tag: `[unreleased]: https://github.com/NoNamer777/skills/compare/v<version>...HEAD`.
 
-The entries and the pull request's description must name every behavior the change adds or changes, a skipped step included. They must claim no more than the change does, such as "every command" when some are left out, since readers learn a release from its entries. This holds for the entries of a [release series](#release-series) too.
+Every pull request's description must name every behavior the change adds or changes, a skipped step included, and so must its changelog entries, those of a [release series](#release-series) included. Both must claim no more than the change does, such as "every command" when some are left out, since readers learn a release from its entries.
 
 Changes that leave the version alone, such as edits to this file, get no entry, except in a release series.
 
