@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.8] - 2026-12-23
+
+### Fixed
+
+- `address-comments`, `review`, and `update-branch` no longer offer a hard reset of a diverged branch when `git range-diff` or `git cherry`, which skip merge commits, missed an unpushed merge, such as one of the base with its own conflict resolution. The reset would have discarded it.
+
 ## [3.2.7] - 2026-12-23
 
 ### Fixed
@@ -597,7 +603,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.7...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.8...HEAD
+[3.2.8]: https://github.com/NoNamer777/skills/releases/tag/v3.2.8
 [3.2.7]: https://github.com/NoNamer777/skills/releases/tag/v3.2.7
 [3.2.6]: https://github.com/NoNamer777/skills/releases/tag/v3.2.6
 [3.2.5]: https://github.com/NoNamer777/skills/releases/tag/v3.2.5
