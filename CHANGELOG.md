@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `clean-up` reads a linked GitHub issue's parent, and the open pull requests that still cite the issue, in the issue's own repository, and names the issue by its URL when it ticks, edits, comments on, or closes it. Before, it looked in the pull request's repository. For an issue in another one, it read whichever issue had that number there, and could offer to close the issue without naming an open pull request that still cites it. It also names a parent issue by its URL, since that can be in another repository too.
 - `clean-up` names a linked GitHub issue by its URL in the post-merge steps your guides define too, such as unassigning a closed issue. Before, a command those guides give with a bare number could change whichever issue had that number in the current repository.
+- `clean-up` also searches your notes for the URL of the pull request and of each linked GitHub issue, so it finds a note that cites one only by its URL. It takes a match on a number only when the note means that issue or pull request, since notes on several repositories can share a folder.
 - `review`, in a re-review, reads the comments of a linked GitHub issue in the issue's own repository, when it checks a point that asked for one.
 
 ## [3.2.11] - 2026-12-23
