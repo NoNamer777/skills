@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.11] - 2026-12-23
+
+### Fixed
+
+- `improve-skills`, when applying the inbox, resolves the toolchain the repository pins before it updates the default branch. It then runs its installs, formatters, checks, codegen, commits, and pushes through it, and the Git commands that switch or update a branch. It resolves it again when the pins change, and in the checkout of a branch that pins other versions.
+- `record-lessons` resolves the toolchain before it commits a lesson, whether you called it or another skill did, and commits and pushes the lesson through it. This covers the lessons `implement` records in a run that ends before it creates a branch.
+- `update-branch` resolves the toolchain before it switches or fast-forwards a checkout, rather than after, and runs `gh pr checkout`, those switches and fast-forwards, the merge of the base, and lockfile rebuilds through it too. It resolves it again when the base or a pull changes the pins, and in the checkout of each other pull request in a stack.
+- `clean-up` runs the commit of a lesson through the toolchain too.
+- `review` resolves the toolchain before it moves an existing checkout to the pull request's head, and runs that move through it. It resolves it again when the pins changed since, rather than reuse the versions an earlier round recorded.
+- `improve-skills`, `record-lessons`, and `update-branch` start each command they run through the toolchain in the checkout it acts on, so it runs on the versions that checkout pins. `review` does so for the commands that move its checkout, and for the commit and push of a lesson.
+
 ## [3.2.10] - 2026-12-23
 
 ### Fixed
@@ -619,7 +630,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.10...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.11...HEAD
+[3.2.11]: https://github.com/NoNamer777/skills/releases/tag/v3.2.11
 [3.2.10]: https://github.com/NoNamer777/skills/releases/tag/v3.2.10
 [3.2.9]: https://github.com/NoNamer777/skills/releases/tag/v3.2.9
 [3.2.8]: https://github.com/NoNamer777/skills/releases/tag/v3.2.8
