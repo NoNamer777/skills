@@ -210,7 +210,7 @@ A `self-review` item skips the reply unless the user approved one, and an Acknow
 
 ## 10. Request a re-review
 
-Request another review from each reviewer in the planned re-review whose approved Fix items landed, on the pull request the plan names, and report who was requested. While the pull request conflicts with its base (`gh pr view <number> -R <owner>/<repo> --json mergeable`), hold the request and say why: CI has not run on the head. Hold it too while a lesson waits for `/update-branch` (step 4), since the merge and the lesson's commit are still to be pushed. For an `agent` reviewer, say that its review runs under that account and leave starting it to the user.
+Request another review from each reviewer in the planned re-review whose approved Fix items landed, or whose approval an approved push to another pull request cost, on the pull request the plan names, and report who was requested. While the pull request conflicts with its base (`gh pr view <number> -R <owner>/<repo> --json mergeable`), hold the request and say why: CI has not run on the head. Hold it too while a lesson waits for `/update-branch` (step 4), since the merge and the lesson's commit are still to be pushed. For an `agent` reviewer, say that its review runs under that account and leave starting it to the user.
 
 ```bash
 gh pr edit <number> -R <owner>/<repo> --add-reviewer <login>,<login>
