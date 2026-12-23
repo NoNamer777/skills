@@ -19,6 +19,7 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - When a skill's step gives work to a sub agent, put the assignment in what that sub agent reads, such as its brief, since a rule only the main agent reads leaves the work undone without an error. NoNamer777/skills#206, NoNamer777/skills#209
 - Before a skill commits and pushes in a checkout the user also works in, check that its HEAD is the commit the skill expects and its working tree is clean, since a push publishes every local commit under the skill's own. NoNamer777/skills#209
 - When a rule picks one thing, such as the pull request to stack on or an entry's `Seen` date, say which one when several match, since an agent left to guess can take the wrong one. NoNamer777/skills#213
+- When a change replaces the test a rule applies, such as "changes no file the run covers", try the new test on each case the old one caught, since a narrower test drops a case without an error. NoNamer777/skills#217
 
 ## Changelog
 
