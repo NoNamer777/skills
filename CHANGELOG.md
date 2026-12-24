@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `address-comments` and `clean-up` cite an issue, a pull request, or a commit by its URL in text that lands in another repository or in a tracker, such as a comment on a linked issue. In another repository, they can also cite an issue or a pull request as `<owner>/<repo>#<number>`. Before, neither said so, and `address-comments` filled in a commit's short SHA, which GitHub does not link from another repository.
 - `implement`, which already did so for text in another repository, now also cites them by URL in a tracker, such as a comment on a Jira issue.
+- `address-comments` also fills in the commit that an edit to a description or a linked issue, or a comment on one, cites. Before, its steps for drafting and filling such text named only figures from runs.
 
 ## [3.2.24] - 2026-12-24
 
