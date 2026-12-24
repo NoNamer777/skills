@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `clean-up` and `review` name the pull requests that match the folder name of a leftover worktree, and leave that worktree, when the matches come from more than one branch or repository. Before, they did not say which one to take.
 - `improve-skills`, when applying the inbox, no longer takes the pull requests based on a branch of this repository, such as `main`, for ones stacked on a fork's branch of the same name.
 - `review`, `clean-up`, `address-comments`, `update-branch`, and `record-lessons` no longer take a local branch, such as `develop`, for a fork's branch of the same name. They look for that branch as `<fork owner>/<branch>`, as they already did for the default branch's name. They keep using the local branch when it tracks the fork or the pull request itself. When it tracks nothing, or a branch of another name, they use it when it is at the pull request's latest commit, and otherwise ask you.
+- `address-comments` can push a stacked draft it rebased when the draft's remote is a URL. Before, Git rejected each such push with `stale info`. The push now also fails when the draft had commits you never pushed, where before it published them. `address-comments` then puts the draft back, leaves it and those above it unpushed, and names those commits in its report.
 
 ## [3.2.25] - 2026-12-24
 
