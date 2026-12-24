@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.24] - 2026-12-24
+
+### Fixed
+
+- `address-comments` limits the reason it gives for rebasing and pushing each stacked draft from inside that draft's worktree: a toolchain invocation such as `mise exec --` takes the pins of the folder it starts in. Before, it said so of every toolchain invocation, although one that names its version, such as `mise exec node@<version> --`, does not. What the skill runs stays the same.
+
 ## [3.2.23] - 2026-12-24
 
 ### Fixed
@@ -758,7 +764,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.23...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.24...HEAD
+[3.2.24]: https://github.com/NoNamer777/skills/releases/tag/v3.2.24
 [3.2.23]: https://github.com/NoNamer777/skills/releases/tag/v3.2.23
 [3.2.22]: https://github.com/NoNamer777/skills/releases/tag/v3.2.22
 [3.2.21]: https://github.com/NoNamer777/skills/releases/tag/v3.2.21
