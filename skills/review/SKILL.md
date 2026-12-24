@@ -53,6 +53,8 @@ Local changes are reviewed in place; skip to step 3.
 
 `<local branch>` is the head branch's name in this clone. That is `<headRefName>`, unless `isCrossRepository` is true, `<headRefName>` is the name of the default branch, and the clone's own default branch does not track the fork. Then it is `<headRepositoryOwner.login>/<headRefName>`, since the clone's default branch holds other work. The default branch tracks the fork, as in a clone of the fork itself, when `git config branch.<headRefName>.remote` prints a remote whose URL names the fork, or the fork's URL. Read the default branch from `gh repo view <owner>/<repo> --json defaultBranchRef --jq .defaultBranchRef.name`.
 
+`<base-remote>` is the remote whose URL in `git remote -v` names `<owner>/<repo>`. When no remote matches, as in a clone of a fork with only `origin`, stop and tell the user which URL to add, since the review reads the base from it.
+
 For a pull request, review its head branch in a local checkout, in this order:
 
 1. **Worktree.** When `git worktree list` shows `<local branch>` checked out, use that worktree.

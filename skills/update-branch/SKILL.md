@@ -39,6 +39,8 @@ When the pull request below this one merged since this one was opened, GitHub, o
 
 The steps below use two names, which each pull request of a stack has of its own. `<local branch>` is the head branch's name in this clone. That is `<headRefName>`, unless `isCrossRepository` is true, `<headRefName>` is the name of the default branch, and the clone's own default branch does not track the fork. Then it is `<headRepositoryOwner.login>/<headRefName>`, since the clone's default branch holds other work. The default branch tracks the fork, as in a clone of the fork itself, when `git config branch.<headRefName>.remote` prints a remote whose URL names the fork, or the fork's URL. `<head remote>` is a remote whose URL names the head's repository, `<headRepositoryOwner.login>/<headRepository.name>`, or that repository's URL when no remote does. A deleted fork has neither: stop and say so.
 
+`<remote>` is the remote whose URL in `git remote -v` names `<owner>/<repo>`, which is `origin` unless the checkout is a clone of a fork. When no remote matches, stop and tell the user which URL to add.
+
 ## 2. Check out the head branch
 
 Before the first command below that runs hooks in a checkout, such as `gh pr checkout`, the switch of the main checkout, or the fast-forward, resolve the toolchain in that checkout: compare the version each tool reports (`node --version`, `pnpm --version`, and the like) with the repository's pins, and find the **toolchain invocation**, the one that resolves the pinned versions, such as `mise exec --`. When the repository pins no tools, skip this and run each command as it is. When no command below runs hooks, resolve it at the end of this step. For the rest of the run, run through it every command that runs the repository's tools or hooks: each install, lockfile rebuild, check, and codegen run, each `gh pr checkout`, and each `git commit`, `git checkout`, `git switch`, `git merge`, `git pull`, and `git push`, since Git hooks call the project's tools too. Run each one from inside the checkout it acts on, since an invocation such as `mise exec --` takes the pins of the folder it starts in, even with `git -C`. Resolve it again when the pins in the checkout change, and in each other checkout the run works in.
@@ -52,7 +54,7 @@ git diff-tree -r -t -z --name-only --no-renames --diff-filter=A --line-prefix=':
 `<target>` is what the command moves the checkout to:
 
 - For a reset, the commit it resets to.
-- For `gh pr checkout`, the pull request's head: run `git fetch <remote> pull/<number>/head`, with the remote whose URL names `<owner>/<repo>`, and pass `FETCH_HEAD`. When `<local branch>` exists, check that branch too, since `gh` switches to it first.
+- For `gh pr checkout`, the pull request's head: run `git fetch <remote> pull/<number>/head`, and pass `FETCH_HEAD`. When `<local branch>` exists, check that branch too, since `gh` switches to it first.
 - For a merge, the tree on the first line that `git merge-tree --write-tree --no-messages HEAD <other side>` prints. A conflict exits 1 and still prints the tree.
 
 The `.git` at the end keeps it from printing every ignored file when the target adds nothing. Each file it prints is in the way, with two exceptions. When the target adds the first tracked files to an ignored folder, the check prints every file in that folder, and git overwrites only those the target tracks too. On a case-sensitive file system, it also prints a file whose name differs from the target's only in letter case, which git keeps. An error is no empty list: when a command here prints one, the check has not run, so report it and ask the user before going on. When a file is in the way, by the check or by git's refusal, name it, and wait until the user has moved it or said that it may be overwritten. When they decline both, leave the command unrun, stop, and report the file and what is left undone, such as an unpushed merge. Once they have moved it or given it up, run the check or the refused command again, and go on once each file still in the way is one they gave up, without the flag for a command that has it. Only the switch of the main checkout below differs, and says what to do instead.
@@ -61,7 +63,7 @@ Work in the worktree that holds `<local branch>` (`git worktree list --porcelain
 
 The checkout needs a clean working tree: `git status --porcelain` prints nothing. When it is dirty, stop and tell the user rather than stash their work.
 
-Bring the head up to date with the pull request. Fetch its head, with the `<remote>` whose URL names `<owner>/<repo>`, note the SHA the second command prints as `<remote head>`, and count the commits only one side has:
+Bring the head up to date with the pull request. Fetch its head, note the SHA the second command prints as `<remote head>`, and count the commits only one side has:
 
 ```bash
 git fetch <remote> pull/<number>/head
@@ -73,7 +75,7 @@ The first count is how far the branch is behind, and the second how far it is ah
 
 ## 3. Pull the base branch
 
-Find the remote of the base repository: the one whose URL in `git remote -v` names `<owner>/<repo>`, which is `origin` unless the checkout is a fork. When no remote matches, stop and tell the user which URL to add. Fast-forward the local base branch to it:
+Fast-forward the local base branch to the one on `<remote>`:
 
 ```bash
 git fetch <remote> <base>:<base>
@@ -137,7 +139,7 @@ When either applies, name the cost and wait for the user's yes, unless their yes
 
 The command names both sides, since git refuses a plain push when `<local branch>` and `<headRefName>` differ.
 
-When the push is rejected because the remote head moved, run `git fetch <remote> pull/<number>/head`, with the remote step 3 found, and the ignored-file check (step 2) on the merge of `FETCH_HEAD`, then `git merge --no-ff --no-edit FETCH_HEAD` through the toolchain invocation. Handle any conflicts as step 4 does and the result as steps 5 and 6 do, then push again. Done when `git ls-remote <head remote> refs/heads/<headRefName>` prints the SHA of `git rev-parse HEAD`. Report the merge commit's short SHA and the pull request's URL, with any worktree step 2 added, whether it switched the main checkout to the default branch, and each ignored file that was in the way, with whether the user moved it, it was overwritten, or it kept the main checkout from switching. Add the unticked item for the rest of each narrowed one. Then present the other description edits step 5 drafted and the rerun of each item you unticked before the push that the user has not declined to rerun, and make each the user approves: rerun the item, or make its equivalent run, then tick it again naming the base it ran against, with the approved wording, its placeholders filled from the run. When a rerun fails, leave its item unticked and report the failure. Name each item left unticked, each narrowed one, and each kept tick with its note.
+When the push is rejected because the remote head moved, run `git fetch <remote> pull/<number>/head` and the ignored-file check (step 2) on the merge of `FETCH_HEAD`, then `git merge --no-ff --no-edit FETCH_HEAD` through the toolchain invocation. Handle any conflicts as step 4 does and the result as steps 5 and 6 do, then push again. Done when `git ls-remote <head remote> refs/heads/<headRefName>` prints the SHA of `git rev-parse HEAD`. Report the merge commit's short SHA and the pull request's URL, with any worktree step 2 added, whether it switched the main checkout to the default branch, and each ignored file that was in the way, with whether the user moved it, it was overwritten, or it kept the main checkout from switching. Add the unticked item for the rest of each narrowed one. Then present the other description edits step 5 drafted and the rerun of each item you unticked before the push that the user has not declined to rerun, and make each the user approves: rerun the item, or make its equivalent run, then tick it again naming the base it ran against, with the approved wording, its placeholders filled from the run. When a rerun fails, leave its item unticked and report the failure. Name each item left unticked, each narrowed one, and each kept tick with its note.
 
 ## 8. Watch the push
 
