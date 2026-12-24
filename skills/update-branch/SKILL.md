@@ -63,15 +63,15 @@ Work in the worktree that holds `<local branch>` (`git worktree list --porcelain
 
 The checkout needs a clean working tree: `git status --porcelain` prints nothing. When it is dirty, stop and tell the user rather than stash their work.
 
-Bring the head up to date with the pull request. Fetch its head, note the SHA the second command prints as `<remote head>`, and count the commits only one side has:
+Bring the head up to date with the pull request. Fetch its head, note the SHA the second command prints as `<pull request head>`, and count the commits only one side has:
 
 ```bash
 git fetch <remote> pull/<number>/head
 git rev-parse FETCH_HEAD
-git rev-list --left-right --count <remote head>...HEAD
+git rev-list --left-right --count <pull request head>...HEAD
 ```
 
-The first count is how far the branch is behind, and the second how far it is ahead. Compare with that commit rather than with `@{u}` or the counts of `git status -sb`: `gh pr checkout` can store a URL as the remote of a fork's branch, and git then has neither. Fast-forward a branch that is only behind with `git merge --ff-only --no-overwrite-ignore <remote head>`, through the toolchain invocation. When it has diverged, `git range-diff <remote head>...HEAD` pairs each local commit with an equal one on the remote (`=`), and `git rev-list --merges <remote head>..HEAD` prints nothing, the remote was rebased, and the local commits are stale copies. Run the ignored-file check on `<remote head>`, propose `git reset --hard <remote head>`, and wait for the user's yes. `git range-diff` skips merge commits, so an unpushed merge, such as one of the base with its own conflict resolution, may hold work that exists nowhere else. Stop and report any other divergence.
+The first count is how far the branch is behind, and the second how far it is ahead. Compare with that commit rather than with `@{u}` or the counts of `git status -sb`: `gh pr checkout` can store a URL as the remote of a fork's branch, and git then has neither. Fast-forward a branch that is only behind with `git merge --ff-only --no-overwrite-ignore <pull request head>`, through the toolchain invocation. When it has diverged, `git range-diff <pull request head>...HEAD` pairs each local commit with an equal one on the remote (`=`), and `git rev-list --merges <pull request head>..HEAD` prints nothing, the remote was rebased, and the local commits are stale copies. Run the ignored-file check on `<pull request head>`, propose `git reset --hard <pull request head>`, and wait for the user's yes. `git range-diff` skips merge commits, so an unpushed merge, such as one of the base with its own conflict resolution, may hold work that exists nowhere else. Stop and report any other divergence.
 
 ## 3. Pull the base branch
 
