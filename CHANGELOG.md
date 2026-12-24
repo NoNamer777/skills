@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.21] - 2026-12-24
+
+### Fixed
+
+- `address-comments` keeps the merge commits on the branch when it rewords an earlier commit that was already pushed. Before, a reword below a merge of the base could drop the merge, copy the base's commits into the pull request, and lose the edits made in the merge. When the rebase stops on a merge, such as one whose conflicts you resolved, the skill recreates that merge with its own files and message and goes on, also when you kept your branch's version of every file. It runs no `pre-commit` or `commit-msg` hook on that merge, since the rebase does not either.
+- `address-comments` checks that a reword of a pushed commit left every file unchanged before it pushes. When a file differs, a hook refuses the new message, or the rebase stops anywhere else, it puts the branch back, holds the reply, and names the reword as not done in its report, with the reason.
+- `address-comments` keeps each line of the new message that starts with `#`, such as `#231 by hand`, when it rewords a commit that was already pushed, the last one included. Before, Git could drop such a line as a comment, and gave no error. The rebase for an earlier commit now also removes trailing spaces and repeated blank lines from the messages of the commits it replays.
+- `address-comments` also looks for ignored files that such a reword would overwrite at the commits where merged history branched off, and for those that only a merge's resolution added. Before, it checked only the commit the rebase starts from and the commits it replays, and skipped the merges among them.
+- `address-comments` also names an ignored file at the path of a folder that a replayed commit adds, before each rebase it runs. Before, it missed the file when a later commit removes that folder again, and the rebase could delete it. The skill no longer asks about other ignored files in a folder that a commit adds, such as its `node_modules`, since git keeps them.
+- `address-comments` and `improve-skills`, when applying the inbox, also name an ignored file that a replayed commit without a parent adds, such as the first commit of another repository's history merged into the branch, before each rebase they run. Before, they missed the file when a later commit removes it again, and the rebase could delete it.
+
 ## [3.2.20] - 2026-12-24
 
 ### Fixed
@@ -725,7 +736,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.20...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.21...HEAD
+[3.2.21]: https://github.com/NoNamer777/skills/releases/tag/v3.2.21
 [3.2.20]: https://github.com/NoNamer777/skills/releases/tag/v3.2.20
 [3.2.19]: https://github.com/NoNamer777/skills/releases/tag/v3.2.19
 [3.2.18]: https://github.com/NoNamer777/skills/releases/tag/v3.2.18
