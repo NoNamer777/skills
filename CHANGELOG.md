@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.26] - 2026-12-24
+
+### Fixed
+
+- `review`, `clean-up`, and `update-branch` no longer take a pull request from a fork for one from this repository, or from another fork, when their branches have the same name. `review` applies this to the earlier closed pull requests it reads and to the stack below a pull request, `update-branch` to the stack below it, and `clean-up` to that stack, to the open pull requests that keep a remote branch from being deleted, and to its sweep. Before, each could act on an unrelated pull request, and in most of these lookups, `gh` dropped every match after the first 30.
+- The sweep of `clean-up` finds the pull request of a local branch by the repository the branch tracks, or by its latest commit when it tracks no fork. It also finds the one of a branch named `<fork owner>/<branch>` for every branch name, where before it did so only for the default branch's. When several pull requests match, it takes an open one before the latest.
+- `clean-up` and `review` name the pull requests that match the folder name of a leftover worktree, and leave that worktree, when the matches come from more than one branch or repository. Before, they did not say which one to take.
+- `improve-skills`, when applying the inbox, no longer takes the pull requests based on a branch of this repository, such as `main`, for ones stacked on a fork's branch of the same name.
+
 ## [3.2.25] - 2026-12-24
 
 ### Fixed
@@ -773,7 +782,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.25...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.26...HEAD
+[3.2.26]: https://github.com/NoNamer777/skills/releases/tag/v3.2.26
 [3.2.25]: https://github.com/NoNamer777/skills/releases/tag/v3.2.25
 [3.2.24]: https://github.com/NoNamer777/skills/releases/tag/v3.2.24
 [3.2.23]: https://github.com/NoNamer777/skills/releases/tag/v3.2.23
