@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.19] - 2026-12-24
+
+### Fixed
+
+- `implement`, `address-comments`, and `improve-skills`, when applying the inbox, check each changelog entry a change adds or edits against the diff, in `CHANGELOG.md` or wherever else the repository keeps its entries. Together, the entries have to name every behavior the change adds or changes, a skipped step included, and none may claim more than the change does. An entry that is only moved, such as into a version's section, is skipped.
+- `implement` and `improve-skills` correct an entry that falls short before they draft the commits and the pull request, and check the entries again after each later edit. `improve-skills` also does so when it runs a branch's checks again, such as after a rebase.
+- `address-comments` drafts the changelog edit a fix in the code calls for as part of that fix, in its commit, also when the fix lands in another pull request. For a fix that goes into a new pull request, it drafts that pull request's own entry where the repository asks for one. Before it pushes the fixes, it checks the entries of each pull request they land in against that pull request's whole diff, and presents each correction to you before it commits it.
+
 ## [3.2.18] - 2026-12-24
 
 ### Fixed
@@ -710,7 +718,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.18...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.19...HEAD
+[3.2.19]: https://github.com/NoNamer777/skills/releases/tag/v3.2.19
 [3.2.18]: https://github.com/NoNamer777/skills/releases/tag/v3.2.18
 [3.2.17]: https://github.com/NoNamer777/skills/releases/tag/v3.2.17
 [3.2.16]: https://github.com/NoNamer777/skills/releases/tag/v3.2.16
