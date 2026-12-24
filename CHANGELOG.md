@@ -10,8 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- `address-comments` keeps the merge commits on the branch when it rewords an earlier commit that was already pushed. Before, a reword below a merge of the base could drop the merge, copy the base's commits into the pull request, and lose the edits made in the merge. When the rebase stops on a merge, such as one whose conflicts you resolved, the skill restores that merge's own files and goes on.
-- `address-comments` checks that a reword of a pushed commit left every file unchanged before it pushes. When a file differs, or the rebase stops anywhere else, it puts the branch back, holds the reply, and names the reword as not done in its report, with the reason.
+- `address-comments` keeps the merge commits on the branch when it rewords an earlier commit that was already pushed. Before, a reword below a merge of the base could drop the merge, copy the base's commits into the pull request, and lose the edits made in the merge. When the rebase stops on a merge, such as one whose conflicts you resolved, the skill recreates that merge with its own files and message and goes on, also when you kept your branch's version of every file. It runs no `pre-commit` or `commit-msg` hook on that merge, since the rebase does not either.
+- `address-comments` checks that a reword of a pushed commit left every file unchanged before it pushes. When a file differs, a hook refuses the new message, or the rebase stops anywhere else, it puts the branch back, holds the reply, and names the reword as not done in its report, with the reason.
 - `address-comments` also looks for ignored files that such a reword would overwrite at the commits where merged history branched off. Before, it checked only the commit the rebase starts from and the commits it replays.
 
 ## [3.2.20] - 2026-12-24
