@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.23] - 2026-12-24
+
+### Fixed
+
+- `address-comments`, `update-branch`, and `review` say what happens when the check for ignored files that a command would overwrite fails, and you answer that the run should not go on. `address-comments` leaves the command unrun, goes on as it does for a file you neither move nor give up, and names the command and the error in its report. `update-branch` leaves the command unrun, stops, and reports the error and what is left undone. `review` offers a fresh worktree, and when you decline that too, it stops and reports the error and that it did not review the pull request's current head. Before, they asked you, and gave no path for a no.
+- The same three skills keep an ignored file that is in the way of a switch or a fast-forward, and in `review` of a checkout too, also when the command comes from your agent instructions or a guide they point to and leaves out `--no-overwrite-ignore`. Before, such a command could overwrite the file without a word.
+- `update-branch` and `review` no longer ask you about each ignored file in a folder that the target commit adds, such as its `node_modules`, when git keeps the file. They still ask about a file at the path of a file or folder that commit tracks, and about one below the path of a file it tracks. Before, they made that exception only for a folder that git ignores.
+
 ## [3.2.22] - 2026-12-24
 
 ### Fixed
@@ -749,7 +757,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.22...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.23...HEAD
+[3.2.23]: https://github.com/NoNamer777/skills/releases/tag/v3.2.23
 [3.2.22]: https://github.com/NoNamer777/skills/releases/tag/v3.2.22
 [3.2.21]: https://github.com/NoNamer777/skills/releases/tag/v3.2.21
 [3.2.20]: https://github.com/NoNamer777/skills/releases/tag/v3.2.20
