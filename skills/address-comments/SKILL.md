@@ -162,7 +162,7 @@ git diff-tree -r -t -z --name-only --no-renames --diff-filter=A --line-prefix=':
 - For a rebase, the commit it starts from, such as `<commit>^` or the branch given to `--onto`. A rebase also replays commits, and a file that one adds and a later one deletes is in neither tree. So run this too, and treat each file it prints the same way:
 
   ```bash
-  git rev-list <target>..HEAD | git diff-tree --stdin -r -z --no-commit-id --name-only --no-renames --diff-filter=A --line-prefix=':(literal,icase)' | xargs -0 git ls-files --others --ignored --exclude-standard -- .git
+  git rev-list <target>..HEAD | git diff-tree --stdin -c -r -z --no-commit-id --name-only --no-renames --diff-filter=A --line-prefix=':(literal,icase)' | xargs -0 git ls-files --others --ignored --exclude-standard -- .git
   ```
 
   A rebase with `--rebase-merges` (step 8) also checks out each commit where merged history branched off, which can be older than `<commit>^`. So before such a rebase, also run the first check with each SHA that `git rev-list --boundary <commit>^..HEAD | sed -n 's/^-//p'` prints as `<target>`.
