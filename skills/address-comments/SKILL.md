@@ -149,7 +149,7 @@ Before you ask, read the repository's commit convention (its commitlint config, 
 
 ## 6. Check the branch
 
-Moving a checkout overwrites an ignored file without a word when the commit it moves to tracks a file at that path, and `git status --porcelain` does not list such a file. So for the rest of the run, run each `git switch` and each `git merge --ff-only` in a checkout that already exists with `--no-overwrite-ignore`, also where a guide's command leaves it out: git then refuses and names the file. `gh pr checkout`, `git reset --hard`, and `git rebase` lack that flag. Before each of these in such a checkout, run the **ignored-file check** from its root:
+Moving a checkout overwrites an ignored file without a word when the commit it moves to tracks a file at that path, and `git status --porcelain` does not list such a file. So for the rest of the run, pass `--no-overwrite-ignore` to each `git switch`, `git checkout`, and `git merge --ff-only` that moves a checkout that already exists, also where a command in the agent instructions, or in a guide they point to, leaves it out: git then refuses and names the file. `git pull` lacks that flag, so fetch and fast-forward instead. `gh pr checkout`, `git reset --hard`, and `git rebase` lack that flag. Before each of these in such a checkout, run the **ignored-file check** from its root:
 
 ```bash
 git diff-tree -r -t -z --name-only --no-renames --diff-filter=A --line-prefix=':(literal,icase)' HEAD <target> | xargs -0 git ls-files --others --ignored --exclude-standard -- .git
