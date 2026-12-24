@@ -211,7 +211,7 @@ This covers the rebases of this step and of the stack update in step 8; a reword
 2. Read what each side meant before you edit a file, `git show REBASE_HEAD` for the replayed commit, so the resolution keeps both intents. Stage each resolved file. Go on once the command of item 1 prints nothing and `git diff --cached --check` reports no conflict markers.
 3. Commit the resolution yourself, since `git rebase --continue` alone drops each line of the message that starts with `#`, such as `#231 by hand`, and gives no error. The `commit.cleanup` setting, here and on the rebase and its continue, keeps those lines when the user's own config says `strip`. Pass `--no-verify`, since the continue runs no `pre-commit` or `commit-msg` hook either:
    - By default, `git -c commit.cleanup=whitespace commit --no-verify -C REBASE_HEAD`. When `git diff --cached --quiet` exits 0, the resolution left nothing of the commit: skip this command, and note the commit, since the continue drops it.
-   - When `git log -1 --format=%s REBASE_HEAD` starts with `fixup!`, `git -c commit.cleanup=whitespace commit --no-verify --amend -C <commit>`, with the `<commit>` its `--fixup` named, since only that commit's message has to stay.
+   - In the autosquash rebase of this step, when `git log -1 --format=%s REBASE_HEAD` starts with `fixup!`, `git -c commit.cleanup=whitespace commit --no-verify --amend -C <commit>`, with the `<commit>` its `--fixup` named, since only that commit's message has to stay.
 4. Run `git -c commit.cleanup=whitespace rebase --continue` with `GIT_EDITOR=true`. When it stops on the next conflict, start again at item 1. A command that fails in any other way means the rebase failed.
 
 ## 8. Commit and push
