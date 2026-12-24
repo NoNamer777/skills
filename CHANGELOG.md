@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `review` pushes an approved lesson to the fork's URL when your clone has no remote for the fork.
 - `update-branch`, `address-comments`, and `review` fetch the base they read from the pull request's repository. Before, it could be outdated: for the first two on a fork's branch whose remote is a URL, and for `review` in a new worktree.
 - `address-comments` and `record-lessons` fetch a pull request's head by URL when your clone has no remote for its repository, as in a clone of a fork with only `origin`. In that case, `update-branch` and `review` stop before they check anything out, and name the URL to add.
+- `record-lessons` names the `git config` command that shows whether your default branch tracks the fork, as the other four skills do.
 - `clean-up` and `review` never delete the default branch, nor does `clean-up` remove a worktree that holds it, delete it on the remote, or offer it in its sweep. The sweep of `clean-up` also finds the pull request of a branch named `<fork owner>/<branch>`. When GitHub no longer names the fork's owner, `clean-up` finds such a branch by its commit, and reports it as missing when no branch points at that commit.
 - `update-branch`, `address-comments`, `review`, and `clean-up` no longer take a pull request for stacked on a fork's branch because its base has the same name. Before, a fork's branch named `main` made every pull request on `main` look like part of its stack.
 
