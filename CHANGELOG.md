@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.22] - 2026-12-24
+
+### Fixed
+
+- `address-comments` stops the stack update when the rebase of a stacked draft hits a conflict, and asks whether to resolve it or leave it. When you have it resolved, it runs the checks that cover the draft's changes, shows you each resolution and each commit it left empty, and pushes only once you approve. When you leave it or decline the resolution, it puts the draft back, and leaves that draft and those above it unpushed. Before, it gave no path for a conflict, which left the draft's worktree on a detached `HEAD`.
+- `address-comments` also puts the draft back when that rebase fails for another reason, such as a hook. For each draft it leaves unpushed, after a failed push too, it holds the fixes that wait for the update, as it already did the replies. Its report names the conflicting files or the error, and the commit where a later run has to cut the draft.
+- `address-comments` checks that folding a fix into a commit that was not pushed yet left every file unchanged. When a file still differs after a second try, or the rebase fails other than on a conflict, it puts the commits back, leaves them unpushed, holds the replies that cite them, and names them in its report. It now holds those replies too when you decline a fix for a failed check.
+
 ## [3.2.21] - 2026-12-24
 
 ### Fixed
@@ -736,7 +744,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.21...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.22...HEAD
+[3.2.22]: https://github.com/NoNamer777/skills/releases/tag/v3.2.22
 [3.2.21]: https://github.com/NoNamer777/skills/releases/tag/v3.2.21
 [3.2.20]: https://github.com/NoNamer777/skills/releases/tag/v3.2.20
 [3.2.19]: https://github.com/NoNamer777/skills/releases/tag/v3.2.19
