@@ -21,6 +21,8 @@ gh pr view <number> -R <owner>/<repo> --json author,state,mergedAt,url,body,base
 
 After any call, `gh` may print a hint on stderr to try `gh event listen`: ignore the hint, and keep stderr visible on every `gh` call, since it also carries `gh`'s errors.
 
+Text can land outside the repository of the GitHub issue, pull request, or commit it cites, in another repository or in a tracker, such as a comment on a linked issue that names the merged pull request. There, cite each one by its URL, as in `https://github.com/<owner>/<repo>/commit/<sha>`, since a bare number or SHA does not say which repository it belongs to. In another repository, you can also cite an issue or pull request with its own owner and repository before the `#`.
+
 Go on when `state` is `MERGED`. When it is `OPEN`, stop and say so. When it is `CLOSED` without a merge, the branch may hold work that exists nowhere else: say so, and remove nothing until the user confirms. When the pull request belongs to a stack, clean up the stack as [Stacks](#stacks) describes.
 
 ## 2. Find the worktree and the branch
