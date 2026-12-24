@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.18] - 2026-12-24
+
+### Fixed
+
+- `update-branch`, `address-comments`, and `review` recognize a branch that is behind, ahead of, or diverged from its pull request when `gh pr checkout` stored a URL as its remote, as it does for a fork your clone has no remote for. Each compares the branch with the pull request's head on GitHub. Before, `update-branch` and `address-comments` took such a branch for current, and the fast-forward in `review` failed.
+- `update-branch` counts a push as done only when the remote branch holds the commit it pushed. Before, a rejected push to a fork's branch could pass as done.
+- `update-branch`, `address-comments`, `review`, and `clean-up` no longer take your clone's default branch for a fork's branch of the same name. They look for that branch as `<fork owner>/<branch>`, unless your default branch tracks the fork, as in a clone of the fork itself. `update-branch` and `address-comments` also check it out under that name.
+- `update-branch` and `address-comments` push to the pull request's branch by name, so a push works when your local branch has another name. `address-comments` does so for a reworded commit too.
+- `update-branch` merges the base from its remote when the checked-out branch has the base's name, as in a clone of the fork. Neither it nor `address-comments` then offers to move that branch out of the main checkout.
+- `address-comments` checks a branch that does not exist locally yet out with `gh pr checkout` in the new worktree it adds, and a fork's branch in a review's worktree it reuses too. When the fork of an open pull request is deleted, it says so, and acts only on the items that need no commit. `update-branch` stops in that case.
+- `review` pushes an approved lesson to the fork's URL when your clone has no remote for the fork.
+- `clean-up` and `review` never delete the default branch, nor does `clean-up` remove a worktree that holds it, delete it on the remote, or offer it in its sweep. The sweep of `clean-up` also finds the pull request of a branch named `<fork owner>/<branch>`. When GitHub no longer names the fork's owner, `clean-up` finds such a branch by its commit.
+- `update-branch`, `address-comments`, `review`, and `clean-up` no longer take a pull request for stacked on a fork's branch because its base has the same name. Before, a fork's branch named `main` made every pull request on `main` look like part of its stack.
+
 ## [3.2.17] - 2026-12-24
 
 ### Fixed
@@ -692,7 +706,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.17...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.18...HEAD
+[3.2.18]: https://github.com/NoNamer777/skills/releases/tag/v3.2.18
 [3.2.17]: https://github.com/NoNamer777/skills/releases/tag/v3.2.17
 [3.2.16]: https://github.com/NoNamer777/skills/releases/tag/v3.2.16
 [3.2.15]: https://github.com/NoNamer777/skills/releases/tag/v3.2.15
