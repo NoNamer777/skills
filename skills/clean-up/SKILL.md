@@ -110,7 +110,7 @@ A branch's comes from `gh pr list -R <owner>/<repo> --state all --limit 1000 --h
 1. The merge ref is `refs/pull/<n>/head`: the branch is that of pull request `<n>`, so read its state with `gh pr view <n> -R <owner>/<repo> --json number,state` instead.
 2. The remote is a fork, by its URL: keep the matches whose `headRepositoryOwner.login` owns that fork.
 3. The remote is `<owner>/<repo>`, by its URL, and the merge ref is `refs/heads/<branch>`: keep the matches whose `isCrossRepository` is false. When there are none, keep those whose `headRefOid` equals the branch's tip, as for a branch pushed to a fork without `-u`.
-4. In every other case, a branch that tracks nothing included: keep the matches whose `headRefOid` equals the branch's tip, as for a branch pushed to a fork by its URL. When there are none, keep those whose `isCrossRepository` is false.
+4. In every other case, a branch that tracks nothing included: keep the open matches whose `isCrossRepository` is false, as for a branch used again after its earlier pull request merged. When there are none, keep the matches whose `headRefOid` equals the branch's tip, as for a branch pushed to a fork by its URL. When there are none either, keep the matches whose `isCrossRepository` is false.
 
 When case 2 or 4 keeps none, the branch tracks no branch of `<owner>/<repo>`, and it is named `<fork owner>/<name>`, as step 2 names a fork's, list again with `--head <name>`, and keep the matches with that owner whose `isCrossRepository` is true. When several are left, take an open one, else the one with the highest number. When none is left, the branch has no pull request.
 
