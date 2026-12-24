@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `address-comments` keeps each line of the new message that starts with `#`, such as `#231 by hand`, when it rewords a commit that was already pushed, the last one included. Before, Git could drop such a line as a comment, and gave no error. The rebase for an earlier commit now also removes trailing spaces and repeated blank lines from the messages of the commits it replays.
 - `address-comments` also looks for ignored files that such a reword would overwrite at the commits where merged history branched off, and for those that only a merge's resolution added. Before, it checked only the commit the rebase starts from and the commits it replays, and skipped the merges among them.
 - `address-comments` also names an ignored file at the path of a folder that a replayed commit adds, before each rebase it runs. Before, it missed the file when a later commit removes that folder again, and the rebase could delete it. The skill no longer asks about other ignored files in a folder that a commit adds, such as its `node_modules`, since git keeps them.
+- `address-comments` and `improve-skills`, when applying the inbox, also name an ignored file that a replayed commit without a parent adds, such as the first commit of another repository's history merged into the branch, before each rebase they run. Before, they missed the file when a later commit removes it again, and the rebase could delete it.
 
 ## [3.2.20] - 2026-12-24
 

@@ -23,7 +23,7 @@ git diff-tree -r -t -z --name-only --no-renames --diff-filter=A --line-prefix=':
 `<target>` is the commit the rebase starts from: the branch it rebases onto, such as the one given to `--onto`. A rebase also replays commits, and a file that one adds and a later one deletes is in neither tree. So run this too, and treat each file it prints the same way:
 
 ```bash
-git rev-list <target>..HEAD | git diff-tree --stdin -r -t -z --no-commit-id --name-only --no-renames --diff-filter=A --line-prefix=':(literal,icase)' | xargs -0 git ls-files --others --ignored --exclude-standard -- .git
+git rev-list <target>..HEAD | git diff-tree --stdin --root -r -t -z --no-commit-id --name-only --no-renames --diff-filter=A --line-prefix=':(literal,icase)' | xargs -0 git ls-files --others --ignored --exclude-standard -- .git
 ```
 
 The `.git` at the end keeps it from printing every ignored file when the target adds nothing. Each file it prints is in the way, with two exceptions. When the target or a replayed commit adds a folder, the check prints every ignored file in it, and git overwrites only those at the path of a file or folder the target or that commit tracks, and those below the path of a file it tracks. On a case-sensitive file system, it also prints a file whose name differs from the target's only in letter case, which git keeps. An error is no empty list: when a command here prints one, the check has not run, so report it and ask the user before going on. On a no, treat the rebase as declined, as below.
