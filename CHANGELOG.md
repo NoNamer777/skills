@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.21] - 2026-12-24
+
+### Fixed
+
+- `address-comments` keeps the merge commits on the branch when it rewords an earlier commit that was already pushed. Before, a reword below a merge of the base could drop the merge, copy the base's commits into the pull request, and lose the edits made in the merge. When the rebase stops on a merge, such as one whose conflicts you resolved, the skill restores that merge's own files and goes on.
+- `address-comments` checks that a reword of a pushed commit left every file unchanged before it pushes. When a file differs, or the rebase stops anywhere else, it puts the branch back, holds the reply, and names the reword as not done in its report, with the reason.
+- `address-comments` also looks for ignored files that such a reword would overwrite at the commits where merged history branched off. Before, it checked only the commit the rebase starts from and the commits it replays.
+
 ## [3.2.20] - 2026-12-24
 
 ### Fixed
@@ -725,7 +733,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.20...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.21...HEAD
+[3.2.21]: https://github.com/NoNamer777/skills/releases/tag/v3.2.21
 [3.2.20]: https://github.com/NoNamer777/skills/releases/tag/v3.2.20
 [3.2.19]: https://github.com/NoNamer777/skills/releases/tag/v3.2.19
 [3.2.18]: https://github.com/NoNamer777/skills/releases/tag/v3.2.18
