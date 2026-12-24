@@ -79,7 +79,7 @@ Find the remote of the base repository: the one whose URL in `git remote -v` nam
 git fetch <remote> <base>:<base>
 ```
 
-Git refuses when the local base has commits the remote lacks, or when the base is checked out in a worktree, this one included, as when `<local branch>` has the base's name. For the first, stop and report, so local commits do not ride into the pull request. For the second, leave that worktree's branch alone and use `<remote>/<base>` in place of `<base>` in the steps below, so the merge takes the fetched remote base directly.
+Git refuses when the local base has commits the remote lacks, or when the base is checked out in a worktree, this one included, as when `<local branch>` has the base's name. For the first, stop and report, so local commits do not ride into the pull request. For the second, git has fetched nothing: run `git fetch <remote> "+refs/heads/<base>:refs/remotes/<remote>/<base>"`, leave that worktree's branch alone, and use `<remote>/<base>` in place of `<base>` in the steps below, so the merge takes the fetched remote base directly.
 
 Done when `git rev-parse <base>` equals `git rev-parse <remote>/<base>`, or when you use `<remote>/<base>` itself. When `git merge-base --is-ancestor <base> HEAD` succeeds, the head already contains the base: say so and stop.
 
