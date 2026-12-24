@@ -25,7 +25,9 @@ With a GitHub issue, read its state:
 gh issue view <issue number> -R <issue owner>/<issue repo> --json state,title,body,assignees,labels,comments,url
 ```
 
-The issue can be in another repository than the one the change lands in, where its bare number names a different issue. From here on, `<issue owner>/<issue repo>` is the issue's repository, and `<owner>/<repo>` the one the change lands in, which its pull request targets. Name the issue, its parent, and each linked issue by its URL in every `gh issue` command, also where a guide's command shows a bare number. Take the owner, repository, and number of a `gh api` path from that URL too. Text can land in another repository than the issue, pull request, or commit it cites, such as a comment on the issue that names this run's pull request. There, cite it by its URL, or cite an issue or pull request with its own owner and repository before the `#`.
+The issue can be in another repository than the one the change lands in, where its bare number names a different issue. From here on, `<issue owner>/<issue repo>` is the issue's repository, and `<owner>/<repo>` the one the change lands in, which its pull request targets. Name the issue, its parent, and each linked issue by its URL in every `gh issue` command, also where a guide's command shows a bare number. Take the owner, repository, and number of a `gh api` path from that URL too.
+
+Text can land outside the repository of the GitHub issue, pull request, or commit it cites, in another repository or in a tracker, such as a comment on the issue that names this run's pull request. There, cite each one by its URL, as in `https://github.com/<owner>/<repo>/commit/<sha>`, since a bare number or SHA does not say which repository it belongs to. In another repository, you can also cite an issue or pull request with its own owner and repository before the `#`.
 
 With a tracker issue, read the same fields through the tracker's tools. Stop and say so when the issue is closed. Ask before taking an issue assigned to someone else. Pick it up as the issue process in effect says; by default, assign it to the account that commits the work.
 

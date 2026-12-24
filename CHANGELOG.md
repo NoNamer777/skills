@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.25] - 2026-12-24
+
+### Fixed
+
+- `address-comments` and `clean-up` cite an issue, a pull request, or a commit by its URL in text that lands in another repository or in a tracker, such as a comment on a linked issue. In another repository, they can also cite an issue or a pull request as `<owner>/<repo>#<number>`. Before, neither said so, and `address-comments` filled in a commit's short SHA, which GitHub does not link from another repository.
+- `implement`, which already did so for text in another repository, now also cites them by URL in a tracker, such as a comment on a Jira issue.
+
 ## [3.2.24] - 2026-12-24
 
 ### Fixed
@@ -764,7 +771,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.24...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.25...HEAD
+[3.2.25]: https://github.com/NoNamer777/skills/releases/tag/v3.2.25
 [3.2.24]: https://github.com/NoNamer777/skills/releases/tag/v3.2.24
 [3.2.23]: https://github.com/NoNamer777/skills/releases/tag/v3.2.23
 [3.2.22]: https://github.com/NoNamer777/skills/releases/tag/v3.2.22
