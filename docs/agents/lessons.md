@@ -24,6 +24,7 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - When a change moves a rule to another step, walk each path that skips that step or runs before it, since the old step may have covered a case the new one does not. NoNamer777/skills#230
 - When a skill's step reads Git state, such as the pushed commit from `HEAD`, name the checkout with `git -C <worktree>`, since an earlier step or the host may have left the shell in another folder. NoNamer777/skills#230, NoNamer777/skills#242
 - When a skill reads a branch's upstream after `gh pr checkout`, such as with `@{u}`, the counts of `git status -sb`, or a `git merge --ff-only` that names no commit, use `FETCH_HEAD` after `git fetch <remote> pull/<number>/head` instead, since `gh` stores a URL as the remote of a fork that has no named one, and `@{u}` then does not resolve. A bare `git fetch` can leave `FETCH_HEAD` at another branch when the branch has no upstream. NoNamer777/skills#248, NoNamer777/skills#269
+- When a skill finds or checks out a pull request's branch by its name, handle a fork's branch that has the name of the default branch: look for it as `<fork owner>/<branch>`, and pass that name to `gh pr checkout` with `--branch`. `gh` picks that name itself only when the clone has no remote for the fork, and otherwise checks out the clone's own default branch and moves it. NoNamer777/skills#269
 
 ## Security
 
