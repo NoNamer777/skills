@@ -27,6 +27,7 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - When a skill's step corrects a file, trace the correction to the push on each path: an edit not yet committed, a copy saved for a later commit, a commit not yet pushed, a pushed one, and a branch that is rebased. A path that names no commit for it pushes the old text without an error. NoNamer777/skills#280
 - When a skill's step continues a Git operation that stopped, such as a rebase, try each cause that can stop it there, a refusing hook included. Pass a setting given to it with `git -c` to the continue too, and to each commit made before it, since the setting ends when the operation stops. Afterward, compare the commit graph and the messages as well as the files, since a continue can drop a merge or keep an old message with exit code 0 and an empty diff. NoNamer777/skills#286
 - When two steps share a section, such as one on continuing a stopped rebase, try each of its rules from each step that sends the agent there. Name the step in a rule that holds for one only, since the agent otherwise applies it in both without an error. NoNamer777/skills#288
+- When a skill's step reads what a Git command left, such as the conflicted files of a stopped rebase, try it with each user setting that can change that, such as `rerere.autoUpdate`, `rebase.backend`, or `commit.cleanup`. Override the ones that do with `git -c` or a flag, since the step otherwise takes the wrong path on that user's machine only. NoNamer777/skills#288
 
 ## Security
 
