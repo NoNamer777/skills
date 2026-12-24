@@ -21,6 +21,7 @@ Follow these rules in every change to a skill; review feedback on earlier pull r
 - When a skill gains an action, such as an offer that edits an issue, add its result to the skill's report step, since the report is where the user sees what the run changed.
 - When a skill routes the repository's tools through a toolchain invocation, such as `mise exec --`, resolve it before the first command that runs them, and again when the pins change. Route every such command through it, installs and pushes included: hooks run on commit, checkout, restore, switch, merge, rebase, pull, and push, and a lockfile rebuild or codegen runs the tools too. Run each one from inside the checkout it acts on, since `mise exec --` takes the pins of the folder it starts in, even with `git -C`. `git worktree add` stays outside this rule, since the toolchain is resolved in the checkout it creates.
 - When a change narrows, widens, or lifts a rule, search the skill for each other step that states it, and change them together, since a step left on the old rule undoes the change.
+- When more than one skill states the same rule, such as when to remove a review's state file in `review` and `clean-up`, copy every sentence and command the rule relies on into each, and change them together. An agent running one skill does not read the others, so a skill can point to another for a rule only when it tells the agent to load that skill, in that step or an earlier one, or names the file that holds the rule.
 
 ## Unreleased skills
 
