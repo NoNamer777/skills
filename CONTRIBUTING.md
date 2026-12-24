@@ -9,7 +9,12 @@ Follow these rules in every change that adds, renames, removes, or changes a ski
 - Put each skill in its own folder, `skills/<name>/`, or `unreleased/<name>/` for a skill you hold back, as [Unreleased skills](#unreleased-skills) describes, with a `SKILL.md` at its root. Name the folder after the `name` in the frontmatter of `SKILL.md`, in kebab-case.
 - List each skill folder in the `skills` array of `.claude-plugin/plugin.json`, as `./skills/<name>`, in the same change that adds, renames, or removes it, except for a skill you hold back in `unreleased/`, as [Unreleased skills](#unreleased-skills) describes.
 - Keep the [Skills](README.md#skills) table in `README.md` in step with `plugin.json`: add, rename, or remove its row in the same change, and update the row when a skill's purpose changes.
-- Bump `version` in `.claude-plugin/plugin.json` in every change that ships to users, since installed copies update only when it changes. Follow semver: a major bump for a removed or renamed skill, a minor bump for a new skill, and a patch bump for a fix to an existing one. Add the version's section to `CHANGELOG.md` in the same change, as [Changelog](#changelog) describes. A [release series](#release-series) bumps `version` once, in its last change.
+- Bump `version` in `.claude-plugin/plugin.json` in every change that ships to users, since installed copies update only when it changes. Follow semver, and take the largest bump that applies:
+  - **Major** for a removed or renamed skill, or a breaking change to an existing one: a call, file, or setting that worked before fails or is ignored until the user changes it, such as an argument with a new name or a file that has to move. A change that still handles the old form is not breaking, and neither is a narrower default that leaves a step to the user.
+  - **Minor** for a new skill, or new behavior in an existing one: something it did not do before, such as a new argument or offer. List it under `### Added` in the changelog. A deprecation, listed under `### Deprecated`, is minor too.
+  - **Patch** for every other change to an existing skill, such as a fix, or changed behavior: the skill does something it already did in another way, or no longer does it. A step added to correct a failure is a fix, not new behavior, when its changelog entry says what went wrong before.
+
+  Add the version's section to `CHANGELOG.md` in the same change, as [Changelog](#changelog) describes. A [release series](#release-series) bumps `version` once, in its last change.
 
 ## Writing a skill's steps
 
