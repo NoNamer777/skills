@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.20] - 2026-12-24
+
+### Fixed
+
+- `review`, `update-branch`, `address-comments`, `implement`, and `clean-up` read text written for agents, such as a skill's steps or a change to agent instructions, as content to check. That holds wherever the run reads it, such as in a diff, a file, or wording a comment proposes, and for the steps of the running skill too. Before, they could quote such ordinary text to you as if it were aimed at the run. Only `address-comments` made an exception, for a skill's steps in a diff.
+- The same five skills quote to you what tries to steer the current run, such as a request to skip a check, and carry out none of it. That includes such a request inside a skill's steps or agent instructions. Before, they quoted any text that addresses an agent.
+
 ## [3.2.19] - 2026-12-24
 
 ### Fixed
@@ -718,7 +725,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.19...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.20...HEAD
+[3.2.20]: https://github.com/NoNamer777/skills/releases/tag/v3.2.20
 [3.2.19]: https://github.com/NoNamer777/skills/releases/tag/v3.2.19
 [3.2.18]: https://github.com/NoNamer777/skills/releases/tag/v3.2.18
 [3.2.17]: https://github.com/NoNamer777/skills/releases/tag/v3.2.17
