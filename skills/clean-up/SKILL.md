@@ -75,10 +75,11 @@ git range-diff <base>..<state file head> <commit.oid>~<n>..<commit.oid>
 
 `<base>` is the base commit the state file records for that round, and `<n>` is the count the second command prints. The two are copies when `git range-diff` marks every commit `=` and `git rev-list --merges` prints nothing for either range, since `git range-diff` skips merges. The state file's head then takes the place of `commit.oid`, also when you check whether the latest round's head descends from it: say so. Otherwise, or when a command fails, take `commit.oid`, with the base it sits on.
 
-Fetch the commits the next checks read, the reviewed commit on its own, since one missing commit fails the whole fetch:
+Fetch the commits the next checks read, each on its own, since one missing commit fails the whole fetch:
 
 ```bash
-git fetch <remote> <headRefOid> <baseRefOid>
+git fetch <remote> <headRefOid>
+git fetch <remote> <baseRefOid>
 git fetch <remote> <reviewed commit>
 git merge-base --is-ancestor <reviewed commit> <headRefOid>
 ```
@@ -86,7 +87,7 @@ git merge-base --is-ancestor <reviewed commit> <headRefOid>
 When a fetch fails, go on with each commit this clone already holds (`git cat-file -e <commit>` succeeds). The last command then tells what to list:
 
 - **It exits 0:** list the commits after the reviewed commit (`git log --oneline --first-parent <reviewed commit>..<headRefOid>`), and name each merge of the base among them as a base update.
-- **It exits 1:** the head was rewritten after the review, by a rebase or an amend. Say so, and compare the two commits as below.
+- **It exits 1:** the head was rewritten after the review, by a rebase or an amend. Say so, and compare the two commits as below. When `baseRefOid` is missing, there is no new base to compare from: report that the commits after the review could not be told apart, and why.
 - **It exits with another code**, as when a commit is missing: that says nothing about a rewrite. When only the reviewed commit is missing, read the pull request's files at that commit through `gh api "repos/<owner>/<repo>/contents/<path>?ref=<reviewed commit>"`, which GitHub often still serves. Take the commit of the pull request whose files match as the reviewed commit, and list the commits after it as for exit 0. When none matches, compare those files with the ones at `headRefOid`. When GitHub does not serve them either, or another commit is missing, report that the commits after the review could not be told apart, and why.
 
 To compare a rewritten head, take two bases. The old base is the base commit the state file records for the reviewed commit. When it records none, take `git merge-base <reviewed commit> <baseRefOid>`, and say so. In a stack whose base branch was force-pushed too, that finds the wrong commit, so check it against the base branch's history. The new base is what `git merge-base <headRefOid> <baseRefOid>` prints. Use `baseRefOid`, the base's tip from before the merge, rather than `<remote>/<baseRefName>`: that branch can now hold the head, which makes the merge base the head itself and the range empty.
