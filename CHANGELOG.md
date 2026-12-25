@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.32] - 2026-12-25
+
+### Fixed
+
+- `address-comments` checks for untracked files in the way, ignored or not, before it folds a fix into an unpushed commit. Before, it looked for ignored files only. Folding stashes your uncommitted edits, and when one of them was a `.gitignore` edit that had kept a file from being ignored, the fold could delete that file without a word.
+- `address-comments` runs the same check before the hard reset that undoes a fold when your stashed edits conflict. Before, that reset could overwrite an untracked file without a word.
+- `address-comments` deletes a file in the way of a fold once you say that it may be overwritten, since Git otherwise stops the fold at an untracked file. Its report names each file it deleted.
+
 ## [3.2.31] - 2026-12-25
 
 ### Fixed
@@ -831,7 +839,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.31...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.32...HEAD
+[3.2.32]: https://github.com/NoNamer777/skills/releases/tag/v3.2.32
 [3.2.31]: https://github.com/NoNamer777/skills/releases/tag/v3.2.31
 [3.2.30]: https://github.com/NoNamer777/skills/releases/tag/v3.2.30
 [3.2.29]: https://github.com/NoNamer777/skills/releases/tag/v3.2.29
