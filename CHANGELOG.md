@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `review` no longer reports a rewritten head in a shallow clone when the head descends from the reviewed commit. It now fetches the full history of a shallow clone before it first reads it, and says so. Before, missing history could also make a local branch that was only behind look diverged, leave the review without a base commit, and make it list commits a later round had covered as not reviewed.
 - `review` goes on when it cannot fetch the full history of a shallow clone, and tells you why the fetch failed. When it then cannot tell whether the head was rewritten, it says so, and compares the pull request's own files with the reviewed commit, where changes from the base can show too. It takes the base commit from GitHub, skips the checks that need one when GitHub gives none, and tries the fetch again in the next round. For a local branch that looks diverged or ahead, it offers only a fresh worktree, not a reset.
+- `clean-up`, and `review` when it cleans up, fetch the full history of a shallow clone before they choose the reviewed commit, and say so. Before, they could miss a later round that posted nothing, and list the commits it covered as not reviewed. When that fetch fails and they cannot tell whether that round came later, they take the commit of the posted review, and say that commits the round covered can come up again.
 
 ## [3.2.29] - 2026-12-25
 
