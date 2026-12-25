@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.33] - 2026-12-26
+
+### Fixed
+
+- `clean-up` compares with the repository the pull request merged into, also in a clone of a fork, where `origin` names the fork. Before, it did not say which remote to use. With the fork's, it could ask about losing commits that had merged, leave the main checkout without the merge, and leave merged branches and worktrees out of its sweep. When several remotes name that repository, it takes `origin` if it is one of them, else the first listed.
+- `clean-up` stops before it fetches or removes anything when no remote names the pull request's repository, or when GitHub cannot look that repository up. When no remote names it, it tells you which URL to add, or to run it from a checkout of that repository when this one is unrelated. It also names each lookup on GitHub that failed, with its error.
+- `record-lessons` looks for committed lessons on the default branch of the repository the pull request targets, also in a clone of a fork. When none of the clone's remotes names that repository, it goes by the checkout alone, says so, and names the URL to add. It also names each lookup on GitHub that failed, with its error. Before, it did not say which remote to use, and could miss lessons that the fork lacked. When several remotes name that repository, it takes `origin` if it is one of them, else the first listed.
+- `record-lessons` fetches the default branch when the clone has no remote-tracking branch for it, such as a single-branch clone of another branch. When that fetch fails, it goes by the checkout alone and says so. Before, it did not say what to do.
+- `clean-up` and `record-lessons` also find the remote of a renamed or transferred repository, when the clone still has its old URL or you give its old name.
+- `clean-up` searches a renamed or transferred repository under its new name when you give its old one. Before, GitHub's search found nothing under the old name and gave no error, so `clean-up` could miss a pull request without saying so. It also looks for the files that `review` and `address-comments` saved under the old name, when you give that name or the remote's URL still has it. When you give several pull requests, it compares their repositories by their new names, so one given by its old name is no longer left for another run.
+
 ## [3.2.32] - 2026-12-25
 
 ### Fixed
@@ -839,7 +850,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.32...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.33...HEAD
+[3.2.33]: https://github.com/NoNamer777/skills/releases/tag/v3.2.33
 [3.2.32]: https://github.com/NoNamer777/skills/releases/tag/v3.2.32
 [3.2.31]: https://github.com/NoNamer777/skills/releases/tag/v3.2.31
 [3.2.30]: https://github.com/NoNamer777/skills/releases/tag/v3.2.30
