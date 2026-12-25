@@ -83,7 +83,7 @@ git fetch <remote> <base>:<base>
 
 Git refuses when the local base has commits the remote lacks, or when the base is checked out in a worktree, this one included, as when `<local branch>` has the base's name. For the first, stop and report, so local commits do not ride into the pull request. For the second, git has fetched nothing: run `git fetch <remote> "+refs/heads/<base>:refs/remotes/<remote>/<base>"`, leave that worktree's branch alone, and use `<remote>/<base>` in place of `<base>` in the steps below, so the merge takes the fetched remote base directly.
 
-Done when `git rev-parse <base>` equals `git rev-parse <remote>/<base>`, or when you use `<remote>/<base>` itself. When `git merge-base --is-ancestor <base> HEAD` succeeds, the head already contains the base: say so and stop.
+Done when the fetch succeeds and `git rev-parse <base>` equals `git rev-parse FETCH_HEAD` right after it, in the same checkout, or when you use `<remote>/<base>` itself. Compare with `FETCH_HEAD`, since a single-branch clone of another branch has no `<remote>/<base>` after that fetch. When `git merge-base --is-ancestor <base> HEAD` succeeds, the head already contains the base: say so and stop.
 
 ## 4. Merge
 

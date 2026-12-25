@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.31] - 2026-12-25
+
+### Fixed
+
+- `update-branch` can confirm that it pulled the base in a single-branch clone of another branch. Before, it compared the base with a remote-tracking branch that such a clone lacks, and the check failed.
+
 ## [3.2.30] - 2026-12-25
 
 ### Fixed
@@ -822,7 +828,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.30...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.31...HEAD
+[3.2.31]: https://github.com/NoNamer777/skills/releases/tag/v3.2.31
 [3.2.30]: https://github.com/NoNamer777/skills/releases/tag/v3.2.30
 [3.2.29]: https://github.com/NoNamer777/skills/releases/tag/v3.2.29
 [3.2.28]: https://github.com/NoNamer777/skills/releases/tag/v3.2.28
