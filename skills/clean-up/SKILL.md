@@ -77,7 +77,7 @@ git rev-list --count <base>..<state file head>
 git range-diff <base>..<state file head> <commit.oid>~<n>..<commit.oid>
 ```
 
-`<base>` is the base commit the state file records for that round, and `<n>` is the count the second command prints. The two are copies when `git range-diff` marks every commit `=` and `git rev-list --merges` prints nothing for either range, since `git range-diff` skips merges. The state file's head then takes the place of `commit.oid`, also when you check whether the latest round's head descends from it: say so. Otherwise, when a command fails, or when the history is incomplete, take `commit.oid`, with the base it sits on.
+`<base>` is the base commit the state file records for that round, and `<n>` is the count the second command prints. The two are copies when `git range-diff` marks every commit `=` and `git rev-list --merges` prints nothing for either range, since `git range-diff` skips merges. The state file's head then takes the place of `commit.oid`, also when you check whether the latest round's head descends from it: say so. Otherwise, when a command fails, or when the history is incomplete, take `commit.oid`, with the base it sits on. A later round's head that descends from `commit.oid` still takes its place.
 
 Fetch the commits the next checks read, each on its own, since one missing commit fails the whole fetch:
 
