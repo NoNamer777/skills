@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.27] - 2026-12-25
+
+### Fixed
+
+- `clean-up` says how to compare the reviewed commit with the merged head when the head was rewritten after the last review. It reports what changed since the review without the changes a rebase brought in from the base: the new and changed commits, those the pull request no longer holds, and each merge of the base. Before, it pointed to a section of `review` that it never had the agent read.
+- `clean-up` no longer takes a commit it cannot find for a sign that the head was rewritten. When the reviewed commit is missing, it reads the reviewed files from GitHub instead, and when it cannot tell which commits came after the review, it says so.
+- `review`, when it cleans up after a merged pull request whose head was rewritten after the review, compares the two against the base from before the merge. Before, it could compare against a base that already held the head, which left nothing to compare. It also fetches the head before it checks for a rewrite, whether or not the pull request merged, since a head missing from your clone looked like a rewritten one.
+
 ## [3.2.26] - 2026-12-25
 
 ### Fixed
@@ -784,7 +792,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.26...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.27...HEAD
+[3.2.27]: https://github.com/NoNamer777/skills/releases/tag/v3.2.27
 [3.2.26]: https://github.com/NoNamer777/skills/releases/tag/v3.2.26
 [3.2.25]: https://github.com/NoNamer777/skills/releases/tag/v3.2.25
 [3.2.24]: https://github.com/NoNamer777/skills/releases/tag/v3.2.24
