@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.28] - 2026-12-25
+
+### Fixed
+
+- `address-comments` says what it does when an ignored file, an untracked file, or a failed check for ignored files keeps it from undoing a rebase or a reword, with a reset or with `git rebase --abort`. It leaves the branch or the open rebase as it is, and pushes nothing more from that worktree. It holds the replies, Fixes, reruns, rewords, and stack update that depend on it. Its report names the worktree, the unpushed commits, the tip to put back, and the command to run. Before, it did not say what follows.
+- `address-comments` checks for ignored files in the way before each `git rebase --abort`, and before the reset after a reword that changed files. Before, either could overwrite an ignored file without a word. When it folds in a fix, it also runs this check before it stashes your edits for the reset.
+- `address-comments` watches the checks of the pushed commit when it could not undo a reword. Before, it would look for them on a commit that was never pushed.
+- `improve-skills`, when applying the inbox, checks for ignored files in the way before each `git rebase --abort`. It also says what it does when that abort, or the reset after you decline a resolution, cannot run: it leaves that pull request and those stacked on it unpushed, goes on in a new worktree when the rebase is still open, and reports the undo to run.
+- `address-comments` and `improve-skills` delete an untracked file that keeps such an undo from running once you say that it may be overwritten, since Git has no flag for that.
+
 ## [3.2.27] - 2026-12-25
 
 ### Fixed
@@ -794,7 +804,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.27...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.28...HEAD
+[3.2.28]: https://github.com/NoNamer777/skills/releases/tag/v3.2.28
 [3.2.27]: https://github.com/NoNamer777/skills/releases/tag/v3.2.27
 [3.2.26]: https://github.com/NoNamer777/skills/releases/tag/v3.2.26
 [3.2.25]: https://github.com/NoNamer777/skills/releases/tag/v3.2.25
