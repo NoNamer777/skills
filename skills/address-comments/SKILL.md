@@ -5,7 +5,7 @@ argument-hint: "[<number> | <url> | <owner>/<repo>#<number>]"
 disable-model-invocation: true
 ---
 
-Advise the author of a GitHub pull request on each piece of open feedback, then carry out the advice they approve. Advice leaves the repository as it found it, undoing any edit step 4 makes to try a claim; every code change, commit, push, edit, reply, issue, lesson, and review request waits for the user's approval.
+Advise the author of a GitHub pull request on each piece of open feedback, then carry out the advice they approve. Advice leaves the repository as it found it, undoing any edit step 4 makes to try a claim, except for the full history step 5 may fetch into a shallow clone, which the advice then names; every code change, commit, push, edit, reply, issue, lesson, and review request waits for the user's approval.
 
 The rules below are defaults. Where the agent instructions in effect (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` in the repository or a workspace above it, and the guides they point to) say otherwise about commits, replies, issues, or reviews, follow them.
 
@@ -143,7 +143,7 @@ List the waiting-on-reviewer and handled items after the groups, one line each. 
 
 When a Fix pushes commits and pull requests are stacked on this one (step 4), plan the stack update. Plan it per **chain**: a pull request based directly on this one, with every open one above it. List those above with the command of step 4, run again with the `headRefName` of each one found, until it prints none or the head lives in a fork.
 
-Look for merge commits in each chain, since a rebase drops them without an error, with each edit made in them by hand. When `git rev-parse --is-shallow-repository` prints `true`, first run `git fetch --unshallow <remote>`, since a merge at the edge of a shallow history reads as an ordinary commit. Then fetch the heads: `git fetch <remote> pull/<number>/head`, with one such ref for this pull request and one for each in the chain. `<remote>` is the one whose URL names `<owner>/<repo>`, or that repository's URL when no remote does. Run the **merge check** on each one in the chain, with the `headRefOid` of the pull request below it and its own:
+Look for merge commits in each chain made up only of drafts without reviews, since a rebase drops them without an error, with each edit made in them by hand. A review or a pull request that is no draft already decides every other chain. When there is a chain to check and `git rev-parse --is-shallow-repository` prints `true`, first run `git fetch --unshallow <remote>`, since a merge at the edge of a shallow history reads as an ordinary commit, and name that fetch in the advice, since nothing undoes it. Then fetch the heads: `git fetch <remote> pull/<number>/head`, with one such ref for this pull request and one for each in the chain. `<remote>` is the one whose URL names `<owner>/<repo>`, or that repository's URL when no remote does. Run the **merge check** on each one in the chain, with the `headRefOid` of the pull request below it and its own:
 
 ```bash
 git rev-list --merges <headRefOid of the one below>..<its headRefOid>
