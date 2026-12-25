@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.29] - 2026-12-25
+
+### Fixed
+
+- `address-comments` no longer rebases a stacked draft that holds a merge commit when it updates the stack. Before, the rebase dropped the merge and each edit made in it by hand, copied the commits it had brought in onto the draft, and gave no error. It now plans `/update-branch` for you to run, as it does for reviewed pull requests, and checks for merges again before it rebases.
+- `address-comments` plans that one `/update-branch` for the whole chain of pull requests when any of them has a review, holds a merge commit, or is no draft, or when it cannot check for merges. A chain is a pull request based directly on yours, with every one above it. Before, it still rebased the unreviewed drafts below or above a reviewed one, so you could have to resolve the same conflict twice. Its advice names how each chain is updated and why. It also says when a chain keeps the old version of a commit you reword.
+- `address-comments` lists up to 1000 pull requests based on one branch when it looks for those stacked on yours. Before, it left out all but 30 without saying so.
+- `address-comments` fetches the full history of a shallow clone before it checks for merges.
+
 ## [3.2.28] - 2026-12-25
 
 ### Fixed
@@ -804,7 +813,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.28...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.29...HEAD
+[3.2.29]: https://github.com/NoNamer777/skills/releases/tag/v3.2.29
 [3.2.28]: https://github.com/NoNamer777/skills/releases/tag/v3.2.28
 [3.2.27]: https://github.com/NoNamer777/skills/releases/tag/v3.2.27
 [3.2.26]: https://github.com/NoNamer777/skills/releases/tag/v3.2.26
