@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.33] - 2026-12-25
+
+### Fixed
+
+- `clean-up` compares with the repository the pull request merged into, also in a clone of a fork, where `origin` names the fork. Before, it did not say which remote to use. With the fork's, it could ask about losing commits that had merged, leave the main checkout without the merge, and leave merged branches and worktrees out of its sweep.
+- `clean-up` stops before it fetches or removes anything when no remote names the pull request's repository. It tells you which URL to add, or to run it from a checkout of that repository when this one is unrelated.
+- `record-lessons` looks for committed lessons on the default branch of the repository the pull request targets, also in a clone of a fork. When no remote names that repository, it goes by the checkout alone. Before, it did not say which remote to use, and could miss lessons that the fork lacked.
+- `record-lessons` fetches the default branch when the clone has no remote-tracking branch for it, such as a single-branch clone of another branch. When that fetch fails, it goes by the checkout alone and says so. Before, it did not say what to do.
+
 ## [3.2.32] - 2026-12-25
 
 ### Fixed
@@ -839,7 +848,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.32...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.33...HEAD
+[3.2.33]: https://github.com/NoNamer777/skills/releases/tag/v3.2.33
 [3.2.32]: https://github.com/NoNamer777/skills/releases/tag/v3.2.32
 [3.2.31]: https://github.com/NoNamer777/skills/releases/tag/v3.2.31
 [3.2.30]: https://github.com/NoNamer777/skills/releases/tag/v3.2.30
