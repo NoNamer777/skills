@@ -84,7 +84,7 @@ git fetch <remote> <reviewed commit>
 git merge-base --is-ancestor <reviewed commit> <headRefOid>
 ```
 
-When a fetch fails, go on with each commit this clone already holds (`git cat-file -e <commit>` succeeds). When the last command does not exit 0 and `git rev-parse --is-shallow-repository` prints `true`, run `git fetch --unshallow <remote>`, then the last command again, since a shallow clone can hide that the head descends from the reviewed commit. When that fetch fails, report that the commits after the review could not be told apart, and why, and skip the comparison. Otherwise, the last command tells what to list:
+When a fetch fails, go on with each commit this clone already holds (`git cat-file -e <commit>` succeeds). When the last command does not exit 0 and `git rev-parse --is-shallow-repository` prints `true`, run `git fetch --unshallow <remote> <headRefOid>`, then the last command again, since a shallow clone can hide that the head descends from the reviewed commit. When that fetch fails, report that the commits after the review could not be told apart, and why, and skip the comparison. Otherwise, the last command tells what to list:
 
 - **It exits 0:** list the commits after the reviewed commit (`git log --oneline --first-parent <reviewed commit>..<headRefOid>`), and name each merge of the base among them as a base update.
 - **It exits 1:** the head was rewritten after the review, by a rebase or an amend. Say so, and compare the two commits as below. When `baseRefOid` is missing, there is no new base to compare from: report that the commits after the review could not be told apart, and why.
