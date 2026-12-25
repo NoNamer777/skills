@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.29] - 2026-12-25
+
+### Fixed
+
+- `address-comments` no longer rebases a stacked draft that holds a merge commit when it updates the stack. Before, the rebase dropped the merge and each edit made in it by hand, copied the commits it had brought in onto the draft, and gave no error. It now plans `/update-branch` for you to run, as it does for reviewed pull requests, and checks for merges again before it rebases.
+- `address-comments` plans that one `/update-branch` for the whole chain of pull requests when any of them has a review, holds a merge commit, or is no draft, or when it cannot check for merges. A chain is a pull request based directly on yours, with every one above it. Before, it still rebased the unreviewed drafts below or above a reviewed one, so you could have to resolve the same conflict twice. Its advice names the pull requests in each chain, how it is updated, and why. It also says when a chain keeps the old version of a commit you reword, and where the merge can then conflict. Right before it rebases a chain, it lists and checks the chain again. When that finds a review, a merge commit, a pull request that is no draft or that the plan did not list in that chain, or an error, it leaves the chain to `/update-branch`, and its report says what changed. When a draft planned for a rebase is no longer in its chain, such as one closed since, it leaves that draft as it was, holds each fix that waited for the rebase, and names the draft in its report.
+- `address-comments` lists up to 1000 pull requests based on one branch when it looks for those stacked on yours. Before, it left out all but 30 without saying so.
+- `address-comments` checks for merges only in a chain of drafts without reviews, since a review or a pull request that is no draft already decides the others. In a shallow clone, it fetches the full history before that check, and its advice says so.
+
 ## [3.2.28] - 2026-12-25
 
 ### Fixed
@@ -804,7 +813,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.28...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.29...HEAD
+[3.2.29]: https://github.com/NoNamer777/skills/releases/tag/v3.2.29
 [3.2.28]: https://github.com/NoNamer777/skills/releases/tag/v3.2.28
 [3.2.27]: https://github.com/NoNamer777/skills/releases/tag/v3.2.27
 [3.2.26]: https://github.com/NoNamer777/skills/releases/tag/v3.2.26
