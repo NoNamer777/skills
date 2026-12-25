@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `update-branch` can confirm that it pulled the base in a single-branch clone of another branch. Before, it compared the base with a remote-tracking branch that such a clone lacks, and the check failed.
 - `update-branch` and `address-comments` can check out a pull request's branch in a clone that does not fetch every branch, such as a single-branch clone or one made with `--depth`, when the branch belongs to the same repository and does not exist locally. Before, the checkout failed. When it ran through `gh pr checkout`, it could also leave the pull request's files staged and overwrite an ignored file. The new branch has no upstream, and the report says so.
 - `address-comments` can fetch the full history of a shallow clone that tracks only a branch since deleted on the remote. Before, that fetch failed.
+- `update-branch` reports what its checkout did, such as a worktree it added or a branch without an upstream, also when it stops before the push. Before, only a run that pushed reported it.
 
 ## [3.2.30] - 2026-12-25
 
