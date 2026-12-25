@@ -66,7 +66,7 @@ For a pull request, review its head branch in a local checkout, in this order:
    git worktree add --detach --quiet <path> <headRefOid>
    ```
 
-Then complete the history, before the first command that reads it, since a shallow clone lacks older commits. There, `git merge-base --is-ancestor` can exit 1 on a commit that is an ancestor, the counts below can show a branch as diverged that is only behind, and a merge base can be missing. When `git rev-parse --is-shallow-repository` prints `true`, say that you fetch the full history, which nothing undoes, and run:
+Then complete the history, before the first command that reads it, since a shallow clone lacks older commits. There, `git merge-base --is-ancestor` can exit 1 on a commit that is an ancestor, the counts below can show a branch as diverged that is only behind, and a merge base can be missing. When `git rev-parse --is-shallow-repository` prints `true`, say that you fetch the full history, which this run does not undo, and run:
 
 ```bash
 git fetch --unshallow <base-remote> <headRefOid>
