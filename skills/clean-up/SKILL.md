@@ -165,7 +165,7 @@ Offer to clean up each one whose pull request merged or closed, each branch with
 
 ## 8. Report
 
-Report what was removed and what stays, with the reason each stays, the worktree's parent folder and the head branch on the remote included; each daemon stopped; the session's move to the main checkout; the main checkout's state, with a switch to the default branch and each untracked or ignored file that kept it from switching or fast-forwarding; each linked issue's state, with the boxes ticked, the edits and comments made, and the open pull requests that still cite it; the test plan items ticked, and each left unticked with the reason; the folder of kept checks, removed or kept; the follow-up issue filed; the notes updated; and the post-merge steps run or left to the user.
+Report what was removed and what stays, with the reason each stays, the worktree's parent folder and the head branch on the remote included; the error of step 2's first fetch, unless a missing remote ref caused it; each daemon stopped; the session's move to the main checkout; the main checkout's state, with a switch to the default branch and each untracked or ignored file that kept it from switching or fast-forwarding; each linked issue's state, with the boxes ticked, the edits and comments made, and the open pull requests that still cite it; the test plan items ticked, and each left unticked with the reason; the folder of kept checks, removed or kept; the follow-up issue filed; the notes updated; and the post-merge steps run or left to the user.
 
 ## Stacks
 
