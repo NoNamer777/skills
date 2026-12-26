@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.36] - 2026-12-26
+
+### Fixed
+
+- `address-comments` says what happens when you decline a commit draft. It commits the drafts you approved, sets the edits of the declined ones aside in a stash named after the branch, and runs the checks again on the commits it is about to push. Before, the edits stayed uncommitted in the worktree, and the next run stopped there. When you ask for a change instead, it makes the change, runs the checks, and asks again.
+- `address-comments` holds what waits for a declined commit: the replies that would cite it with their reactions, the edits, comments, and issues that describe it, the Fixes that build on it, and the re-review request. It keeps the tick of a test plan item that only declined commits affect. When no commit is left, it skips the push and opens no new pull request, and an approved reword still goes ahead. Its final report names each declined draft, the stash, each held item, and each file that still keeps the worktree from being clean. Before, the report had no rule to name them.
+
 ## [3.2.35] - 2026-12-26
 
 ### Fixed
@@ -868,7 +875,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.35...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.36...HEAD
+[3.2.36]: https://github.com/NoNamer777/skills/releases/tag/v3.2.36
 [3.2.35]: https://github.com/NoNamer777/skills/releases/tag/v3.2.35
 [3.2.34]: https://github.com/NoNamer777/skills/releases/tag/v3.2.34
 [3.2.33]: https://github.com/NoNamer777/skills/releases/tag/v3.2.33
