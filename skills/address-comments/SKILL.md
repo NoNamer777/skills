@@ -296,7 +296,7 @@ When the push fails, put the old head back with `git -C <worktree> reset --keep 
 
 ### When the user declines a draft
 
-This covers each commit draft this step presents, a repository lesson's included. A correction of a changelog entry has a rule of its own in step 7. When the user asks for a change instead, make it, run the checks that cover it, and present the draft again.
+This covers each commit draft this step presents, a repository lesson's included. Two have a rule of their own: the correction of a changelog entry, in step 7, and the fix presented after a stacked draft's rebase, [below](#when-a-drafts-rebase-stops). When the user asks for a change instead, make it, run the checks that cover it, and present the draft again.
 
 A **left-out draft** is one the user declined, or an approved one that builds on a left-out draft, such as a Fix that calls a function a declined draft adds. Find the second kind by reading the drafts, since the checks miss it in prose and in code no test covers.
 
@@ -305,9 +305,9 @@ A **left-out draft** is one the user declined, or an approved one that builds on
 3. **Hold the branch** when it already has a commit of a left-out draft, as when step 7 committed the drafts before the checks, or when the stash failed. It failed when `git stash push` exited with an error, which can save an entry and still leave the edits in the worktree, or when the `rev-parse` of item 2 printed the same both times, since a new file that an ignore rule covers can keep the stash from saving anything without an error. Push nothing from a held branch, and skip items 4 and 6 for it. Hold each reword on it, and what waits for its push: each reply, edit, comment, issue, rerun, re-review request, and stack update. Leave its test plan items as they are. On a new branch for a merged or closed pull request (step 6), open no pull request.
 4. When this run made commits on that branch that are not pushed yet, run the checks of step 7 again, the one of the changelog entries included, since they last ran with the left-out edits in place. When one fails, go on as step 7 describes for drafts committed before the checks.
 5. Hold what waits for the commit of a left-out draft: each reply that would cite it, with its reaction and the resolving of its thread, each edit, comment, and issue that describes or cites it, each Fix not made yet that builds on it, and the re-review request of each reviewer whose Fix it holds. Keep the tick of each test plan item that only left-out drafts affect, and skip its rerun and new wording.
-6. Go on with the push and the rest of the run. When the branch has no commit to push, skip its push and what this step does only because of one, such as the stack update. An approved reword still goes ahead, with the reruns and the stack update that it needs. On a new branch for a merged or closed pull request (step 6), open no pull request when it has no commit.
+6. Go on with the push and the rest of the run. When the branch has no commit to push, skip its push and what this step does only because of one, such as the stack update. An approved reword still goes ahead once its own check for a clean worktree passes, with the reruns and the stack update that it needs. On a new branch for a merged or closed pull request (step 6), open no pull request when it has no commit.
 
-In the final report, name each left-out draft, with whether the user declined it or which draft it builds on, the stash that holds its edits, by its SHA, its message, and its files, and each item held for it. For a held branch, name each commit that stays unpushed, and after a failed stash the error, the SHA of any entry it saved, and the files whose edits are still in the worktree. A declined lesson counts as not recorded.
+In the final report, name each left-out draft, with whether the user declined it or which draft it builds on, the stash that holds its edits, by its SHA, its message, and its files, and each item held for it. For a held branch, name each commit that stays unpushed, and after a failed stash the error, the SHA of any entry it saved, and the files whose edits are still in the worktree. Name a declined lesson as not recorded.
 
 ### When a draft's rebase stops
 
@@ -349,7 +349,7 @@ A `self-review` item skips the reply unless the user approved one, and an Acknow
 
 ## 10. Request a re-review
 
-Request another review from each reviewer in the planned re-review whose approved Fix items landed, or whose approval an approved push to another pull request cost, on the pull request the plan names, and report who was requested. While the pull request conflicts with its base (`gh pr view <number> -R <owner>/<repo> --json mergeable`), hold the request and say why: CI has not run on the head. Hold it too while a lesson waits for `/update-branch` (step 4), since the merge and the lesson's commit are still to be pushed. For an `agent` reviewer, say that its review runs under that account and leave starting it to the user.
+Request another review from each reviewer in the planned re-review whose approved Fix items landed, or whose approval an approved push to another pull request cost, on the pull request the plan names, and report who was requested. While the pull request conflicts with its base (`gh pr view <number> -R <owner>/<repo> --json mergeable`), hold the request and say why: CI has not run on the head. Hold it too for a reviewer whose Fix waits for a left-out draft or a held branch (step 8), and while a lesson waits for `/update-branch` (step 4), since the merge and the lesson's commit are still to be pushed. For an `agent` reviewer, say that its review runs under that account and leave starting it to the user.
 
 ```bash
 gh pr edit <number> -R <owner>/<repo> --add-reviewer <login>,<login>
