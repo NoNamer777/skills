@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `address-comments` rechecks the test plan of each stacked draft it rebases. It unticks each item whose run the rebase affects before it pushes the draft, reruns it after the push, and ticks it again naming the new commit. Where a rerun does not fit, it offers another option, such as narrowing the item. For an item the rebase does not affect, it keeps the tick, names the new version of a commit that the rebase replaced, and notes that the run was on the version before. It does the same for an affected item whose tick it keeps, such as a narrowed one. You approve these changes with the stack update, and the final report names them. Before, such an item could name a commit that the rebase replaced, or claim a run that left out the changes from the branch below.
 - `address-comments` asks before it pushes a rebased draft when its test plan needs a change you did not approve, such as after a conflict. When the push fails, it puts the ticks back.
-- `address-comments` reruns an item that its own Fix on such a draft unticked once, after the rebase. Before, it could rerun the item before the rebase, which then replaced the commit the item named.
+- `address-comments` reruns an item that its own Fix on such a draft unticked once, after the rebase. Before, it could rerun the item before the rebase, which then replaced the commit the item named. When it does not rebase the draft after all, it reruns the item on the pushed head, or leaves it unticked and says so when it cannot.
 
 ## [3.2.38] - 2026-12-26
 
