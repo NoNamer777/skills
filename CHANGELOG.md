@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.34] - 2026-12-26
+
+### Fixed
+
+- `review`, `address-comments`, and `update-branch` name the pull request's repository when they rerun failed CI jobs. `review` also names it when its checks sub agent reads the pull request's checks and a job's log, and when a re-review reads the earlier reviews. So does `clean-up` when it reads the reviews, `implement` when it marks a pull request ready, and `record-lessons` when it checks out a fork's pull request. Before, these commands left the repository to `gh`, which could pick another one than the pull request's, such as in a clone of a fork.
+- `review` and `clean-up` name the pull request when they read its reviews to find the reviewed commit, and `review` also when it reads whether its last verdict still stands. Before, that command named none, so `gh` took the current branch's pull request, which can be another one.
+
 ## [3.2.33] - 2026-12-26
 
 ### Fixed
@@ -850,7 +857,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.33...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.34...HEAD
+[3.2.34]: https://github.com/NoNamer777/skills/releases/tag/v3.2.34
 [3.2.33]: https://github.com/NoNamer777/skills/releases/tag/v3.2.33
 [3.2.32]: https://github.com/NoNamer777/skills/releases/tag/v3.2.32
 [3.2.31]: https://github.com/NoNamer777/skills/releases/tag/v3.2.31

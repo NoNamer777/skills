@@ -71,7 +71,7 @@ Before you remove the review's state file, report from it what the review leaves
 
 A shallow clone can hide that one commit descends from another, which the choice of the reviewed commit and each check after it read. So when `git rev-parse --is-shallow-repository` prints `true`, first run `git fetch --unshallow <remote> <headRefOid>`, and say so, since this run does not undo that fetch. When that fetch fails, the history is **incomplete**: an ancestor check that exits 0 still counts, and one that fails tells nothing.
 
-The **reviewed commit** is the latest review's commit (`commit.oid` in `gh pr view --json reviews`), or the head the state file's latest round records when that head descends from it, since a round that posts nothing records the head it checked. When the history is incomplete and that check fails, take `commit.oid`, and say that commits a later round covered can come up again.
+The **reviewed commit** is the latest review's commit (`commit.oid` in `gh pr view <number> -R <owner>/<repo> --json reviews`), or the head the state file's latest round records when that head descends from it, since a round that posts nothing records the head it checked. When the history is incomplete and that check fails, take `commit.oid`, and say that commits a later round covered can come up again.
 
 The state file's head for the posted round can be a copy of `commit.oid` on another base. When the two differ, fetch `commit.oid`. When neither descends from the other, compare their patches, unless the history is incomplete:
 

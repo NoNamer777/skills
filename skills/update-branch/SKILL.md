@@ -167,7 +167,7 @@ When the host watches the pull request's checks itself and forbids polling them,
 gh pr checks <number> -R <owner>/<repo> --watch
 ```
 
-Report each failure with its job and the lines of output that show it. A job that passed on the previous commit and reads nothing the change touches likely failed for a one-off reason, such as a network timeout: say so, rerun it once (`gh run rerun <run-id> --failed`), and watch it again. Report any other failure as one the merge may have caused, and fix it only with the user's approval. Done when every check has finished and each failure is reported.
+Report each failure with its job and the lines of output that show it. A job that passed on the previous commit and reads nothing the change touches likely failed for a one-off reason, such as a network timeout: say so, rerun it once (`gh run rerun <run-id> -R <owner>/<repo> --failed`), and watch it again. Report any other failure as one the merge may have caused, and fix it only with the user's approval. Done when every check has finished and each failure is reported.
 
 ## Stacks
 
