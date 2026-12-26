@@ -30,6 +30,8 @@ End the draft with the Suggestions and Nits you left out, under a heading that s
 
 Before you name a follow-up or call a failure new, search for it in the tracker the repository uses, the one step 3 read the linked issues from, through its read-only tools, or in its GitHub issues (`gh issue list -R <owner>/<repo> --state all --search <terms>`) when it tracks work there. Link the issue that tracks it. For a failure outside the diff that matches a tracked flaky test, offer to rerun the failed jobs (`gh run rerun <run-id> -R <owner>/<repo> --failed`), which waits for the user's yes. A rerun that passes on the same head counts as that check passing. Before you name follow-up work on another pull request, read its current head again, since it may already hold the work.
 
+When an issue or comment you draft for a follow-up or an observation lands in another repository or in a tracker, cite issues, pull requests, and commits in it as step 1 says.
+
 After the draft, list for the user:
 
 - The findings dropped by vote, one line each with its claim and `path:line`, so the user can restore one.
