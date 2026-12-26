@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.37] - 2026-12-26
+
+### Fixed
+
+- `clean-up` keeps an ignored file that is in the way when it runs the steps your agent instructions, or a guide they point to, name for after a merge. It passes `--no-overwrite-ignore` to each `git switch`, `git checkout`, and `git merge --ff-only` there that moves an existing checkout, also when the instructions leave it out. In place of a `git pull`, which lacks that flag, it fetches and fast-forwards. Before, such a command could overwrite the file without a word.
+- `clean-up` leaves a post-merge step undone when Git refuses it, and with it each later step that builds on it, such as tagging a release. It leaves to you a command there that can overwrite an ignored file and lacks the flag, such as `git reset --hard`. Its report names each of these steps with the reason, such as the file in the way. Before, it did not say what to do.
+
 ## [3.2.36] - 2026-12-26
 
 ### Fixed
@@ -876,7 +883,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.36...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.37...HEAD
+[3.2.37]: https://github.com/NoNamer777/skills/releases/tag/v3.2.37
 [3.2.36]: https://github.com/NoNamer777/skills/releases/tag/v3.2.36
 [3.2.35]: https://github.com/NoNamer777/skills/releases/tag/v3.2.35
 [3.2.34]: https://github.com/NoNamer777/skills/releases/tag/v3.2.34
