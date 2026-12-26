@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.35] - 2026-12-26
+
+### Fixed
+
+- `clean-up` finds what merged and updates the main checkout in a single-branch clone of another branch than the default one, before and after that branch is deleted on the remote. It fetches the default branch by name before it checks what merged and before it fast-forwards the main checkout, and asks the remote itself whether GitHub deleted the head branch. Before, the check failed, so it could ask about losing commits that had merged. It also left the main checkout without the merge, and could not tell whether the branch was gone.
+- `clean-up` stops before it removes anything when it cannot fetch the default branch, and reports the error. When its first fetch fails, as in a single-branch clone whose branch is deleted, it still drops the remote-tracking branches that are gone, and reports the error unless a missing remote ref caused it. When it cannot ask the remote whether the head branch is gone, it says so and leaves that branch. Before, it did not say what to do.
+- `improve-skills apply` brings the default branch up to date in such a clone too, also in a detached worktree, and creates the local default branch when the clone has none. When it cannot fetch the default branch, it stops and reports the error. Before, the update failed.
+- `improve-skills` fetches the default branch of a skill's source before it works out which commit of a reinstalled skill ran. When that fetch fails, it takes the commit from what the clone holds, or records it as unknown, and says so in its report. Before, it could record an old commit.
+- `record-lessons` fetches the default branch each time before it looks for committed lessons there. Before, it fetched only when the clone had no remote-tracking branch for it, so an old one could hide a lessons file. When the fetch fails, it goes by the one the clone holds, and says that it can be old.
+- `address-comments` no longer runs a fetch that names no branch before it works on a pull request, which failed in a single-branch clone once its branch was deleted. For a new branch after the pull request merged or closed, it fetches the base by name. When the base branch is gone, it asks which branch to start from, and fetches that one by name. When that fetch fails, or the first one fails for another reason, it stops and reports the error.
+
 ## [3.2.34] - 2026-12-26
 
 ### Fixed
@@ -857,7 +868,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.34...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.35...HEAD
+[3.2.35]: https://github.com/NoNamer777/skills/releases/tag/v3.2.35
 [3.2.34]: https://github.com/NoNamer777/skills/releases/tag/v3.2.34
 [3.2.33]: https://github.com/NoNamer777/skills/releases/tag/v3.2.33
 [3.2.32]: https://github.com/NoNamer777/skills/releases/tag/v3.2.32
