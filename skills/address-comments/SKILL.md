@@ -296,7 +296,9 @@ When the push fails, put the old head back with `git -C <worktree> reset --keep 
 
 ### When the user declines a draft
 
-This covers each commit draft this step presents, a repository lesson's included. Two have a rule of their own: the correction of a changelog entry, in step 7, and the fix presented after a stacked draft's rebase, [below](#when-a-drafts-rebase-stops). When the user asks for a change instead, make it, run the checks that cover it, and present the draft again.
+This covers each commit draft this step presents, a repository lesson's included. Two have a rule of their own: the correction of a changelog entry, in step 7, and the fix presented after a stacked draft's rebase, [below](#when-a-drafts-rebase-stops).
+
+When the user asks for a change instead, make it in the file, and in each copy of the file step 7 saved, from that draft's copy on. Run the checks that cover it, and present the draft again. When the draft is already committed, fold the approved change in as step 7 does with the fix of a failed check, which keeps the commit's message. When the message changes too, or alone, rewrite it before the push with items 1 to 5 of the reword above, once the other approved drafts are committed and the edits of the left-out ones are set aside. When the fold or the rewrite fails, the draft counts as left out, and an undo left unrun goes on as after a fold (step 6).
 
 A **left-out draft** is one the user declined, or an approved one that builds on a left-out draft, such as a Fix that calls a function a declined draft adds. Find the second kind by reading the drafts, since the checks miss it in prose and in code no test covers.
 
