@@ -11,7 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - `clean-up` keeps an ignored file that is in the way when it runs the steps your agent instructions, or a guide they point to, name for after a merge. It passes `--no-overwrite-ignore` to each `git switch`, `git checkout`, and `git merge --ff-only` there that moves an existing checkout, also when the instructions leave it out. In place of a `git pull`, which lacks that flag, it fetches and fast-forwards. Before, such a command could overwrite the file without a word.
-- `clean-up` leaves a post-merge step undone when Git refuses it. It leaves to you a command there that can overwrite an ignored file and lacks the flag or can ignore it, such as `git reset --hard` or a `git merge` without `--ff-only`. In both cases, it also leaves undone each later step that builds on it, such as tagging a release. Its report names each of these steps with the reason, such as the file in the way. Before, it did not say what to do.
+- `clean-up` leaves a post-merge step undone when Git refuses it. It leaves to you a command there that can overwrite an ignored file and lacks the flag or can ignore it, such as `git reset --hard` or a `git merge` without `--ff-only`, and each `git switch` or `git checkout` with `-f`. In both cases, it also leaves undone each later step that builds on it, such as tagging a release. Its report names each of these steps with the reason, such as the file in the way. Before, it did not say what to do.
 
 ## [3.2.36] - 2026-12-26
 
