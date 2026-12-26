@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.2.38] - 2026-12-26
+
+### Fixed
+
+- `review` cites an issue, a pull request, or a commit by its URL in text that lands outside its repository, in another one or in a tracker, such as a follow-up issue it offers to file. In another repository, it can also cite an issue or a pull request as `<owner>/<repo>#<number>`. Before, it did not say so, and a bare number or SHA there does not say which repository it belongs to.
+
 ## [3.2.37] - 2026-12-26
 
 ### Fixed
@@ -883,7 +889,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.37...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.38...HEAD
+[3.2.38]: https://github.com/NoNamer777/skills/releases/tag/v3.2.38
 [3.2.37]: https://github.com/NoNamer777/skills/releases/tag/v3.2.37
 [3.2.36]: https://github.com/NoNamer777/skills/releases/tag/v3.2.36
 [3.2.35]: https://github.com/NoNamer777/skills/releases/tag/v3.2.35
