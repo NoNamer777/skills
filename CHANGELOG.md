@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `clean-up` also reads the state that `review` keeps in the reviews it posts, so it reports what a review left open when that review ran on another device: the points still open, the comments left out that you never answered, and the commits pushed after it. It proposes no lesson you declined there. When this device has a state file too, the later review wins, and entries that only the file holds are kept. Follow-ups, unverified claims, and observations never post, so `clean-up` says that the other device can still hold those. This needs the `review` skill, version 3.3.0 or later, and Node.js 22.18 or later. When the state cannot be read, `clean-up` says why and goes on without it.
 - `review` reads that state too before it removes the state file of a pull request that is no longer open.
-- `clean-up` and `review` report each open point that no review thread holds, such as one from a summary, when it still holds in the code.
+- `clean-up` and `review` report each open point that no review thread holds, such as one from a summary, when it still holds in the code. `review` lists one as not checked when it cannot fetch the head.
 
 ### Fixed
 
