@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.4.1] - 2026-12-31
+
+### Changed
+
+- `review` posts from a separate review account by passing that account's token to each command that posts the review, replies as the reviewer, or resolves a thread. When your instructions give another way to read that token, such as for a GitHub App, `review` uses that. Before, it switched the active `gh` account and back, which also changed the account of every other session on the device. When the token cannot be read, `review` reports the error and waits for you, rather than post from your own account.
+
 ## [3.4.0] - 2026-12-31
 
 ### Added
@@ -921,7 +927,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.4.0...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.4.1...HEAD
+[3.4.1]: https://github.com/NoNamer777/skills/releases/tag/v3.4.1
 [3.4.0]: https://github.com/NoNamer777/skills/releases/tag/v3.4.0
 [3.3.0]: https://github.com/NoNamer777/skills/releases/tag/v3.3.0
 [3.2.39]: https://github.com/NoNamer777/skills/releases/tag/v3.2.39
