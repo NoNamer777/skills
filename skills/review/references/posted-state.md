@@ -1,6 +1,6 @@
 # Posted state
 
-Each review that step 7 posts carries the **posted state**: the part of the state file that a later round on another device needs, encoded in an HTML comment at the end of the summary. GitHub does not show it, but anyone who can read the pull request can decode it. `review-state.ts`, in the folder of the review's `SKILL.md`, writes and reads it, on Node.js 22.18 or later. Run it from outside the checkout when the repository pins an older one.
+Each review that step 7 posts carries the **posted state**: the part of the state file that a later round, or `clean-up`, on another device needs, encoded in an HTML comment at the end of the summary. GitHub does not show it, but anyone who can read the pull request can decode it. `review-state.ts`, in the folder of the review's `SKILL.md`, writes and reads it, on Node.js 22.18 or later. Run it from outside the checkout when the repository pins an older one.
 
 ## Write it
 

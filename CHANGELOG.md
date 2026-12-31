@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-31
+
+### Added
+
+- `clean-up` also reads the state that `review` keeps in the reviews it posts, so it reports what a review left open when that review ran on another device: the points still open, the comments left out that you never answered, and the commits pushed after it. It proposes no lesson you declined there. When this device has a state file too, the later review wins, and entries that only the file holds are kept. Follow-ups, unverified claims, and observations never post, so `clean-up` says that the other device can still hold those. This needs the `review` skill, version 3.3.0 or later, and Node.js 22.18 or later. When the state cannot be read, `clean-up` says why and goes on without it.
+- `review` reads that state too before it removes the state file of a pull request that is no longer open.
+- `clean-up` and `review` report each open point that no review thread holds, such as one from a summary, when it still holds in the code.
+
 ## [3.3.0] - 2026-12-31
 
 ### Added
@@ -909,7 +917,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.3.0...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.4.0...HEAD
+[3.4.0]: https://github.com/NoNamer777/skills/releases/tag/v3.4.0
 [3.3.0]: https://github.com/NoNamer777/skills/releases/tag/v3.3.0
 [3.2.39]: https://github.com/NoNamer777/skills/releases/tag/v3.2.39
 [3.2.38]: https://github.com/NoNamer777/skills/releases/tag/v3.2.38
