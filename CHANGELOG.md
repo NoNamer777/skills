@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- `review` posts from a separate review account by passing that account's token to each command that posts the review, replies as the reviewer, or resolves a thread. Before, it switched the active `gh` account and back, which also changed the account of every other session on the device. When the token cannot be read, `review` reports the error and waits for you, rather than post from your own account.
+- `review` posts from a separate review account by passing that account's token to each command that posts the review, replies as the reviewer, or resolves a thread. When your instructions give another way to read that token, such as for a GitHub App, `review` uses that. Before, it switched the active `gh` account and back, which also changed the account of every other session on the device. When the token cannot be read, `review` reports the error and waits for you, rather than post from your own account.
 
 ## [3.4.0] - 2026-12-31
 
