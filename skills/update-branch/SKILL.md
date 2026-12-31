@@ -26,7 +26,7 @@ Read `<owner>`, `<repo>`, and `<number>` from the argument: a number belongs to 
 Fetch the pull request:
 
 ```bash
-gh pr view <number> -R <owner>/<repo> --json url,state,body,baseRefName,headRefName,headRefOid,isCrossRepository,maintainerCanModify,headRepository,headRepositoryOwner,reviews
+gh pr view <number> -R <owner>/<repo> --json url,state,body,baseRefName,headRefName,headRefOid,isCrossRepository,maintainerCanModify,headRepository,headRepositoryOwner,reviews --jq 'del(.reviews[].body)'
 ```
 
 After any call, `gh` may print a hint on stderr to try `gh event listen`: ignore the hint, and keep stderr visible on every `gh` call, since it also carries `gh`'s errors.

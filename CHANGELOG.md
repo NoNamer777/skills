@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-31
+
+### Added
+
+- `review` keeps the state of a review in each review it posts, as an encoded HTML comment at the end of the summary, which GitHub does not show. A re-review on another device then starts from the earlier rounds: their commits, the points raised and dropped, the comments left out, and the gaps and lessons you settled. Anyone who can read the pull request can decode it, so it leaves out drafted comments that did not post, your own words, observations, local paths, and commands, and `review` lists with each draft what it adds. An entry you ask to leave out stays out in later rounds on the same device. When the summary and the state are too long for GitHub, `review` shortens and then drops settled points, and tells you which. A round that posts nothing still stays on its device.
+- A re-review reads that state from the reviews of the account that posts, and checks each outcome against the code. It skips, and names, a state that another account edited or that it cannot read. When the state file on the device is older, it brings that file up to date. This needs Node.js 22.18 or later. When the state cannot be written, `review` asks whether to post without it, and when it cannot be read, the re-review goes on without it.
+
+### Changed
+
+- `address-comments` leaves that state out of the feedback it reads, and counts your own comment review that holds nothing else as empty.
+- `review`, `clean-up`, `update-branch`, and `address-comments` leave the text of reviews out of the commands that only need a review's verdict or commit.
+
 ## [3.2.39] - 2026-12-27
 
 ### Fixed
@@ -897,7 +909,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.2.39...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.3.0...HEAD
+[3.3.0]: https://github.com/NoNamer777/skills/releases/tag/v3.3.0
 [3.2.39]: https://github.com/NoNamer777/skills/releases/tag/v3.2.39
 [3.2.38]: https://github.com/NoNamer777/skills/releases/tag/v3.2.38
 [3.2.37]: https://github.com/NoNamer777/skills/releases/tag/v3.2.37
