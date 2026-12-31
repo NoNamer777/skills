@@ -7,6 +7,7 @@
 # Takes the same files as summarize.jq. With --arg url, it prints only the
 # item whose URL (a thread's first comment, a review, or a comment) matches.
 # It leaves out resolved threads and the author's empty COMMENTED reviews.
+# It leaves the state of the review skill out of each review's body.
 #
 # A block opens with a header line: the item's kind, URL, and where it sits.
 # A thread adds its node id (for resolveReviewThread), its first comment's
@@ -27,7 +28,11 @@ def tail_lines(n): split("\n") | .[-n:] | join("\n");
 
 def wanted: ($ARGS.named.url // null) as $u | $u == null or . == $u;
 
+# Leaves out the state that the review skill keeps at the end of a summary.
+def visible: (. // "") | sub("\\s*<!-- review-state:[0-9]+ [A-Za-z0-9+/=]+ -->\\s*$"; "");
+
 ( pages($reviews).reviews.nodes[]
+  | .body |= visible
   | select((.author.login == $author and .state == "COMMENTED" and .body == "") | not)
   | select(.url | wanted)
   | "== review \(.state) \(.url)\n\(entry(.submittedAt))\n" ),
