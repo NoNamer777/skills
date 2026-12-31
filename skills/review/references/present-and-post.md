@@ -68,13 +68,13 @@ Before each write to the pull request, the post and each write the user approved
 gh api repos/<owner>/<repo>/pulls/<number>/reviews --input <file> --jq .html_url
 ```
 
-When step 1 names a review account, pass its token to each command that acts as the reviewer: this submit, and each reply and resolve below. Run every other command without it, so it acts as the user. `<review account>` is that account's login:
+When step 1 names a review account, pass its token to each command that acts as the reviewer: this submit, and each reply and resolve below. Run every other command without it, so it acts as the user. `<review account>` is that account's login, and `<host>` the host in the pull request's URL, such as `github.com`:
 
 ```bash
-token="$(gh auth token --user <review account>)" && GH_TOKEN="$token" gh <command>
+token="$(gh auth token --hostname <host> --user <review account>)" && [ -n "$token" ] && GH_TOKEN="$token" GH_ENTERPRISE_TOKEN="$token" gh <command>
 ```
 
-When the instructions that name the account give another way to read its token, such as for a GitHub App, use that in place of `gh auth token`. Read the token again in each shell call, and keep the `&&`: with an empty `GH_TOKEN`, `gh` acts as the active account. Never print the token or write it to a file, and leave `gh auth switch` alone, since it changes the active account for every session on the device. When the token cannot be read, `gh` has not run: report the error and what is left undone, and wait for the user rather than act from their own account.
+When the instructions that name the account give another way to read its token, such as for a GitHub App, use that in place of `gh auth token`. Read the token again in each shell call, and keep both checks: with an empty token, `gh` acts as the active account. Keep both variables too, since `gh` reads `GH_ENTERPRISE_TOKEN` on GitHub Enterprise Server and `GH_TOKEN` elsewhere. Never print the token or write it to a file, and leave `gh auth switch` alone, since it changes the active account for every session on the device. When the token cannot be read, `gh` has not run: report the error and what is left undone, and wait for the user rather than act from their own account.
 
 The review file holds `commit_id` (`headRefOid`), `event`, `body`, and `comments`, each comment with `path`, `line`, `side`, and `body`, plus `start_line` and `start_side` for a range. The label opens each `body`, since GitHub has no severity field. `event` is `APPROVE`, `REQUEST_CHANGES`, or `COMMENT`.
 
