@@ -1,13 +1,14 @@
 /**
  * Keeps the state of a review in the review it posts, as an encoded HTML comment at the end of the summary, so a later
- * round starts from it on any device. The comment is public to everyone who can read the pull request, so the state takes
- * only the fields below, and no text that names a local path.
+ * round starts from it on any device. The comment is public to everyone who can read the pull request, so the script takes
+ * only the fields below, and refuses text that looks like a common local path, such as a home folder or a Windows drive.
  *
- * Usage: node review-state.ts write --summary <file> <state file>
+ * Usage: node review-state.ts write --summary <file> <JSON file>
  *        node review-state.ts read --repo <owner>/<repo> --login <login> <number>
  *
  * `write` prints the body to post. `read` prints the newest state that the login posted, with the reviews it skipped.
- * Runs on Node.js 22.18 or later, which strips the types. Exits 1 when `read` finds no state, and 2 on an error.
+ * Runs on Node.js 22.18 or later, which strips the types. Exits 3 when `read` finds no state, and 2 on an error.
+ * Node.js itself exits 1 when it cannot run the script.
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, realpathSync } from 'node:fs';
@@ -18,9 +19,8 @@ export interface Review {
     url: string;
     body: string;
     submittedAt: string | null;
-    lastEditedAt: string | null;
     author: { __typename: string; login: string } | null;
-    editor: { login: string } | null;
+    userContentEdits: { nodes: { editor: { __typename: string; login: string } | null }[] } | null;
     commit: { oid: string } | null;
 }
 
@@ -35,6 +35,7 @@ const VERSION = 1;
 const MAX_BODY = 65_536;
 const MAX_STATE = 1024 * 1024;
 const BLOCK = /\s*<!-- review-state:(\d+) ([A-Za-z0-9+/=]+) -->\s*$/;
+const BLOCK_LINE = /^<!-- review-state:\d+ [A-Za-z0-9+/=]+ -->\s*$/m;
 const SHA = /^[0-9a-f]{40}([0-9a-f]{24})?$/;
 const LOCAL_PATH =
     /(?<![A-Za-z0-9])[A-Za-z]:[\\/]|\\\\[\w.$-]+\\|(?<![\w.-])\/([A-Za-z]|Users|home|mnt|var\/folders)\/\w/;
@@ -46,6 +47,7 @@ const LISTS = {
     leftOut: ['at?', 'level', 'claim', 'reason', 'answer?'],
     dropped: ['at?', 'claim', 'outcome'],
 };
+const ANSWERS = ['accepted', 'declined'];
 const TEXTS = ['gaps', 'declinedLessons'];
 
 /** Returns what keeps a value from being a state that may be posted, one line per problem. */
@@ -54,7 +56,7 @@ export function problems(state: unknown): string[] {
         return ['the state is not an object'];
     }
     const found = Object.keys(state)
-        .filter((key) => !(key in LISTS) && !TEXTS.includes(key))
+        .filter((key) => !Object.hasOwn(LISTS, key) && !TEXTS.includes(key))
         .map((key) => `${key}: unknown field`);
 
     for (const [name, fields] of Object.entries(LISTS)) {
@@ -89,11 +91,14 @@ export function write(summary: string, state: unknown): string {
     return body;
 }
 
-/** Returns the state at the end of a body, or undefined when it holds none. Throws when the state is not valid. */
+/** Returns the state at the end of a body, or undefined when it holds none. Throws when it is not valid, or text follows it. */
 export function decode(body: string): unknown {
     const [, version, data] = BLOCK.exec(body) ?? [];
 
     if (version === undefined || data === undefined) {
+        if (BLOCK_LINE.test(body)) {
+            throw new Error('text follows the state');
+        }
         return undefined;
     }
     if (Number(version) !== VERSION) {
@@ -116,15 +121,20 @@ export function newest(reviews: Review[], login: string): Found {
         .filter((review) => review.submittedAt !== null && isAuthor(review, login))
         .sort((a, b) => Date.parse(b.submittedAt ?? '') - Date.parse(a.submittedAt ?? ''));
 
-    for (const { url, body, submittedAt, lastEditedAt, author, editor, commit } of own) {
+    for (const { url, body, submittedAt, author, userContentEdits, commit } of own) {
         try {
+            const other = userContentEdits?.nodes.find(
+                ({ editor }) => editor?.login !== author?.login || editor?.__typename !== author?.__typename,
+            );
+
+            // Before the state is decoded, so no text of another account reaches the reasons.
+            if (other !== undefined && (BLOCK.test(body) || BLOCK_LINE.test(body))) {
+                throw new Error(`${other.editor?.login ?? 'an unknown account'} edited the review`);
+            }
             const state = decode(body);
 
             if (state === undefined) {
                 continue;
-            }
-            if (lastEditedAt !== null && editor?.login !== author?.login) {
-                throw new Error(`${editor?.login ?? 'an unknown account'} edited the review`);
             }
             return { review: { url, commit: commit?.oid ?? null, submittedAt: submittedAt ?? '' }, state, skipped };
         } catch (error) {
@@ -169,6 +179,9 @@ function entryProblems(at: string, entry: unknown, fields: string[]): string[] {
             if ((key === 'head' || key === 'base') && !(typeof value === 'string' && SHA.test(value))) {
                 return [`${at}.${key}: not a full commit SHA`];
             }
+            if (key === 'answer' && !ANSWERS.includes(value as string)) {
+                return [`${at}.answer: not ${ANSWERS.join(' or ')}`];
+            }
             return textProblems(`${at}.${key}`, value);
         }),
     ];
@@ -188,7 +201,8 @@ function fetchReviews(repo: string, number: string): Review[] {
             reviews(first: 100, after: $endCursor) {
                 pageInfo { hasNextPage endCursor }
                 nodes {
-                    url body submittedAt lastEditedAt author { __typename login } editor { login } commit { oid }
+                    url body submittedAt author { __typename login } commit { oid }
+                    userContentEdits(first: 100) { nodes { editor { __typename login } } }
                 }
             }
         } }
@@ -219,10 +233,10 @@ function main(): number {
     if (command === 'read' && target !== undefined && repo !== undefined && login !== undefined) {
         const found = newest(fetchReviews(repo, target), login);
         console.log(JSON.stringify(found, null, 2));
-        return found.review === null ? 1 : 0;
+        return found.review === null ? 3 : 0;
     }
     console.error(
-        'Usage: node review-state.ts write --summary <file> <state file>\n' +
+        'Usage: node review-state.ts write --summary <file> <JSON file>\n' +
             '       node review-state.ts read --repo <owner>/<repo> --login <login> <number>',
     );
     return 2;
