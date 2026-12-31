@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `review` reads that state too before it removes the state file of a pull request that is no longer open.
 - `clean-up` and `review` report each open point that no review thread holds, such as one from a summary, when it still holds in the code.
 
+### Fixed
+
+- A re-review keeps your answer to a left-out comment when only the state file on this device holds it. The step did not say so when a later review from another device held the same comment without an answer, so `review` could offer it again.
+
 ## [3.3.0] - 2026-12-31
 
 ### Added
