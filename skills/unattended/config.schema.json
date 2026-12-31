@@ -1,0 +1,63 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Skills config",
+    "description": "What the skills may do in an unattended run, per repository.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["repositories"],
+    "properties": {
+        "$schema": {
+            "description": "The schema an editor checks this file against.",
+            "type": "string"
+        },
+        "repositories": {
+            "description": "An entry per [<host>/]<owner>/<repo>, or per [<host>/]<owner>/* for each repository of an owner. The host is github.com when left out.",
+            "type": "object",
+            "propertyNames": {
+                "pattern": "^([A-Za-z0-9.-]+/)?[A-Za-z0-9_-]+/(\\*|[A-Za-z0-9._-]+)$"
+            },
+            "additionalProperties": { "$ref": "#/definitions/entry" }
+        }
+    },
+    "definitions": {
+        "entry": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["account"],
+            "properties": {
+                "account": {
+                    "description": "The account that posts.",
+                    "$ref": "#/definitions/login"
+                },
+                "trustedAuthors": {
+                    "description": "The authors whose code a run may execute. Trusts nobody when left out.",
+                    "type": "array",
+                    "items": { "$ref": "#/definitions/login" }
+                },
+                "review": { "$ref": "#/definitions/review" }
+            }
+        },
+        "login": {
+            "description": "The login of a GitHub account. That of a GitHub App ends in [bot].",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+(\\[bot\\])?$"
+        },
+        "review": {
+            "description": "What the review skill may do.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "verdicts": {
+                    "description": "The verdicts it may post. None when left out.",
+                    "type": "array",
+                    "items": { "enum": ["approve", "comment", "request-changes"] }
+                },
+                "actions": {
+                    "description": "What it may do besides posting a verdict. Nothing when left out.",
+                    "type": "array",
+                    "items": { "enum": ["resolve-thread", "rerun-checks", "create-issue"] }
+                }
+            }
+        }
+    }
+}

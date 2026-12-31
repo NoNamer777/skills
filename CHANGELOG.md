@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `unattended`, a skill that holds the config for runs that ask you nothing. The config, `~/.agents/skills-config.json`, says per repository, or for all repositories of an owner, which account posts, whose code a run may execute, and which verdicts and actions `review` may take. What an entry leaves out is not allowed. Call the skill to check which entry applies to a repository, or why a run there is blocked: no entry covers it, or the file is missing, unreadable, or invalid. A JSON schema lets your editor check the file as you write it. This needs Node.js 22.18 or later. No skill uses the config yet.
+
 ## [3.4.1] - 2026-12-31
 
 ### Changed
