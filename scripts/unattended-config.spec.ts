@@ -696,6 +696,12 @@ describe('the command', () => {
         expect(run(WEB)).toEqual(blocked(`${COMMITTED}: gh failed: gh: Could not resolve to a Repository`));
     });
 
+    it.each(['CLICOLOR_FORCE', 'GH_FORCE_TTY'])('reads what gh prints when %s is set', (name) => {
+        env[name] = '1';
+
+        expect(printed(run(WEB))['files']).toEqual([file()]);
+    });
+
     it('is blocked without gh', () => {
         env['PATH'] = join(home, 'nowhere');
 

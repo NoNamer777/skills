@@ -309,14 +309,19 @@ function realPath(path: string): string | undefined {
     }
 }
 
+/**
+ * The variables a command does not get. Git sets ones such as GIT_DIR for its hooks, and they would point each command at
+ * another repository. The other two make gh color its JSON.
+ */
+const LEFT_OUT = /^(GIT_.*|CLICOLOR_FORCE|GH_FORCE_TTY)$/i;
+
 /** Returns what a command prints. Throws when it fails. */
 function run(command: string, args: string[]): string {
     const { error, status, stdout, stderr } = spawnSync(command, args, {
         // Windows looks for the command in this folder first, and the current one can be the checkout under review.
         cwd: import.meta.dirname,
         encoding: 'utf8',
-        // Git sets variables such as GIT_DIR for its hooks, and they would point each command at another repository.
-        env: Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key))),
+        env: Object.fromEntries(Object.entries(process.env).filter(([key]) => !LEFT_OUT.test(key))),
         maxBuffer: 16 * 1024 * 1024,
         stdio: ['ignore', 'pipe', 'pipe'],
     });

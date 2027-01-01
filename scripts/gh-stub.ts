@@ -11,7 +11,7 @@ import { appendFileSync, readFileSync, writeSync } from 'node:fs';
 import { basename } from 'node:path';
 
 if (process.argv0 === 'gh') {
-    const { STUB_OUTPUT, STUB_LOG, STUB_ERROR = '' } = process.env;
+    const { STUB_OUTPUT, STUB_LOG, STUB_ERROR = '', CLICOLOR_FORCE, GH_FORCE_TTY } = process.env;
     const [, command, ...args] = process.argv;
 
     appendFileSync(STUB_LOG, [basename(command), ...args].join(' ') + '\\n');
@@ -21,7 +21,8 @@ if (process.argv0 === 'gh') {
         writeSync(2, STUB_ERROR);
         process.exit(1);
     }
-    writeSync(1, STUB_OUTPUT);
+    // The real gh colors its JSON when either one is set.
+    writeSync(1, (CLICOLOR_FORCE || GH_FORCE_TTY ? '\\x1b[1;37m' : '') + STUB_OUTPUT);
     process.exit(0);
 }
 `;
