@@ -10,7 +10,7 @@ Without a pull request in the argument, stop with `Status: blocked`: local chang
 
 Resolve `<owner>/<repo>` and `<number>`, then read the config with the current folder as `--checkout`, before the rest of step 1. The run is blocked too when no remote of the current folder names the repository, since the review reads its base from there.
 
-`account` is the login that will post. It stands in for a review account that the instructions name.
+`account` is the login that will post. It stands in for a review account that the instructions name. The config takes it in any letter case, but `gh auth token --user` does not, so use the spelling GitHub gives in every step: `gh api --hostname <host> "users/<account>" --jq .login`. When that command fails, keep the config's spelling, and report the error.
 
 When the pull request is not open, remove nothing, and say whether it merged or closed. When its state file or a worktree that file records is still there, name both, say what removes them, and end with `Status: partial`: `/clean-up <number>` after a merge, and `/review <number>` without the flag for one that closed without a merge. Otherwise, end with `Status: done`.
 
