@@ -16,7 +16,7 @@ When the pull request is not open, remove nothing, and say whether it merged or 
 
 Last, find out whether the code is trusted, as [Untrusted code](../../unattended/SKILL.md#untrusted-code) in the `unattended` skill describes. When it is not, its rules hold for every command of steps 2 to 8. Report the logins that are not trusted.
 
-Find it out again for each new head, before the checkout moves to it, also when a later step brings it there "as step 2 does". When trusted code becomes untrusted, first stop each sub agent that may run code, and the processes it left. Then add the rules for untrusted code to the brief file as step 4 below says, and send them to each sub agent still running.
+Find it out again for each new head, before the checkout moves to it, also when a later step brings it there "as step 2 does". When trusted code becomes untrusted, first stop each sub agent that may run code, and the processes it left. Then add the rules for untrusted code to the brief file as step 4 below says, and send them to each sub agent still running. Once the checkout is at the new head, launch each reviewer and voter you stopped again, under those rules. The checks and measurement sub agents stay stopped.
 
 ## 2. Get the code
 
@@ -29,7 +29,7 @@ When Git refuses to move the first because an ignored file is in the way, leave 
 
 When the code is untrusted, leave out the toolchain invocation here.
 
-When the checkout cannot be brought to the head, stop, and report the error and what the run left behind, with `Status: partial`.
+When the checkout cannot be brought to the head, stop, and report the error and what the run left behind, with `Status: partial`. When the run already holds findings, as at step 6's head check, first write them to the state file as step 7 below does, for the last head it reviewed, and put them in the report.
 
 ## 4. Review
 
@@ -74,7 +74,7 @@ Stop the processes and remove the scratch directories of the run, as [Delegation
 Give these in the run's last message, in the order and with the status line that [The report](../../unattended/SKILL.md#the-report) in the `unattended` skill sets:
 
 - The pull request's URL, the head reviewed, and whether the code was trusted.
-- The verdict with its reason, the summary, and each comment with its anchor and full text. Say that none of it was posted, and that `/review <number>` without the flag takes up this draft and posts it once the user approves.
+- The verdict with its reason, the summary, and each comment with its anchor and full text. Say that none of it was posted. When there is a draft, say too that `/review <number>` without the flag, on this device, takes it up and posts it once the user approves. When `CI` is `true`, say instead that the draft is only in this report.
 - The Suggestions and Nits left out, and the other lists of step 6 that hold something.
 - Each lesson, with the file it was written to, or in full when it was written to none.
 - The paths of the worktree and the state file.
