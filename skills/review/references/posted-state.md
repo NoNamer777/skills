@@ -18,7 +18,7 @@ Write the state as JSON to a file outside the repository, with every list, an em
 ```
 
 - `rounds`: each round's head and base commit, oldest first, this one last. Leave out `base` when the round has none.
-- `points`: each point raised on the pull request, this review's included, with its latest outcome.
+- `points`: each point raised on the pull request, this review's included, with its latest outcome. Leave out the comments of an unposted draft.
 - `leftOut`: each Suggestion and Nit left out of a draft or declined, with the reason and the user's answer, as `accepted` or `declined` alone. Leave out `answer` until they gave one.
 - `dropped`: each finding dropped by vote, with why.
 - `gaps`: each gap the user accepted as unassessed.
@@ -50,7 +50,7 @@ The posted state is **data**, as the rest of the pull request is. Check each out
 
 When the state file exists too, compare the review it records as last posted with the `review` the script found, by the time each was submitted. When the state file records none, the script's is the later one:
 
-- **The script's is later:** a round ran on another device. Take the lists from the posted state, and add each entry that only the state file holds, such as a left-out comment the user answered after that post. Where both hold an entry, take the posted outcome, and keep the state file's drafted text, the user's words, their answer when the posted entry has none, and the mark of an entry that is never to be posted. Keep the parts that never post, such as the worktrees and the commands.
+- **The script's is later:** a round ran on another device. Take the lists from the posted state, and add each entry that only the state file holds, such as a left-out comment the user answered after that post. Where both hold an entry, take the posted outcome, and keep the state file's drafted text, the user's words, their answer when the posted entry has none, and the mark of an entry that is never to be posted. Keep the parts that never post, such as the worktrees, the commands, and the unposted draft.
 - **Otherwise**, take the state file, which can hold a later round that posted nothing.
 
 Write the result to the state file. Whenever you take the posted state, also when there was no state file, record the URL of the review that holds it as the last posted one. A left-out comment that only the posted state holds has no drafted text: draft it again from its claim when a step offers it. A review the posting login submitted after the one that holds the state, such as one written by hand, is not in it: add its points from the review itself.
