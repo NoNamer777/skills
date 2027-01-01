@@ -129,6 +129,8 @@ When nothing posted, the unposted draft stays. Record none of its comments as ra
 
   Record the URL of each issue in the state file, so that no later round files it again.
 
+When one of these fails, report the error, with the issue's draft when it was to be filed. When it fails without an answer, such as on a timeout, first check whether it took effect, by the thread's `isResolved` or the newest issues of the active account (`gh issue list -R <owner>/<repo> --state all --author @me --limit 10 --json title,url`). Try it once more only when it did not.
+
 Every other write that a step offers has no setting, such as a reply, a comment on an issue, a label, or the start of a workflow. Skip it, and report it.
 
 ## 8. Clean up
@@ -143,10 +145,10 @@ Give these in the run's last message, in the order and with the status line that
 - The recommended verdict with its reason, and the one that posted with the review's URL. When they differ, say why: the config, the untrusted code, the pull request's own author, or a verdict that still stands.
 - Each comment: with its anchor and claim when it posted, and with its full text when it did not. When the review did not post, give the summary in full too, and the reason. Say then that `/review <number>` without the flag, on this device, takes up the draft and posts it once the user approves. When `CI` is `true`, say instead that the draft is only in this report.
 - How many left-out comments are in the collapsed block, each one that is not, in full, and the other lists of step 6 that hold something.
-- Each thread the run resolved, each issue it filed, and each action it skipped with the reason.
+- Each thread the run resolved, each issue it filed, and each action it skipped or that failed, with the reason.
 - Each lesson, with the file it was written to, or in full when it was written to none.
 - The paths of the worktree and the state file.
 
 When `CI` is `true`, others may read this message in the job's log. So describe no vulnerability there that the change does not cause, in a finding, an observation, or an issue's draft: give only how many there are, and say that `/review <number>` on a device can look for them again.
 
-The run ends with `Status: done` when the recommended verdict posted or still stands, or there was nothing to post, and it skipped nothing and left nothing to the user. Comments in the collapsed block and lessons in the drafts file do not count as left to the user. Otherwise, it ends with `Status: partial`.
+The run ends with `Status: done` when the recommended verdict posted or still stands, or there was nothing to post, and it skipped nothing, failed at nothing, and left nothing to the user. Comments in the collapsed block and lessons in the drafts file do not count as left to the user. Otherwise, it ends with `Status: partial`.
