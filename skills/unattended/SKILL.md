@@ -18,7 +18,7 @@ node <skill folder>/config.ts --repo [<host>/]<owner>/<repo> [--checkout <folder
 
 `<folder>` is the run's checkout of that repository, or a worktree of it, from which the script finds the local file. Leave `--checkout` out when the device has no checkout of the repository. When it has one, pass it also when the run does not use it, since the local file can forbid something too.
 
-On exit code 0, it prints the settings that apply: the key of the user's `entry`, except in CI, each setting below, with an empty list for one that allows nothing, and the `files` they come from. `ignored` names a local file that did not apply because Git tracks it: report it. Take the settings from this output only, and never from a config file, since each one holds only a part. On any other exit code, the run is blocked, and the error output says why. Exit code 0 without printed settings blocks the run too: the script did not start its work.
+On exit code 0, it prints the settings that apply: the key of the user's `entry`, except in CI, each setting below, with an empty list for one that allows nothing, and the `files` they come from. Take the settings from this output only, and never from a config file, since each one holds only a part. On any other exit code, the run is blocked, and the error output says why. Exit code 0 without printed settings blocks the run too: the script did not start its work.
 
 ## The config
 
@@ -72,7 +72,12 @@ Both hold the settings of one repository, without `repositories`:
 }
 ```
 
-The script reads the committed file from GitHub, so a copy in a checkout or on another branch has no effect. It reads the local file from the main checkout, the first entry of `git worktree list`, and never from a worktree. A bare repository has no main checkout, so no local file either. The local file is ignored when Git tracks it, or tracks `.agents` itself as a symlink or a submodule, since others can then have written it. List it in `.gitignore` or in `.git/info/exclude`.
+The script reads the committed file from GitHub, so a copy in a checkout or on another branch has no effect. It reads the local file from the main checkout, the first entry of `git worktree list`, and never from a worktree. A bare repository has no main checkout, so no local file either.
+
+The run is blocked when Git tracks the local file, or tracks `.agents` itself as a symlink or a submodule, since others can then have written the file. The same holds when `.agents` is a Git repository of its own, since a submodule's folder stays behind after a switch to a branch without it. List the local file in `.gitignore` or in `.git/info/exclude`. Two cases go unnoticed:
+
+- Checking out a branch that tracks the file overwrites an ignored one without a message. Check out such a branch in a worktree.
+- A file that came from a branch applies once `git reset` leaves it untracked, since Git keeps no trace of its origin. Remove it.
 
 The run is blocked when no remote of the checkout names the repository, such as in a clone of a fork without a remote for the original. Add that remote, or update the URL of a renamed repository.
 
@@ -91,4 +96,4 @@ The last column is about the user and the committed file. An entry of the user f
 
 ## Checking the config directly
 
-When the user calls this skill, take the repository from the argument, or else the current one: its host and name from the URL that `gh repo view --json url --jq .url` prints. When that command fails, report its error and ask for the repository. Run the script, with `--checkout` and the current folder when the repository is the current one. For another repository, ask whether the device has a checkout of it, and leave the option out when it has none. Then report which files and which entry apply, what they allow, and a local file that was ignored, or why a run there is blocked. No skill takes `--unattended` yet, so say that the config has no effect until one does.
+When the user calls this skill, take the repository from the argument, or else the current one: its host and name from the URL that `gh repo view --json url --jq .url` prints. When that command fails, report its error and ask for the repository. Run the script, with `--checkout` and the current folder when the repository is the current one. For another repository, ask whether the device has a checkout of it, and leave the option out when it has none. Then report which files and which entry apply, and what they allow, or why a run there is blocked. No skill takes `--unattended` yet, so say that the config has no effect until one does.

@@ -1,5 +1,14 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    realpathSync,
+    rmSync,
+    symlinkSync,
+    writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -735,7 +744,7 @@ describe('the command', () => {
         });
 
         it.each(['.agents/skills-config.local.json', '.AGENTS/Skills-Config.local.json'])(
-            'ignores a local file that Git tracks as %s, and says so',
+            'is blocked by a local file that Git tracks as %s',
             (name) => {
                 const main = clone('main');
                 local(main, LOOSER, name);
@@ -743,50 +752,65 @@ describe('the command', () => {
                 // A file system that heeds the case holds another file under the name that the script reads.
                 const path = local(main, LOOSER);
 
-                expect(printed(run([...WEB, '--checkout', 'main']))).toEqual({
-                    entry: 'critsource/*',
-                    ...ENTRY,
-                    files: [file()],
-                    ignored: path,
-                });
+                expect(run([...WEB, '--checkout', 'main'])).toEqual(blocked(`${path}: Git tracks this file`));
             },
         );
 
-        it('ignores a local file in a submodule at .agents', () => {
+        it('is blocked by a local file in a submodule at .agents, also once its branch is no longer checked out', () => {
             const main = clone('main');
-            const inner = join(main, '.agents');
-            const path = local(main, LOOSER);
-            git(inner, 'init', '--quiet');
-            git(inner, 'add', '.');
-            git(inner, 'commit', '--quiet', '-m', 'first');
-            git(main, '-c', 'advice.addEmbeddedRepo=false', 'add', '.agents');
+            const sub = clone('sub');
+            writeFileSync(join(sub, 'skills-config.local.json'), JSON.stringify(LOOSER));
+            git(sub, 'add', '.');
+            git(sub, 'commit', '--quiet', '-m', 'second');
+            git(main, 'switch', '--quiet', '-c', 'other');
+            git(main, 'submodule', '--quiet', 'add', sub, '.agents');
+            git(main, 'commit', '--quiet', '-m', 'second');
 
-            expect(printed(run([...WEB, '--checkout', 'main']))).toMatchObject({ files: [file()], ignored: path });
+            expect(run([...WEB, '--checkout', 'main'])).toEqual(blocked('Git tracks this file'));
+
+            // With this setting, Git would remove the folder of the submodule.
+            git(main, '-c', 'submodule.recurse=false', 'switch', '--quiet', '-');
+
+            expect(run([...WEB, '--checkout', 'main'])).toEqual(blocked('Git tracks this file'));
         });
 
-        it('ignores a local file when Git tracks .agents as a symlink', () => {
+        it('is blocked by a local file that Git tracks under a Windows short name', ({ skip }) => {
+            const main = clone('main');
+            const path = local(main, LOOSER);
+            const name = 'AGENTS~1/skills-config.local.json';
+            // Only Windows makes short names, and not on every volume.
+            skip(!existsSync(join(main, name)));
+            git(main, 'update-index', '--add', '--cacheinfo', `100644,${'1'.repeat(40)},${name}`);
+
+            expect(run([...WEB, '--checkout', 'main'])).toEqual(blocked(`${path}: Git tracks this file`));
+        });
+
+        it('is blocked by a local file when Git tracks .agents as a symlink', () => {
             const main = clone('main');
             const path = local(main, LOOSER);
             // Only in the index, since Windows makes no symlink without extra rights.
             git(main, 'update-index', '--add', '--cacheinfo', `120000,${'1'.repeat(40)},.agents`);
 
-            expect(printed(run([...WEB, '--checkout', 'main']))).toMatchObject({ files: [file()], ignored: path });
+            expect(run([...WEB, '--checkout', 'main'])).toEqual(blocked(`${path}: Git tracks this file`));
         });
 
-        it('says nothing about a tracked local file that is gone', () => {
+        it('goes on without a tracked local file that is gone', () => {
             const main = clone('main');
             const path = local(main, LOOSER);
             git(main, 'add', '.');
             rmSync(path);
 
-            expect(printed(run([...WEB, '--checkout', 'main']))).not.toHaveProperty('ignored');
+            expect(printed(run([...WEB, '--checkout', 'main']))['files']).toEqual([file()]);
         });
 
         it('applies an untracked local file beside tracked files', () => {
             const main = clone('main');
             local(main, '{}', '.agents/skills-config.json');
             local(main, '{}', '.agents/skills-config.local.json.example');
+            local(main, '{}', '.agents/skills-config.local.json~');
+            local(main, '{}', 'gone~');
             git(main, 'add', '.');
+            rmSync(join(main, 'gone~'));
             const path = local(main, LOOSER);
 
             expect(printed(run([...WEB, '--checkout', 'main']))['files']).toEqual([file(), path]);

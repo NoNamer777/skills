@@ -259,11 +259,34 @@ function mainCheckout(folder: string, repo: string): string | undefined {
 
 /**
  * Whether Git tracks the local file, so that others can have written it. A tracked .agents is a symlink or a submodule,
- * which brings the file along. The case is ignored, as some file systems do.
+ * which brings the file along. Git leaves the folder of a submodule behind when it switches to a branch without it. The
+ * case is ignored, as some file systems do.
  */
 function isTracked(checkout: string): boolean {
     const files = run('git', ['-C', checkout, 'ls-files', '-z', '--', ':(top,icase).agents']).toLowerCase().split('\0');
-    return files.includes('.agents') || files.includes(LOCAL);
+    return (
+        files.includes('.agents') ||
+        files.includes(LOCAL) ||
+        existsSync(join(checkout, '.agents', '.git')) ||
+        isTrackedByShortName(checkout)
+    );
+}
+
+/** Whether Git tracks the local file under a Windows short name, such as AGENTS~1 for .agents. */
+function isTrackedByShortName(checkout: string): boolean {
+    const local = realPath(join(checkout, LOCAL));
+    return run('git', ['-C', checkout, 'ls-files', '-z', '--', ':(top)*~*'])
+        .split('\0')
+        .some((file) => realPath(join(checkout, file)) === local);
+}
+
+/** Returns the long name of a path, or undefined when it does not exist. */
+function realPath(path: string): string | undefined {
+    try {
+        return realpathSync.native(path);
+    } catch {
+        return undefined;
+    }
 }
 
 /** Returns what a command prints. Throws when it fails. */
@@ -408,8 +431,6 @@ function main(): void {
 interface Result extends Settings {
     /** The files the settings come from. */
     files: string[];
-    /** The local file, when Git tracks it. */
-    ignored?: string;
 }
 
 function inCi(path: string, repo: string): Result {
@@ -447,7 +468,6 @@ function onDevice(path: string, repo: string, checkout: string | undefined): Res
             ...(committed === undefined ? [] : [source]),
             ...(local.config === undefined ? [] : [local.path]),
         ],
-        ...(local.ignored ? { ignored: local.path } : {}),
     };
 }
 
@@ -458,7 +478,7 @@ function committedConfig(repo: string): RepositoryConfig | undefined {
     return text === undefined ? undefined : (parse(text, REPOSITORY_SCHEMA) as RepositoryConfig);
 }
 
-type LocalConfig = { path: string; config?: RepositoryConfig; ignored?: boolean } | { config?: never; ignored?: never };
+type LocalConfig = { path: string; config: RepositoryConfig } | { config?: never };
 
 function localConfig(folder: string, repo: string): LocalConfig {
     const main = from(folder, () => mainCheckout(folder, repo));
@@ -468,8 +488,8 @@ function localConfig(folder: string, repo: string): LocalConfig {
     }
     const path = join(main, LOCAL);
     return from(path, () => {
-        if (isTracked(main)) {
-            return existsSync(path) ? { path, ignored: true } : {};
+        if (existsSync(path) && isTracked(main)) {
+            throw new Error('Git tracks this file, or what .agents leads to, so others can have written it');
         }
         const text = textOf(path);
         return text === undefined ? {} : { path, config: parse(text, REPOSITORY_SCHEMA) as RepositoryConfig };
