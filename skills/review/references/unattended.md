@@ -65,9 +65,10 @@ When the finding is that the change claims something false about such code, post
 
 `review.verdicts` in the config holds the verdicts the run may post. Two more limits apply, whatever it holds: the run never approves untrusted code, and on a pull request that `account` opened, GitHub takes only a Comment. Take the first of these that fits:
 
-1. **The recommended verdict,** when it may be posted.
-2. **A Comment,** when `review.verdicts` holds `comment`. Its summary opens with the verdict it stands in for, as in "Recommended verdict: Approve. This automated review can only comment here." Give the reason in the report alone.
-3. **Nothing.** The draft stays in the state file, as step 7 below describes.
+1. **A Comment beside a standing verdict,** when step 6 of a re-review recommends one for its new comments and `review.verdicts` holds `comment`. The verdict of `account` still stands, so the summary names no recommended one.
+2. **The recommended verdict,** when it may be posted.
+3. **A Comment in place of the verdict,** when `review.verdicts` holds `comment`. Its summary opens with the verdict it stands in for, as in "Recommended verdict: Approve. This automated review can only comment here." Give the reason in the report alone.
+4. **Nothing.** The draft stays in the state file, as step 7 below describes.
 
 A round has nothing to post when step 6 of a re-review recommends no new review. The same holds when it would post a Comment in place of another verdict, the latest review of `account` on this head already names that verdict, and the draft holds nothing that review lacks.
 
@@ -139,7 +140,7 @@ Stop the processes and remove the scratch directories of the run, as [Delegation
 Give these in the run's last message, in the order and with the status line that [The report](../../unattended/SKILL.md#the-report) in the `unattended` skill sets:
 
 - The pull request's URL, the head reviewed, and whether the code was trusted.
-- The recommended verdict with its reason, and the one that posted with the review's URL. When they differ, say why: the config, the untrusted code, or the pull request's own author.
+- The recommended verdict with its reason, and the one that posted with the review's URL. When they differ, say why: the config, the untrusted code, the pull request's own author, or a verdict that still stands.
 - Each comment: with its anchor and claim when it posted, and with its full text when it did not. When the review did not post, give the summary in full too, and the reason. Say then that `/review <number>` without the flag, on this device, takes up the draft and posts it once the user approves. When `CI` is `true`, say instead that the draft is only in this report.
 - How many left-out comments are in the collapsed block, each one that is not, in full, and the other lists of step 6 that hold something.
 - Each thread the run resolved, each issue it filed, and each action it skipped with the reason.
@@ -148,4 +149,4 @@ Give these in the run's last message, in the order and with the status line that
 
 When `CI` is `true`, others may read this message in the job's log. So describe no vulnerability there that the change does not cause, in a finding, an observation, or an issue's draft: give only how many there are, and say that `/review <number>` on a device can look for them again.
 
-The run ends with `Status: done` when the recommended verdict posted, or there was nothing to post, and it skipped nothing and left nothing to the user. Comments in the collapsed block and lessons in the drafts file do not count as left to the user. Otherwise, it ends with `Status: partial`.
+The run ends with `Status: done` when the recommended verdict posted or still stands, or there was nothing to post, and it skipped nothing and left nothing to the user. Comments in the collapsed block and lessons in the drafts file do not count as left to the user. Otherwise, it ends with `Status: partial`.
