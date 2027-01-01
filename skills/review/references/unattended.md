@@ -151,6 +151,9 @@ Give these in the run's last message, in the order and with the status line that
 - Each lesson, with the file it was written to, or in full when it was written to none.
 - The paths of the worktree and the state file.
 
-When `CI` is `true`, others may read this message in the job's log. So describe no vulnerability there that the change does not cause, in a finding, an observation, or an issue's draft: give only how many there are, and say that `/review <number>` on a device can look for them again.
+When `CI` is `true`, others may read this message in the job's log. So leave these out of all of it, an issue's draft and the text of a review that did not post included:
+
+- **Each vulnerability that the change does not cause.** Give only how many there are. Say that nothing else records them, that a re-review does not look for them in code an earlier round covered, and that the user can find them by asking `/review <number>` on a device for a full review.
+- **What is private,** as [step 7](#7-post) lists it, such as the paths of the worktree and the state file. What the config holds can stay, since in CI it comes from the repository's own file. Say what kind of detail you left out.
 
 The run ends with `Status: done` when the recommended verdict posted or still stands, or there was nothing to post, and it skipped nothing, failed at nothing, and left nothing to the user. Comments in the collapsed block and lessons in the drafts file do not count as left to the user. Otherwise, it ends with `Status: partial`.
