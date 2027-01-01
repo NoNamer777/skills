@@ -201,6 +201,9 @@ describe('settings', () => {
         ['o/r', 'github.com/o/r'],
         ['o/*', 'GitHub.com/o/r'],
         ['www.github.com/o/r', 'o/r'],
+        ['ssh.github.com/o/r', 'o/r'],
+        ['API.github.com/o/r', 'o/r'],
+        ['github.com./o/r', 'o/r'],
         ['o/r', 'WWW.github.com/o/r'],
         ['ghe.example.com/o/*', 'ghe.example.com/o/r'],
     ])('covers with %s the repository %s', (key, repo) => {
@@ -215,7 +218,9 @@ describe('settings', () => {
         ['o/*', 'ghe.example.com/o/r'],
         ['ghe.example.com/o/*', 'o/r'],
         ['www.ghe.example.com/o/*', 'ghe.example.com/o/r'],
-        ['awww.github.com/o/*', 'agithub.com/o/r'],
+        ['agithub.com./o/*', 'agithub.com/o/r'],
+        ['notgithub.com/o/*', 'o/r'],
+        ['github.com.example.com/o/*', 'o/r'],
         ['www.githubxcom/o/*', 'o/r'],
     ])('does not cover with %s the repository %s', (key, repo) => {
         expect(() => apply({ [key]: entry('a') }, repo)).toThrow(`no entry covers ${repo}`);
@@ -225,6 +230,7 @@ describe('settings', () => {
         ['o/r', 'O/r'],
         ['o/*', 'github.com/o/*'],
         ['github.com/o/r', 'www.github.com/o/r'],
+        ['www.github.com/o/r', 'ssh.github.com/o/r'],
     ])('refuses two entries for the same repositories, %s and %s, also when another applies', (one, two) => {
         const repositories = { [one]: entry('a'), [two]: entry('b'), 'x/y': entry('c') };
 

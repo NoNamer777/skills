@@ -193,11 +193,11 @@ function definition(root: Schema, ref: string): Schema {
 
 /**
  * Names a repository, or all of an owner's, the way each spelling of it compares equal. GitHub ignores the case, and gh
- * takes www.github.com for github.com.
+ * takes each subdomain of github.com, such as www or ssh, for github.com. A host may also end in a dot.
  */
 function normalize(name: string): string {
     const full = name.split('/').length === 2 ? `${DEFAULT_HOST}/${name}` : name;
-    return full.toLowerCase().replace(/^www\.github\.com\//, `${DEFAULT_HOST}/`);
+    return full.toLowerCase().replace(/^(?:[^/]+\.)?github\.com\.?\//, `${DEFAULT_HOST}/`);
 }
 
 function typeOf(value: unknown): string {
