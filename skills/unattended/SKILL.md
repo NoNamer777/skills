@@ -34,7 +34,9 @@ When `CI` is `true` in the environment, the committed file applies alone and as 
 
 A committed file that names another `account` than the user file blocks the run, unless the local file names the one to use.
 
-A file that cannot be read, or that is not valid, blocks the run. So does a repository that `gh` finds only under another name, such as after a rename: pass the new name.
+A file that cannot be read, such as a symlink to a missing target, or that is not valid, blocks the run. So does a repository that `gh` finds only under another name, such as after a rename: pass the new name.
+
+The run is also blocked when the default branch holds `.agents` as a symlink or a submodule, since GitHub does not show whether a committed file is behind it.
 
 Only the user decides what these files allow: write or change one only when they ask, and show them the result first.
 

@@ -12,9 +12,9 @@
  * later, which strips the types. Node.js itself exits 1 when it cannot run the script.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { isAbsolute, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 /** The part of JSON Schema draft 7 that the script checks. */
@@ -72,6 +72,7 @@ const QUERY = `query($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name, followRenames: false) {
     defaultBranchRef { name }
     object(expression: "HEAD:${COMMITTED}") { ... on Blob { text isTruncated } }
+    root: object(expression: "HEAD:") { ... on Tree { entries { name type } } }
   }
 }`;
 
@@ -206,12 +207,19 @@ function textOf(path: string): string | undefined {
     try {
         return readFileSync(path, 'utf8');
     } catch (error) {
+        const broken = [dirname(path), path].find(isBrokenLink);
+
+        if (broken !== undefined) {
+            throw new Error(`${broken} is a symlink to a missing target`, { cause: error });
+        }
         if (isMissing(error)) {
             return undefined;
         }
         throw error;
     }
 }
+
+const isBrokenLink = (path: string) => lstatSync(path, { throwIfNoEntry: false }) !== undefined && !existsSync(path);
 
 /** Returns the text of the committed file on the repository's default branch, or undefined when it does not exist. */
 function committedText(repo: string): string | undefined {
@@ -222,16 +230,21 @@ function committedText(repo: string): string | undefined {
             repository: {
                 defaultBranchRef: { name: string } | null;
                 object: { text?: string | null; isTruncated?: boolean } | null;
+                root: { entries: { name: string; type: string }[] } | null;
             };
         };
     };
-    const { defaultBranchRef, object } = data.repository;
+    const { defaultBranchRef, object, root } = data.repository;
 
     // Without a branch to read, a missing file says nothing.
     if (defaultBranchRef === null) {
         throw new Error('the repository shows no default branch');
     }
     if (object === null) {
+        // GitHub follows no symlink or submodule, and returns nothing for a file behind one.
+        if (root?.entries.some(({ name, type }) => name === '.agents' && type !== 'tree')) {
+            throw new Error('.agents is a symlink or a submodule there, which GitHub does not follow');
+        }
         return undefined;
     }
     if (typeof object.text !== 'string' || object.isTruncated !== false) {

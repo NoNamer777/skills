@@ -495,7 +495,7 @@ describe('the command', () => {
 
     beforeEach(() => {
         home = mkdtempSync(join(tmpdir(), 'unattended-config-'));
-        answer = { ...branch, object: null };
+        answer = { ...branch, object: null, root: { entries: [{ name: '.agents', type: 'tree' }] } };
         // The tests can run in CI themselves.
         env = { CI: '' };
         installGh(home);
@@ -672,6 +672,23 @@ describe('the command', () => {
         expect(result).toEqual(blocked(`${COMMITTED}: `));
     });
 
+    it.each(['blob', 'commit'])('is blocked when GitHub shows .agents as a %s, and no file behind it', (type) => {
+        const entries = [
+            { name: 'docs', type: 'tree' },
+            { name: '.agents', type },
+        ];
+        answer = { ...branch, object: null, root: { entries } };
+
+        expect(run(WEB)).toEqual(blocked(`${COMMITTED}: .agents is a symlink or a submodule`));
+        expect(ghLog(home)).toContain('root: object(expression: "HEAD:")');
+    });
+
+    it('goes on when only another name at the root is a file', () => {
+        answer = { ...branch, object: null, root: { entries: [{ name: 'README.md', type: 'blob' }] } };
+
+        expect(printed(run(WEB))['files']).toEqual([file()]);
+    });
+
     it('names what gh reports', () => {
         answer = undefined;
         env['STUB_ERROR'] = 'gh: Could not resolve to a Repository';
@@ -834,6 +851,28 @@ describe('the command', () => {
             expect(run([...WEB, '--checkout', 'main'])).toEqual(blocked(path));
         });
 
+        it('is blocked by a local file that is a symlink to a missing target', () => {
+            const path = local(clone('main'), LOOSER);
+            rmSync(path);
+            symlinkSync(join(home, 'gone'), path);
+
+            expect(run([...WEB, '--checkout', 'main'])).toEqual(blocked(`${path} is a symlink to a missing target`));
+        });
+
+        it('is blocked by a folder of the local file that is a symlink to a missing target', () => {
+            const folder = join(realpathSync.native(clone('main')), '.agents');
+            symlinkSync(join(home, 'gone'), folder, 'junction');
+
+            expect(run([...WEB, '--checkout', 'main'])).toEqual(blocked(`${folder} is a symlink to a missing target`));
+        });
+
+        it('goes on without a local file when its folder is a symlink to another one', () => {
+            mkdirSync(join(home, 'shared'));
+            symlinkSync(join(home, 'shared'), join(clone('main'), '.agents'), 'junction');
+
+            expect(printed(run([...WEB, '--checkout', 'main']))['files']).toEqual([file()]);
+        });
+
         it('is blocked by a checkout of another repository', () => {
             local(clone('main', 'https://github.com/critsource/other.git'), LOOSER);
 
@@ -911,6 +950,13 @@ describe('the command', () => {
             writeFileSync(file(), text);
 
             expect(run(WEB)).toEqual(blocked(`${file()} exists, and CI is true`));
+        });
+
+        it('is blocked when a user config is a symlink to a missing target', () => {
+            commit(ENTRY);
+            symlinkSync(join(home, 'gone'), file());
+
+            expect(run(WEB)).toEqual(blocked(`${file()} is a symlink to a missing target`));
         });
 
         it.each(['false', '1', ''])('needs the user config when CI is %j', (value) => {
