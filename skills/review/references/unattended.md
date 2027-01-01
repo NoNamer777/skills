@@ -61,7 +61,7 @@ Hold back each finding on a vulnerability that the change does not cause, since 
 
 When the finding is that the change claims something false about such code, post a comment that says the claim is wrong, without naming the vulnerability. When a Blocking one cannot be worded that way, post no review: its verdict would have no reason a reader can see.
 
-In every later round, check each finding held back that has no answer on the head, also when the head has not moved, and name each one that still holds in the report. While a Blocking one that no comment on the pull request covers still holds, it counts toward the recommended verdict, and no round posts a review.
+In every later round, check each finding held back that has no answer on the head, also when the head has not moved, and name each one that still holds in the report. While a Blocking one still holds that no comment covers, on the pull request or in this round's draft, it counts toward the recommended verdict, and no round posts a review.
 
 ### The verdict to post
 
