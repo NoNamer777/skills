@@ -57,9 +57,11 @@ Draft each lesson, and no commit for it. Record it as `record-lessons` describes
 
 ### Findings held back
 
-Hold back each finding on a vulnerability that the change does not cause, since everyone who can read the pull request would learn of it before it is fixed. Keep it out of every text that posts: the comments, the summary, the collapsed block, and the hidden state. Record it in the state file as left out, without an answer, and mark it as never to be posted. Name it in the report.
+Hold back each finding on a vulnerability that the change does not cause, since everyone who can read the pull request would learn of it before it is fixed. Keep it out of every text that posts: the comments, the summary, the collapsed block, and the hidden state. Record it in the state file with its level, as left out, without an answer, and mark it as never to be posted. Name it in the report.
 
 When the finding is that the change claims something false about such code, post a comment that says the claim is wrong, without naming the vulnerability. When a Blocking one cannot be worded that way, post no review: its verdict would have no reason a reader can see.
+
+In every later round, check each finding held back that has no answer on the head, also when the head has not moved, and name each one that still holds in the report. While a Blocking one that no comment on the pull request covers still holds, it counts toward the recommended verdict, and no round posts a review.
 
 ### The verdict to post
 
