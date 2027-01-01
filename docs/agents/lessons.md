@@ -32,6 +32,7 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - When a change moves a lesson into `AGENTS.md` or `CONTRIBUTING.md`, check each clause against the skills' existing steps, and run each command it names, since a review can then block on it. Word it so that it faults no step that is already safe, such as a `git worktree add` before a checkout exists, and allows no form that can lose work, such as a bare `--force-with-lease`. NoNamer777/skills#264, NoNamer777/skills#278, NoNamer777/skills#302, NoNamer777/skills#337
 - When a skill relies on a flag to make a command safe, such as `--no-overwrite-ignore`, try the flag with each form and option of that command that an agent can meet, such as `-f` or a merge that is no fast-forward. Git can accept the flag and ignore it, with exit code 0. NoNamer777/skills#345
 - When a skill's step runs a command only after it read a value, such as a token, check that the value is not empty as well as that the read succeeded. A pipeline can exit 0 and print nothing, and the command then runs without the value and without an error. NoNamer777/skills#367
+- When a script parses the JSON that `gh` prints, drop `CLICOLOR_FORCE` and `GH_FORCE_TTY` from its environment, since `gh` otherwise colors the JSON and the script cannot parse it. NoNamer777/skills#372
 
 ## Security
 
