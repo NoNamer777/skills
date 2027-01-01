@@ -517,6 +517,9 @@ function localConfig(folder: string, repo: string): LocalConfig {
         if (existsSync(path) && isTracked(main)) {
             throw new Error('Git tracks this file, or what .agents leads to, so others can have written it');
         }
+        if (existsSync(path) && [dirname(path), path].some((part) => lstatSync(part).isSymbolicLink())) {
+            throw new Error('this file or .agents is a symlink, so others can have written what it leads to');
+        }
         const text = textOf(path);
         return text === undefined ? {} : { path, config: parse(text, REPOSITORY_SCHEMA) as RepositoryConfig };
     });

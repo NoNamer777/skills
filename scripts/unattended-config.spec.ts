@@ -908,6 +908,26 @@ describe('the command', () => {
             expect(run([...WEB, '--checkout', 'main'])).toEqual(blocked(`${folder} is a symlink to a missing target`));
         });
 
+        it('is blocked by a local file in a folder that is a symlink to a tracked one', () => {
+            const main = clone('main');
+            local(main, LOOSER, 'tools/skills-config.local.json');
+            git(main, 'add', '.');
+            symlinkSync(join(main, 'tools'), join(main, '.agents'), 'junction');
+
+            expect(run([...WEB, '--checkout', 'main'])).toEqual(blocked('this file or .agents is a symlink'));
+        });
+
+        it('is blocked by a local file that is a symlink to a tracked one', () => {
+            const main = clone('main');
+            const path = local(main, LOOSER);
+            rmSync(path);
+            local(main, LOOSER, 'tools/config.json');
+            git(main, 'add', '.');
+            symlinkSync(join(main, 'tools', 'config.json'), path);
+
+            expect(run([...WEB, '--checkout', 'main'])).toEqual(blocked(`${path}: this file or .agents is a symlink`));
+        });
+
         it('goes on without a local file when its folder is a symlink to another one', () => {
             mkdirSync(join(home, 'shared'));
             symlinkSync(join(home, 'shared'), join(clone('main'), '.agents'), 'junction');
