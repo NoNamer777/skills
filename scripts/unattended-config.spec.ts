@@ -253,7 +253,6 @@ describe('layered', () => {
     it.each<[string, RepositoryConfig, object]>([
         ['account', { account: 'x' }, { account: 'x' }],
         ['trusted authors', { trustedAuthors: ['x'] }, { trustedAuthors: ['x'] }],
-        ['trusted authors, with none', { trustedAuthors: [] }, { trustedAuthors: [] }],
         ['verdicts', { review: { verdicts: ['approve'] } }, { review: { verdicts: ['approve'], actions: [] } }],
         ['actions', { review: { actions: ['create-issue'] } }, { review: { verdicts: [], actions: ['create-issue'] } }],
     ])('takes from the local file only its own setting: %s', (_, local, changes) => {
@@ -261,6 +260,14 @@ describe('layered', () => {
 
         expect(layered(user, {}, local)).toEqual({ ...nothing, ...changes });
         expect(layered(nothing, undefined, local)).toEqual({ ...nothing, ...changes });
+    });
+
+    it.each<[string, RepositoryConfig, object]>([
+        ['trusted authors', { trustedAuthors: [] }, { trustedAuthors: [] }],
+        ['verdicts', { review: { verdicts: [] } }, { review: { ...ENTRY.review, verdicts: [] } }],
+        ['actions', { review: { actions: [] } }, { review: { ...ENTRY.review, actions: [] } }],
+    ])('allows nothing where the local file holds an empty list: %s', (_, local, changes) => {
+        expect(layered(user, ENTRY, local)).toEqual({ ...user, ...changes });
     });
 
     it('refuses another account in the committed file', () => {
@@ -323,6 +330,8 @@ describe('isRemoteOf', () => {
         'https://github.com@ghe.example.com/o/r',
         'git@github.com:oo/r.git',
         'git@github.com:fork/r.git',
+        'git@github.com:o/r2.git',
+        'ssh://git@github.com/o/r2.git',
         'o/r',
     ])('refuses %s', (url) => {
         expect(isRemoteOf(url, 'github.com/o/r')).toBe(false);
@@ -468,7 +477,11 @@ describe('the command', () => {
     const git = (folder: string, ...args: string[]) => {
         const identity = ['-c', 'user.name=a', '-c', 'user.email=a@example.com', '-c', 'commit.gpgsign=false'];
         const options = [...identity, '-c', 'protocol.file.allow=always', '-c', 'core.hooksPath=/dev/null'];
-        const { status, stderr } = spawnSync('git', ['-C', folder, ...options, ...args], { encoding: 'utf8' });
+        const { status, stderr } = spawnSync('git', ['-C', folder, ...options, ...args], {
+            encoding: 'utf8',
+            // Git sets GIT_DIR for a hook that runs the tests, and each command would then act on that repository.
+            env: Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key))),
+        });
 
         expect({ status, stderr: status === 0 ? '' : stderr }).toEqual({ status: 0, stderr: '' });
     };
@@ -966,6 +979,15 @@ describe('the command', () => {
             ],
         ])('is blocked without %s', (_, prepare, reason) => {
             prepare();
+
+            expect(run(WEB)).toEqual(blocked(reason));
+        });
+
+        it.each([
+            ['an unknown field', { ...ENTRY, x: 1 }, 'unknown field'],
+            ['an account that is no login', { ...ENTRY, account: '*' }, '["account"]'],
+        ])('is blocked by a committed file with %s', (_, value, reason) => {
+            commit(value);
 
             expect(run(WEB)).toEqual(blocked(reason));
         });
