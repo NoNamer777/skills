@@ -103,7 +103,7 @@ Only the user decides what these files allow: write or change one only when they
             "trustedAuthors": ["octocat"],
             "review": {
                 "verdicts": ["approve", "comment", "request-changes"],
-                "actions": ["resolve-thread", "rerun-checks", "create-issue"]
+                "actions": ["resolve-thread", "create-issue"]
             }
         }
     }
@@ -142,12 +142,14 @@ The run is blocked when no remote of the checkout names the repository, such as 
 | `account`         | The account that posts                                                      | See below             |
 | `trustedAuthors`  | The authors whose code a run may execute. An app's login ends in `[bot]`.   | Trusts nobody         |
 | `review.verdicts` | The verdicts `review` may post: `approve`, `comment`, and `request-changes` | Allows none           |
-| `review.actions`  | What else `review` may do: `resolve-thread`, `rerun-checks`, `create-issue` | Allows none           |
+| `review.actions`  | What else `review` may do: `resolve-thread` and `create-issue`              | Allows none           |
 
 The last column is about the user and the committed file. An entry of the user file without an `account` makes that file invalid. A committed file without one leaves the account to the user, except in CI, where it blocks the run.
+
+Two limits hold whatever the config allows: `review` never approves untrusted code, and it files an issue from the active `gh` account rather than from `account`.
 
 [`config.schema.json`](config.schema.json) holds the exact rules of the user file, and [`repository-config.schema.json`](repository-config.schema.json) those of the other two. An unknown field or value anywhere in a file blocks every run that reads it, so a typo never passes for a setting that was left out.
 
 ## Checking the config directly
 
-When the user calls this skill, take the repository from the argument, or else the current one: its host and name from the URL that `gh repo view --json url --jq .url` prints. When that command fails, report its error and ask for the repository. Run the script, with `--checkout` and the current folder when the repository is the current one. For another repository, ask whether the device has a checkout of it, and leave the option out when it has none. Then report which files and which entry apply, and what they allow, or why a run there is blocked. Only `review` takes `--unattended`, and it posts nothing yet. So say that `account` and `trustedAuthors` have an effect, and that `review.verdicts` and `review.actions` have none until it does.
+When the user calls this skill, take the repository from the argument, or else the current one: its host and name from the URL that `gh repo view --json url --jq .url` prints. When that command fails, report its error and ask for the repository. Run the script, with `--checkout` and the current folder when the repository is the current one. For another repository, ask whether the device has a checkout of it, and leave the option out when it has none. Then report which files and which entry apply, and what they allow, or why a run there is blocked. Only `review` takes `--unattended`. When `review.verdicts` is empty, say that it reports its draft and posts no review.
