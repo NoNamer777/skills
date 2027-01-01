@@ -16,7 +16,7 @@ node <skill folder>/config.ts --repo [<host>/]<owner>/<repo>
 
 `<owner>/<repo>` is the repository the run acts on, such as the one a pull request targets. Put `<host>/` before it when the repository is on another host than `github.com`, since the script otherwise takes the entry of the `github.com` repository with that name.
 
-On exit code 0, it prints the settings that apply: the key of the `entry` they come from, and each setting below, with an empty list for each one the entry leaves out. Take the settings from this output only, and never from the config file, whose other entries do not apply. On any other exit code, the run is blocked, and the error output says why.
+On exit code 0, it prints the settings that apply: the key of the `entry` they come from, and each setting below, with an empty list for each one the entry leaves out. Take the settings from this output only, and never from the config file, whose other entries do not apply. On any other exit code, the run is blocked, and the error output says why. Exit code 0 without printed settings blocks the run too: the script did not start its work.
 
 ## The config
 
@@ -51,4 +51,4 @@ Each key under `repositories` is `[<host>/]<owner>/<repo>`, or `[<host>/]<owner>
 
 ## Checking the config directly
 
-When the user calls this skill, take the repository from the argument, or else the current one: its host and name from the URL that `gh repo view --json url --jq .url` prints. Run the script, then report which entry applies and what it allows, or why a run there is blocked. No skill takes `--unattended` yet, so say that the config has no effect until one does.
+When the user calls this skill, take the repository from the argument, or else the current one: its host and name from the URL that `gh repo view --json url --jq .url` prints. When that command fails, report its error and ask for the repository. Run the script, then report which entry applies and what it allows, or why a run there is blocked. No skill takes `--unattended` yet, so say that the config has no effect until one does.
