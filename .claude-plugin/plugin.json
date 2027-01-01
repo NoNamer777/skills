@@ -17,6 +17,7 @@
         "./skills/improve-skills",
         "./skills/record-lessons",
         "./skills/review",
+        "./skills/unattended",
         "./skills/update-branch"
     ]
 }
