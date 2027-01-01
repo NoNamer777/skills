@@ -4,23 +4,41 @@ description: "Unattended runs: the config that says what a skill may do in a rep
 argument-hint: "[[<host>/]<owner>/<repo>]"
 ---
 
-An **unattended run** is a skill run that asks the user nothing. The **config** is the user's approval for it, given beforehand: it says, per repository, what the run may do. A run that the config does not cover is **blocked**: it changes nothing, and reports the reason.
+An **unattended run** is a skill run that asks the user nothing. The **config** is the approval for it, given beforehand: it says, per repository, what the run may do. On the user's device, that approval is the user's own, which a repository can only tighten. In CI, it is the repository's. A run that the config does not cover is **blocked**: it changes nothing, and reports the reason.
 
 ## Reading the config
 
-Run the script beside this file, which needs Node.js 22.18 or later:
+Run the script beside this file, which needs Node.js 22.18 or later, an authenticated `gh`, and, for `--checkout`, Git 2.36 or later:
 
 ```bash
-node <skill folder>/config.ts --repo [<host>/]<owner>/<repo>
+node <skill folder>/config.ts --repo [<host>/]<owner>/<repo> [--checkout <folder>]
 ```
 
 `<owner>/<repo>` is the repository the run acts on, such as the one a pull request targets. Put `<host>/` before it when the repository is on another host than `github.com`, since the script otherwise takes the entry of the `github.com` repository with that name.
 
-On exit code 0, it prints the settings that apply: the key of the `entry` they come from, and each setting below, with an empty list for each one the entry leaves out. Take the settings from this output only, and never from the config file, whose other entries do not apply. On any other exit code, the run is blocked, and the error output says why. Exit code 0 without printed settings blocks the run too: the script did not start its work.
+`<folder>` is the run's checkout of that repository, or a worktree of it, from which the script finds the local file. Leave `--checkout` out when the device has no checkout of the repository. When it has one, pass it also when the run does not use it, since the local file can forbid something too.
+
+On exit code 0, it prints the settings that apply: the key of the user's `entry`, except in CI, each setting below, with an empty list for one that allows nothing, and the `files` they come from. `ignored` names a local file that did not apply because Git tracks it: report it. Take the settings from this output only, and never from a config file, since each one holds only a part. On any other exit code, the run is blocked, and the error output says why. Exit code 0 without printed settings blocks the run too: the script did not start its work.
 
 ## The config
 
-The config is `~/.agents/skills-config.json`. Only the user decides what it allows: write or change it only when they ask, and show them the result first.
+Three files apply in turn:
+
+| File      | Where                                                   | Effect                                                                                                           |
+|:----------|:--------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------|
+| User      | `~/.agents/skills-config.json`                          | Its entry for the repository sets what is allowed. Without one, the run is blocked.                              |
+| Committed | `.agents/skills-config.json` on the default branch      | Only what both files hold stays allowed. A setting left out allows nothing. Without the file, nothing changes.   |
+| Local     | `.agents/skills-config.local.json` in the main checkout | Replaces each setting it holds, and keeps the others. `review.verdicts` and `review.actions` are settings apart. |
+
+When `CI` is `true` in the environment, the committed file applies alone and as it is, and it must name the `account`. Without that file, the run is blocked. It is also blocked when the user file exists, since `CI` can be set on the user's own device too, where the repository would then decide whose code runs.
+
+A committed file that names another `account` than the user file blocks the run, unless the local file names the one to use.
+
+A file that cannot be read, or that is not valid, blocks the run. So does a repository that `gh` finds only under another name, such as after a rename: pass the new name.
+
+Only the user decides what these files allow: write or change one only when they ask, and show them the result first.
+
+### The user file
 
 ```json
 {
@@ -40,15 +58,37 @@ The config is `~/.agents/skills-config.json`. Only the user decides what it allo
 
 Each key under `repositories` is `[<host>/]<owner>/<repo>`, or `[<host>/]<owner>/*` for every repository of that owner, in any letter case, and without the `.git` of a clone URL. Without a host, it means `github.com`. A repository's own entry replaces the one of its owner as a whole, so it takes over none of its settings. Two keys that name the same repositories in different spellings, such as `octo-org/*` and `github.com/Octo-Org/*`, block every run, and so does a key repeated in the same object.
 
+### The committed and the local file
+
+Both hold the settings of one repository, without `repositories`:
+
+```json
+{
+    "$schema": "https://raw.githubusercontent.com/NoNamer777/skills/main/skills/unattended/repository-config.schema.json",
+    "trustedAuthors": ["octocat"],
+    "review": {
+        "verdicts": ["comment"]
+    }
+}
+```
+
+The script reads the committed file from GitHub, so a copy in a checkout or on another branch has no effect. It reads the local file from the main checkout, the first entry of `git worktree list`, and never from a worktree. A bare repository has no main checkout, so no local file either. The local file is ignored when Git tracks it, or tracks `.agents` itself as a symlink or a submodule, since others can then have written it. List it in `.gitignore` or in `.git/info/exclude`.
+
+The run is blocked when no remote of the checkout names the repository, such as in a clone of a fork without a remote for the original. Add that remote, or update the URL of a renamed repository.
+
+### Settings
+
 | Setting           | What it holds                                                               | When left out         |
 |:------------------|:----------------------------------------------------------------------------|:----------------------|
-| `account`         | The account that posts                                                      | The config is invalid |
+| `account`         | The account that posts                                                      | See below             |
 | `trustedAuthors`  | The authors whose code a run may execute. An app's login ends in `[bot]`.   | Trusts nobody         |
 | `review.verdicts` | The verdicts `review` may post: `approve`, `comment`, and `request-changes` | Allows none           |
 | `review.actions`  | What else `review` may do: `resolve-thread`, `rerun-checks`, `create-issue` | Allows none           |
 
-[`config.schema.json`](config.schema.json) holds the exact rules. An unknown field or value anywhere in the file blocks every run, so a typo never passes for a setting that was left out.
+The last column is about the user and the committed file. An entry of the user file without an `account` makes that file invalid. A committed file without one leaves the account to the user, except in CI, where it blocks the run.
+
+[`config.schema.json`](config.schema.json) holds the exact rules of the user file, and [`repository-config.schema.json`](repository-config.schema.json) those of the other two. An unknown field or value anywhere in a file blocks every run that reads it, so a typo never passes for a setting that was left out.
 
 ## Checking the config directly
 
-When the user calls this skill, take the repository from the argument, or else the current one: its host and name from the URL that `gh repo view --json url --jq .url` prints. When that command fails, report its error and ask for the repository. Run the script, then report which entry applies and what it allows, or why a run there is blocked. No skill takes `--unattended` yet, so say that the config has no effect until one does.
+When the user calls this skill, take the repository from the argument, or else the current one: its host and name from the URL that `gh repo view --json url --jq .url` prints. When that command fails, report its error and ask for the repository. Run the script, with `--checkout` and the current folder when the repository is the current one. For another repository, ask whether the device has a checkout of it, and leave the option out when it has none. Then report which files and which entry apply, what they allow, and a local file that was ignored, or why a run there is blocked. No skill takes `--unattended` yet, so say that the config has no effect until one does.

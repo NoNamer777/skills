@@ -1,16 +1,20 @@
 /**
- * Reads what the user's config, ~/.agents/skills-config.json, allows an unattended run in one repository.
+ * Reads what the config allows an unattended run in one repository.
  *
- * Usage: node config.ts --repo [<host>/]<owner>/<repo>
+ * Usage: node config.ts --repo [<host>/]<owner>/<repo> [--checkout <folder>]
  *
- * Prints the settings that apply as JSON. Exits 2 with the reason when the run is blocked: no entry covers the
- * repository, the config is missing, unreadable, or not valid against config.schema.json beside this script, or the home
- * folder is not an absolute path. Runs on Node.js 22.18 or later, which strips the types. Node.js itself exits 1 when it
- * cannot run the script.
+ * Three files apply in turn: the user's ~/.agents/skills-config.json, the repository's .agents/skills-config.json on its
+ * default branch, and .agents/skills-config.local.json in the main checkout of the given folder. With CI=true, only the
+ * repository's file applies. It is read through gh, and the main checkout is found through git.
+ *
+ * Prints the settings that apply as JSON. Exits 2 with the reason when the run is blocked, such as when no entry covers
+ * the repository, or a file is unreadable or not valid against its schema beside this script. Runs on Node.js 22.18 or
+ * later, which strips the types. Node.js itself exits 1 when it cannot run the script.
  */
-import { readFileSync, realpathSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { isAbsolute, join } from 'node:path';
+import { isAbsolute, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 /** The part of JSON Schema draft 7 that the script checks. */
@@ -28,10 +32,15 @@ export interface Schema {
     definitions?: Record<string, Schema>;
 }
 
-export interface Entry {
-    account: string;
+/** The form of the committed and the local file. */
+export interface RepositoryConfig {
+    account?: string;
     trustedAuthors?: string[];
     review?: { verdicts?: string[]; actions?: string[] };
+}
+
+export interface Entry extends RepositoryConfig {
+    account: string;
 }
 
 export interface Config {
@@ -39,20 +48,32 @@ export interface Config {
 }
 
 export interface Settings {
-    /** The key of the entry that applies. */
-    entry: string;
+    /** The key of the user's entry that applies. CI reads no entry. */
+    entry?: string;
     account: string;
     trustedAuthors: string[];
     review: { verdicts: string[]; actions: string[] };
 }
 
-const SCHEMA = JSON.parse(readFileSync(join(import.meta.dirname, 'config.schema.json'), 'utf8')) as Schema;
+const schemaFile = (name: string) => JSON.parse(readFileSync(join(import.meta.dirname, name), 'utf8')) as Schema;
+const SCHEMA = schemaFile('config.schema.json');
+export const REPOSITORY_SCHEMA = schemaFile('repository-config.schema.json');
 const ANNOTATIONS = ['$schema', 'title', 'description', 'definitions'];
 const CHECKED = ['type', 'enum', 'pattern', 'items', 'required', 'properties', 'propertyNames', 'additionalProperties'];
 const TYPES = ['array', 'object', 'string'];
 const DEFINITION = '#/definitions/';
+const SHARED = `config.schema.json${DEFINITION}`;
 const REPO = /^([A-Za-z0-9.-]+\/)?[A-Za-z0-9_-]+\/(?!.*\.git$)[A-Za-z0-9._-]+$/i;
 const DEFAULT_HOST = 'github.com';
+const COMMITTED = '.agents/skills-config.json';
+const LOCAL = '.agents/skills-config.local.json';
+// followRenames: a config can hold a stricter entry under the new name, which the old one would miss.
+const QUERY = `query($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name, followRenames: false) {
+    defaultBranchRef { name }
+    object(expression: "HEAD:${COMMITTED}") { ... on Blob { text isTruncated } }
+  }
+}`;
 
 /**
  * Returns what keeps a value from matching the schema, one line per problem. Throws on a keyword, type, or reference it
@@ -61,7 +82,8 @@ const DEFAULT_HOST = 'github.com';
 export function problems(value: unknown, schema: Schema = SCHEMA, at = 'the config', root = schema): string[] {
     if (schema.$ref !== undefined) {
         // Draft 7 ignores every keyword beside a $ref.
-        return problems(value, definition(root, schema.$ref), at, root);
+        const home = schema.$ref.startsWith(SHARED) ? SCHEMA : root;
+        return problems(value, definition(home, schema.$ref.replace(SHARED, DEFINITION)), at, home);
     }
     const unknown = Object.keys(schema).find((key) => !ANNOTATIONS.includes(key) && !CHECKED.includes(key));
 
@@ -118,24 +140,160 @@ export function settings(config: Config, repo: string): Settings {
     return { entry: key, account, trustedAuthors, review: { verdicts, actions } };
 }
 
-/** Reads a config file. Throws when it is missing, unreadable, or not valid. */
-export function read(path: string): Config {
-    let text: string;
+/** Returns what is left of the user's settings once the committed file tightens them and the local one replaces its own. */
+export function layered(user: Settings, committed?: RepositoryConfig, local: RepositoryConfig = {}): Settings {
+    const { account = user.account } = local;
 
-    try {
-        text = readFileSync(path, 'utf8');
-    } catch (error) {
-        throw isMissing(error) ? new Error('the file does not exist') : error;
+    if (committed?.account !== undefined && local.account === undefined && !same(committed.account, account)) {
+        throw new Error(
+            `${COMMITTED} names the account ${committed.account}, and the user's config ${account}. ${LOCAL} can settle it`,
+        );
     }
+    const both = (own: string[], other: string[] = []) =>
+        committed === undefined ? own : own.filter((value) => other.some((item) => same(item, value)));
+    return {
+        ...user,
+        account,
+        trustedAuthors: local.trustedAuthors ?? both(user.trustedAuthors, committed?.trustedAuthors),
+        review: {
+            verdicts: local.review?.verdicts ?? both(user.review.verdicts, committed?.review?.verdicts),
+            actions: local.review?.actions ?? both(user.review.actions, committed?.review?.actions),
+        },
+    };
+}
+
+/** Returns the settings of a committed file that applies alone, as in CI. */
+export function alone({ account, trustedAuthors = [], review = {} }: RepositoryConfig): Settings {
+    if (account === undefined) {
+        throw new Error('account is missing, which CI needs');
+    }
+    return { account, trustedAuthors, review: { verdicts: review.verdicts ?? [], actions: review.actions ?? [] } };
+}
+
+/**
+ * Whether a remote's URL names the repository, given as <host>/<owner>/<repo> in lower case. The host of an SSH URL can
+ * be an alias from the user's SSH config, so only the one of a web URL counts.
+ */
+export function isRemoteOf(url: string, repo: string): boolean {
+    const plain = url
+        .toLowerCase()
+        .replace(/\/+$/, '')
+        .replace(/\.git$/, '');
+    const [, host, path] = /^https?:\/\/(?:[^/]*@)?([^/:]+)(?::\d+)?\/(.+)$/.exec(plain) ?? [];
+
+    if (host !== undefined && path !== undefined) {
+        return normalize(`${host}/${path}`) === repo;
+    }
+    const name = repo.slice(repo.indexOf('/') + 1);
+    return plain.endsWith(`/${name}`) || plain.endsWith(`:${name}`);
+}
+
+/** Reads the text of a config. Throws when it is not valid. */
+function parse(text: string, schema: Schema): unknown {
     // Windows PowerShell 5.1 and some editors start a UTF-8 file with a byte order mark, which JSON.parse refuses.
     const json = text.replace(/^\uFEFF/, '');
     const config: unknown = JSON.parse(json);
-    const found = [...repeatedKeys(json), ...problems(config)];
+    const found = [...repeatedKeys(json), ...problems(config, schema)];
 
     if (found.length > 0) {
         throw new Error(found.join('\n'));
     }
-    return config as Config;
+    return config;
+}
+
+/** Returns the text of a file, or undefined when it does not exist. */
+function textOf(path: string): string | undefined {
+    try {
+        return readFileSync(path, 'utf8');
+    } catch (error) {
+        if (isMissing(error)) {
+            return undefined;
+        }
+        throw error;
+    }
+}
+
+/** Returns the text of the committed file on the repository's default branch, or undefined when it does not exist. */
+function committedText(repo: string): string | undefined {
+    const [host = '', owner = '', name = ''] = normalize(repo).split('/');
+    const fields = ['-f', `owner=${owner}`, '-f', `name=${name}`, '-f', `query=${QUERY}`];
+    const { data } = JSON.parse(run('gh', ['api', 'graphql', '--hostname', host, ...fields])) as {
+        data: {
+            repository: {
+                defaultBranchRef: { name: string } | null;
+                object: { text?: string | null; isTruncated?: boolean } | null;
+            };
+        };
+    };
+    const { defaultBranchRef, object } = data.repository;
+
+    // Without a branch to read, a missing file says nothing.
+    if (defaultBranchRef === null) {
+        throw new Error('the repository shows no default branch');
+    }
+    if (object === null) {
+        return undefined;
+    }
+    if (typeof object.text !== 'string' || object.isTruncated !== false) {
+        throw new Error('not a text file that GitHub returns as a whole');
+    }
+    return object.text;
+}
+
+/** Returns the main checkout of the repository the folder belongs to, or undefined when that one is bare. */
+function mainCheckout(folder: string, repo: string): string | undefined {
+    const urls = [...run('git', ['-C', folder, 'remote', '-v']).matchAll(/\t(.+) \(fetch\)/g)];
+
+    if (!urls.some(([, url = '']) => isRemoteOf(url, normalize(repo)))) {
+        throw new Error(`no remote of this checkout names ${repo}`);
+    }
+    const fields = run('git', ['-C', folder, 'worktree', 'list', '--porcelain', '-z']).split('\0');
+    const [path = '', ...rest] = fields.slice(0, fields.indexOf(''));
+
+    if (rest.includes('bare')) {
+        return undefined;
+    }
+    // For a submodule, the list names its Git folder, which knows the checkout.
+    return run('git', ['-C', path.replace(/^worktree /, ''), 'rev-parse', '--show-toplevel']).replace(/\r?\n$/, '');
+}
+
+/**
+ * Whether Git tracks the local file, so that others can have written it. A tracked .agents is a symlink or a submodule,
+ * which brings the file along. The case is ignored, as some file systems do.
+ */
+function isTracked(checkout: string): boolean {
+    const files = run('git', ['-C', checkout, 'ls-files', '-z', '--', ':(top,icase).agents']).toLowerCase().split('\0');
+    return files.includes('.agents') || files.includes(LOCAL);
+}
+
+/** Returns what a command prints. Throws when it fails. */
+function run(command: string, args: string[]): string {
+    const { error, status, stdout, stderr } = spawnSync(command, args, {
+        // Windows looks for the command in this folder first, and the current one can be the checkout under review.
+        cwd: import.meta.dirname,
+        encoding: 'utf8',
+        // Git sets variables such as GIT_DIR for its hooks, and they would point each command at another repository.
+        env: Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key))),
+        maxBuffer: 16 * 1024 * 1024,
+        stdio: ['ignore', 'pipe', 'pipe'],
+    });
+
+    if (error !== undefined) {
+        throw error;
+    }
+    if (status !== 0) {
+        throw new Error(`${command} failed: ${stderr.trim() || `exit code ${String(status)}`}`);
+    }
+    return stdout;
+}
+
+/** Returns what the action returns, and puts the source in front of the message of an error. */
+function from<T>(source: string, action: () => T): T {
+    try {
+        return action();
+    } catch (error) {
+        throw new Error(`${source}: ${describe(error)}`, { cause: error });
+    }
 }
 
 /**
@@ -201,6 +359,11 @@ function normalize(name: string): string {
     return full.toLowerCase().replace(/^(?:[^/]+\.)?github\.com\.?\//, `${DEFAULT_HOST}/`);
 }
 
+/** Whether two logins, verdicts, or actions are the same. GitHub ignores the case of a login. */
+function same(one: string, other: string): boolean {
+    return one.toLowerCase() === other.toLowerCase();
+}
+
 function typeOf(value: unknown): string {
     if (Array.isArray(value)) {
         return 'array';
@@ -221,10 +384,12 @@ function describe(error: unknown): string {
 }
 
 function main(): void {
-    const { repo } = parseArgs({ options: { repo: { type: 'string' } } }).values;
+    const { repo, checkout } = parseArgs({
+        options: { repo: { type: 'string' }, checkout: { type: 'string' } },
+    }).values;
 
-    if (repo === undefined) {
-        throw new Error('Usage: node config.ts --repo [<host>/]<owner>/<repo>');
+    if (repo === undefined || checkout === '') {
+        throw new Error('Usage: node config.ts --repo [<host>/]<owner>/<repo> [--checkout <folder>]');
     }
     if (!isRepository(repo)) {
         throw new Error(`${JSON.stringify(repo)} is not a repository, as [<host>/]<owner>/<repo> without .git`);
@@ -236,12 +401,79 @@ function main(): void {
         throw new Error(`the home folder, ${JSON.stringify(home)}, is not an absolute path`);
     }
     const path = join(home, '.agents', 'skills-config.json');
+    const result = process.env['CI'] === 'true' ? inCi(path, repo) : onDevice(path, repo, checkout);
+    console.log(JSON.stringify(result, null, 2));
+}
 
-    try {
-        console.log(JSON.stringify(settings(read(path), repo), null, 2));
-    } catch (error) {
-        throw new Error(`${path}: ${describe(error)}`, { cause: error });
+interface Result extends Settings {
+    /** The files the settings come from. */
+    files: string[];
+    /** The local file, when Git tracks it. */
+    ignored?: string;
+}
+
+function inCi(path: string, repo: string): Result {
+    // CI can be set on the user's own device too, where the repository would then decide whose code runs.
+    if (from(path, () => textOf(path)) !== undefined) {
+        throw new Error(`${path} exists, and CI is true. Only one of the two can hold, so unset CI or remove the file`);
     }
+    const source = committedSource(repo);
+    return from(source, () => {
+        const config = committedConfig(repo);
+
+        if (config === undefined) {
+            throw new Error('the file does not exist');
+        }
+        return { ...alone(config), files: [source] };
+    });
+}
+
+function onDevice(path: string, repo: string, checkout: string | undefined): Result {
+    const user = from(path, () => {
+        const text = textOf(path);
+
+        if (text === undefined) {
+            throw new Error('the file does not exist');
+        }
+        return settings(parse(text, SCHEMA) as Config, repo);
+    });
+    const source = committedSource(repo);
+    const committed = from(source, () => committedConfig(repo));
+    const local = checkout === undefined ? {} : localConfig(resolve(checkout), repo);
+    return {
+        ...layered(user, committed, local.config),
+        files: [
+            path,
+            ...(committed === undefined ? [] : [source]),
+            ...(local.config === undefined ? [] : [local.path]),
+        ],
+        ...(local.ignored ? { ignored: local.path } : {}),
+    };
+}
+
+const committedSource = (repo: string) => `${COMMITTED} on the default branch of ${repo}`;
+
+function committedConfig(repo: string): RepositoryConfig | undefined {
+    const text = committedText(repo);
+    return text === undefined ? undefined : (parse(text, REPOSITORY_SCHEMA) as RepositoryConfig);
+}
+
+type LocalConfig = { path: string; config?: RepositoryConfig; ignored?: boolean } | { config?: never; ignored?: never };
+
+function localConfig(folder: string, repo: string): LocalConfig {
+    const main = from(folder, () => mainCheckout(folder, repo));
+
+    if (main === undefined) {
+        return {};
+    }
+    const path = join(main, LOCAL);
+    return from(path, () => {
+        if (isTracked(main)) {
+            return existsSync(path) ? { path, ignored: true } : {};
+        }
+        const text = textOf(path);
+        return text === undefined ? {} : { path, config: parse(text, REPOSITORY_SCHEMA) as RepositoryConfig };
+    });
 }
 
 // A skill is often installed through a symlink, so compare real paths. import.meta.main is not true on
