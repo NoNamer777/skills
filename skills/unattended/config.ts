@@ -4,16 +4,18 @@
  * Usage: node config.ts --repo [<host>/]<owner>/<repo>
  *
  * Prints the settings that apply as JSON. Exits 2 with the reason when the run is blocked: no entry covers the
- * repository, or the config is missing, unreadable, or not valid against config.schema.json beside this script. Runs on
- * Node.js 22.18 or later, which strips the types. Node.js itself exits 1 when it cannot run the script.
+ * repository, the config is missing, unreadable, or not valid against config.schema.json beside this script, or the home
+ * folder is not an absolute path. Runs on Node.js 22.18 or later, which strips the types. Node.js itself exits 1 when it
+ * cannot run the script.
  */
 import { readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { parseArgs } from 'node:util';
 
 /** The part of JSON Schema draft 7 that the script checks. */
 export interface Schema {
+    description?: string;
     $ref?: string;
     type?: string;
     enum?: string[];
@@ -49,7 +51,7 @@ const ANNOTATIONS = ['$schema', 'title', 'description', 'definitions'];
 const CHECKED = ['type', 'enum', 'pattern', 'items', 'required', 'properties', 'propertyNames', 'additionalProperties'];
 const TYPES = ['array', 'object', 'string'];
 const DEFINITION = '#/definitions/';
-const REPO = /^([A-Za-z0-9.-]+\/)?[A-Za-z0-9_-]+\/[A-Za-z0-9._-]+$/;
+const REPO = /^([A-Za-z0-9.-]+\/)?[A-Za-z0-9_-]+\/(?!.*\.git$)[A-Za-z0-9._-]+$/i;
 const DEFAULT_HOST = 'github.com';
 
 /**
@@ -78,7 +80,7 @@ export function problems(value: unknown, schema: Schema = SCHEMA, at = 'the conf
         found.push(`${at}: ${JSON.stringify(value)} is not one of ${schema.enum.join(', ')}`);
     }
     if (schema.pattern !== undefined && typeof value === 'string' && !new RegExp(schema.pattern, 'u').test(value)) {
-        found.push(`${at}: ${JSON.stringify(value)} does not match ${schema.pattern}`);
+        found.push(`${at}: ${JSON.stringify(value)} does not match: ${schema.description ?? schema.pattern}`);
     }
     if (Array.isArray(value)) {
         const { items } = schema;
@@ -89,11 +91,13 @@ export function problems(value: unknown, schema: Schema = SCHEMA, at = 'the conf
     return isRecord(value) ? [...found, ...recordProblems(value, schema, at, root)] : found;
 }
 
+/** Whether a text names one repository, as [<host>/]<owner>/<repo>, without the .git of a clone URL. */
+export function isRepository(name: string): boolean {
+    return REPO.test(name);
+}
+
 /** Returns the settings of the entry that covers the repository: its own, or else that of its owner. */
 export function settings(config: Config, repo: string): Settings {
-    if (!REPO.test(repo)) {
-        throw new Error(`${JSON.stringify(repo)} is not a repository, as [<host>/]<owner>/<repo>`);
-    }
     const entries = new Map<string, [string, Entry]>();
 
     for (const [key, entry] of Object.entries(config.repositories)) {
@@ -124,13 +128,40 @@ export function read(path: string): Config {
         throw isMissing(error) ? new Error('the file does not exist') : error;
     }
     // Windows PowerShell 5.1 and some editors start a UTF-8 file with a byte order mark, which JSON.parse refuses.
-    const config: unknown = JSON.parse(text.replace(/^\uFEFF/, ''));
-    const found = problems(config);
+    const json = text.replace(/^\uFEFF/, '');
+    const config: unknown = JSON.parse(json);
+    const found = [...repeatedKeys(json), ...problems(config)];
 
     if (found.length > 0) {
         throw new Error(found.join('\n'));
     }
     return config as Config;
+}
+
+/**
+ * Returns a problem for each key that one object of the valid JSON text holds twice. JSON.parse keeps the last copy and
+ * drops the others without a check.
+ */
+function repeatedKeys(json: string): string[] {
+    const objects: Set<string>[] = [];
+    const found: string[] = [];
+
+    // Matches each string as a whole, so a brace or a colon inside one does not count. Only a key has a colon behind it.
+    for (const [token, key] of json.matchAll(/("(?:[^"\\]|\\.)*")\s*:|"(?:[^"\\]|\\.)*"|[{}]/g)) {
+        if (token === '{') {
+            objects.push(new Set());
+        } else if (token === '}') {
+            objects.pop();
+        } else if (key !== undefined) {
+            const name = JSON.parse(key) as string;
+
+            if (objects.at(-1)?.has(name)) {
+                found.push(`the config: ${JSON.stringify(name)} is repeated in the same object`);
+            }
+            objects.at(-1)?.add(name);
+        }
+    }
+    return found;
 }
 
 function recordProblems(value: Record<string, unknown>, schema: Schema, at: string, root: Schema): string[] {
@@ -160,9 +191,13 @@ function definition(root: Schema, ref: string): Schema {
     return found;
 }
 
-/** Names a repository, or all of an owner's, the way each spelling of it compares equal: GitHub ignores the case. */
+/**
+ * Names a repository, or all of an owner's, the way each spelling of it compares equal. GitHub ignores the case, and gh
+ * takes www.github.com for github.com.
+ */
 function normalize(name: string): string {
-    return (name.split('/').length === 2 ? `${DEFAULT_HOST}/${name}` : name).toLowerCase();
+    const full = name.split('/').length === 2 ? `${DEFAULT_HOST}/${name}` : name;
+    return full.toLowerCase().replace(/^www\.github\.com\//, `${DEFAULT_HOST}/`);
 }
 
 function typeOf(value: unknown): string {
@@ -190,7 +225,16 @@ function main(): void {
     if (repo === undefined) {
         throw new Error('Usage: node config.ts --repo [<host>/]<owner>/<repo>');
     }
-    const path = join(homedir(), '.agents', 'skills-config.json');
+    if (!isRepository(repo)) {
+        throw new Error(`${JSON.stringify(repo)} is not a repository, as [<host>/]<owner>/<repo> without .git`);
+    }
+    const home = homedir();
+
+    // An empty or relative one would read the config from the current folder, which can be the checkout under review.
+    if (!isAbsolute(home)) {
+        throw new Error(`the home folder, ${JSON.stringify(home)}, is not an absolute path`);
+    }
+    const path = join(home, '.agents', 'skills-config.json');
 
     try {
         console.log(JSON.stringify(settings(read(path), repo), null, 2));

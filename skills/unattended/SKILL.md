@@ -38,7 +38,7 @@ The config is `~/.agents/skills-config.json`. Only the user decides what it allo
 }
 ```
 
-Each key under `repositories` is `[<host>/]<owner>/<repo>`, or `[<host>/]<owner>/*` for every repository of that owner, in any letter case. A repository's own entry replaces the one of its owner as a whole, so it takes over none of its settings. Two keys that name the same repositories in different spellings, such as `octo-org/*` and `github.com/Octo-Org/*`, block every run.
+Each key under `repositories` is `[<host>/]<owner>/<repo>`, or `[<host>/]<owner>/*` for every repository of that owner, in any letter case, and without the `.git` of a clone URL. Without a host, it means `github.com`. A repository's own entry replaces the one of its owner as a whole, so it takes over none of its settings. Two keys that name the same repositories in different spellings, such as `octo-org/*` and `github.com/Octo-Org/*`, block every run, and so does a key repeated in the same object.
 
 | Setting           | What it holds                                                               | When left out         |
 |:------------------|:----------------------------------------------------------------------------|:----------------------|
