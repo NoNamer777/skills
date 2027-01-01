@@ -147,7 +147,7 @@ function repeatedKeys(json: string): string[] {
     const found: string[] = [];
 
     // Matches each string as a whole, so a brace or a colon inside one does not count. Only a key has a colon behind it.
-    for (const [token, key] of json.matchAll(/("(?:[^"\\]|\\.)*")\s*:|"(?:[^"\\]|\\.)*"|[{}]/g)) {
+    for (const { 0: token, 1: key, index } of json.matchAll(/("(?:[^"\\]|\\.)*")\s*:|"(?:[^"\\]|\\.)*"|[{}]/g)) {
         if (token === '{') {
             objects.push(new Set());
         } else if (token === '}') {
@@ -156,7 +156,8 @@ function repeatedKeys(json: string): string[] {
             const name = JSON.parse(key) as string;
 
             if (objects.at(-1)?.has(name)) {
-                found.push(`the config: ${JSON.stringify(name)} is repeated in the same object`);
+                const line = json.slice(0, index).split('\n').length;
+                found.push(`the config, line ${String(line)}: ${JSON.stringify(name)} is repeated in the same object`);
             }
             objects.at(-1)?.add(name);
         }

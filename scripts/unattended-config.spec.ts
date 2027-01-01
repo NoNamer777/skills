@@ -358,6 +358,19 @@ describe('the command', () => {
         expect(run(['--repo', 'o/r'])).toEqual(blocked(`"${key}" is repeated in the same object`));
     });
 
+    it('names the line of each repeated key', () => {
+        writeFileSync(
+            file(),
+            ['{"repositories":{', '"o/r":{"account":"a",', '"account":"b"},', '"o/r":{"account":"a"}}}'].join('\r\n'),
+        );
+
+        expect(run(['--repo', 'o/r'])).toEqual(
+            blocked(
+                'the config, line 3: "account" is repeated in the same object\nthe config, line 4: "o/r" is repeated',
+            ),
+        );
+    });
+
     it('takes a config whose texts hold braces, quotes, colons, and the name of a key', () => {
         writeFileSync(
             file(),
