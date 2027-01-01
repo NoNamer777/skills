@@ -261,13 +261,20 @@ function mainCheckout(folder: string, repo: string): string | undefined {
         throw new Error(`no remote of this checkout names ${repo}`);
     }
     const fields = run('git', ['-C', folder, 'worktree', 'list', '--porcelain', '-z']).split('\0');
-    const [path = '', ...rest] = fields.slice(0, fields.indexOf(''));
+    const first = (fields[0] ?? '').replace(/^worktree /, '');
+    const isBare = ['-c', 'safe.bareRepository=all', '-C', first, 'rev-parse', '--is-bare-repository'];
 
-    if (rest.includes('bare')) {
+    // The list has a field for this too, which Git 2.47 leaves out once a worktree has a sparse checkout.
+    if (run('git', isBare).trim() === 'true') {
         return undefined;
     }
-    // For a submodule, the list names its Git folder, which knows the checkout.
-    return run('git', ['-C', path.replace(/^worktree /, ''), 'rev-parse', '--show-toplevel']).replace(/\r?\n$/, '');
+    const dirs = run('git', ['-C', folder, 'rev-parse', '--path-format=absolute', '--git-dir', '--git-common-dir']);
+    const [own, common] = dirs.split(/\r?\n/);
+
+    // A main checkout names itself, since the list goes by its Git folder, which can lie elsewhere. From a worktree of a
+    // submodule, the list names the Git folder, which knows the checkout.
+    const main = own === common ? folder : first;
+    return run('git', ['-C', main, 'rev-parse', '--show-toplevel']).replace(/\r?\n$/, '');
 }
 
 /**

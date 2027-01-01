@@ -74,7 +74,7 @@ Both hold the settings of one repository, without `repositories`:
 }
 ```
 
-The script reads the committed file from GitHub, so a copy in a checkout or on another branch has no effect. It reads the local file from the main checkout, the first entry of `git worktree list`, and never from a worktree. A bare repository has no main checkout, so no local file either.
+The script reads the committed file from GitHub, so a copy in a checkout or on another branch has no effect. It reads the local file from the main checkout, and never from a worktree. A bare repository has no main checkout, so no local file either. For a checkout whose Git folder lies elsewhere, as `git init --separate-git-dir` makes it, pass the checkout itself rather than a worktree of it: Git does not tell a worktree where that checkout is, so the run is blocked or misses the local file.
 
 The run is blocked when Git tracks the local file, or tracks `.agents` itself as a symlink or a submodule, since others can then have written the file. The same holds when `.agents` is a Git repository of its own, since a submodule's folder stays behind after a switch to a branch without it. List the local file in `.gitignore` or in `.git/info/exclude`. Two cases go unnoticed:
 

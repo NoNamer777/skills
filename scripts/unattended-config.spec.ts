@@ -748,6 +748,26 @@ describe('the command', () => {
             local(join(home, 'bare'), LOOSER);
 
             expect(printed(run([...WEB, '--checkout', 'tree']))['files']).toEqual([file()]);
+
+            // Git 2.47 then no longer lists the repository as bare.
+            git(join(home, 'tree'), 'sparse-checkout', 'set', 'docs');
+            // With this setting, Git reads no bare repository that it only comes across.
+            writeFileSync(join(home, '.gitconfig'), '[safe]\n\tbareRepository = explicit\n');
+
+            expect(printed(run([...WEB, '--checkout', 'tree']))['files']).toEqual([file()]);
+        });
+
+        it.each(['git', '.git'])('reads the local file of a checkout whose Git folder is elsewhere, as %s', (name) => {
+            const main = join(home, 'main');
+            mkdirSync(join(home, 'store'));
+            git(home, 'init', '--quiet', '--separate-git-dir', join(home, 'store', name), 'main');
+            git(main, 'remote', 'add', 'origin', 'https://github.com/critsource/web.git');
+            const path = local(main, LOOSER);
+            local(join(home, 'store'), { review: { verdicts: ['request-changes'] } });
+
+            for (const folder of ['main', join('main', '.agents')]) {
+                expect(printed(run([...WEB, '--checkout', folder]))['files']).toEqual([file(), path]);
+            }
         });
 
         it('reads the local file of a submodule', () => {
@@ -755,9 +775,12 @@ describe('the command', () => {
             const parent = clone('parent', 'https://github.com/critsource/parent.git');
             git(parent, 'submodule', '--quiet', 'add', join(home, 'sub'), 'sub');
             git(join(parent, 'sub'), 'remote', 'set-url', 'origin', 'https://github.com/critsource/web.git');
+            git(join(parent, 'sub'), 'worktree', 'add', '--quiet', join(home, 'tree'));
             const path = local(join(parent, 'sub'), LOOSER);
 
-            expect(printed(run([...WEB, '--checkout', join('parent', 'sub')]))['files']).toEqual([file(), path]);
+            for (const folder of [join('parent', 'sub'), 'tree']) {
+                expect(printed(run([...WEB, '--checkout', folder]))['files']).toEqual([file(), path]);
+            }
         });
 
         it.each(['.agents/skills-config.local.json', '.AGENTS/Skills-Config.local.json'])(
