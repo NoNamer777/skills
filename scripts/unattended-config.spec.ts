@@ -33,7 +33,7 @@ const ENTRY = {
     trustedAuthors: ['NoNamer777', 'renovate[bot]'],
     review: {
         verdicts: ['approve', 'comment', 'request-changes'],
-        actions: ['resolve-thread', 'rerun-checks', 'create-issue'],
+        actions: ['resolve-thread', 'create-issue'],
     },
 };
 
@@ -159,7 +159,7 @@ describe('problems', () => {
         [
             'an unknown action',
             config({ review: { actions: ['merge'] } }),
-            `${AT}["review"]["actions"][0]: "merge" is not one of resolve-thread, rerun-checks, create-issue`,
+            `${AT}["review"]["actions"][0]: "merge" is not one of resolve-thread, create-issue`,
         ],
     ])('refuses %s', (_, value, problem) => {
         // The end of the message, where a value added to a list would show.
@@ -230,7 +230,7 @@ describe('layered', () => {
             trustedAuthors: ['nonamer777', 'stranger'],
             review: { verdicts: ['comment', 'approve'], actions: ['create-issue'] },
         };
-        const own = { ...user, review: { verdicts: ['comment', 'request-changes'], actions: ['rerun-checks'] } };
+        const own = { ...user, review: { verdicts: ['comment', 'request-changes'], actions: ['resolve-thread'] } };
 
         expect(layered(own, committed)).toEqual({
             ...user,

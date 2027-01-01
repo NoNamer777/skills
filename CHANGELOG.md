@@ -19,6 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The next `review` of that pull request on the same device takes up the draft an unattended one left, its verdict and the comments that still hold. `clean-up` reports the ones left when the pull request has merged, and so does an interactive `review` when it finds the pull request no longer open. An unattended one only names the state file and worktree that are left, and what removes them.
 - `record-lessons` keeps the lessons of an unattended run in the drafts file, marked as not yet approved, and a later run that can ask proposes them to you. One you decline stays there, marked, so that no unattended run proposes it again. In CI, or in a repository without a remote, they are only in the run's report.
 
+### Removed
+
+- `review` no longer offers to rerun checks in CI: the failed jobs of a flaky test, or a check that failed before a repository setting changed. It still names the failure, and the issue that tracks it.
+
 ## [3.4.1] - 2026-12-31
 
 ### Changed

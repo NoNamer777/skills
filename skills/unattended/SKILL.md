@@ -103,7 +103,7 @@ Only the user decides what these files allow: write or change one only when they
             "trustedAuthors": ["octocat"],
             "review": {
                 "verdicts": ["approve", "comment", "request-changes"],
-                "actions": ["resolve-thread", "rerun-checks", "create-issue"]
+                "actions": ["resolve-thread", "create-issue"]
             }
         }
     }
@@ -142,7 +142,7 @@ The run is blocked when no remote of the checkout names the repository, such as 
 | `account`         | The account that posts                                                      | See below             |
 | `trustedAuthors`  | The authors whose code a run may execute. An app's login ends in `[bot]`.   | Trusts nobody         |
 | `review.verdicts` | The verdicts `review` may post: `approve`, `comment`, and `request-changes` | Allows none           |
-| `review.actions`  | What else `review` may do: `resolve-thread`, `rerun-checks`, `create-issue` | Allows none           |
+| `review.actions`  | What else `review` may do: `resolve-thread` and `create-issue`              | Allows none           |
 
 The last column is about the user and the committed file. An entry of the user file without an `account` makes that file invalid. A committed file without one leaves the account to the user, except in CI, where it blocks the run.
 

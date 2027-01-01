@@ -58,7 +58,7 @@
                 "actions": {
                     "description": "What it may do besides posting a verdict.",
                     "type": "array",
-                    "items": { "enum": ["resolve-thread", "rerun-checks", "create-issue"] }
+                    "items": { "enum": ["resolve-thread", "create-issue"] }
                 }
             }
         }
