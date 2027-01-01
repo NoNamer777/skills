@@ -153,7 +153,8 @@ export function layered(user: Settings, committed?: RepositoryConfig, local: Rep
     const both = (own: string[], other: string[] = []) =>
         committed === undefined ? own : own.filter((value) => other.some((item) => same(item, value)));
     return {
-        ...user,
+        // Not ...user, so the type check finds a setting that is missing here and would skip the other files.
+        ...(user.entry === undefined ? {} : { entry: user.entry }),
         account,
         trustedAuthors: local.trustedAuthors ?? both(user.trustedAuthors, committed?.trustedAuthors),
         review: {
