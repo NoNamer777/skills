@@ -35,6 +35,7 @@ Rules that review feedback taught on earlier pull requests, for every change to 
 - When a script parses the JSON that `gh` prints, drop `CLICOLOR_FORCE` and `GH_FORCE_TTY` from its environment, since `gh` otherwise colors the JSON and the script cannot parse it. NoNamer777/skills#372
 - When a skill passes a name from a config to a command, such as a login to `gh auth token --user`, check whether the command compares letter case where the config does not. Take the spelling from the source, such as GitHub, since the command otherwise fails as if the name does not exist. NoNamer777/skills#376
 - When a skill's report names a command as the way on, such as `/review <number>`, walk that command from the state the run leaves, since it can skip the work the report promises, such as a re-review that reads only new commits, without an error. NoNamer777/skills#376
+- When a rule stops a step until something holds, such as a post until a comment is on the pull request, check that the stopped step is not the one that makes it hold, since each later run otherwise stops there too, without an error. NoNamer777/skills#376
 
 ## Security
 
