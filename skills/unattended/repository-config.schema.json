@@ -1,0 +1,19 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Repository skills config",
+    "description": "What the skills may do in an unattended run in this repository. In .agents/skills-config.json, a setting left out allows nothing. In .agents/skills-config.local.json, a setting left out keeps what the other files allow.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {
+            "description": "The schema an editor checks this file against.",
+            "type": "string"
+        },
+        "account": {
+            "description": "The account that posts. In CI, .agents/skills-config.json must name it.",
+            "$ref": "config.schema.json#/definitions/login"
+        },
+        "trustedAuthors": { "$ref": "config.schema.json#/definitions/trustedAuthors" },
+        "review": { "$ref": "config.schema.json#/definitions/review" }
+    }
+}
