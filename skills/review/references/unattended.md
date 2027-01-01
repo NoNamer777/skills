@@ -12,9 +12,11 @@ Resolve `<owner>/<repo>` and `<number>`, then read the config with the current f
 
 `account` is the login that will post. It stands in for a review account that the instructions name.
 
-When the pull request is not open, remove nothing. Say that it is closed or merged, suggest `/clean-up <number>` when it merged, and end with `Status: done`.
+When the pull request is not open, remove nothing, and say whether it merged or closed. When its state file or a worktree that file records is still there, name both, say what removes them, and end with `Status: partial`: `/clean-up <number>` after a merge, and `/review <number>` without the flag for one that closed without a merge. Otherwise, end with `Status: done`.
 
 Last, find out whether the code is trusted, as [Untrusted code](../../unattended/SKILL.md#untrusted-code) in the `unattended` skill describes. When it is not, its rules hold for every command of steps 2 to 8. Report the logins that are not trusted.
+
+Find it out again for each new head, before the checkout moves to it, also when a later step brings it there "as step 2 does". When trusted code becomes untrusted, first stop each sub agent that may run code, and the processes it left. Then add the rules for untrusted code to the brief file as step 4 below says, and send them to each sub agent still running.
 
 ## 2. Get the code
 
@@ -33,13 +35,13 @@ When the checkout cannot be brought to the head, stop, and report the error and 
 
 **Trusted code** may run: the question about a fork or an outside author is answered with a yes. On a preview deployment, only read: a test that needs data, a changed setting, or a sign-in is untested.
 
-**Untrusted code** is read by the reviewers and run by nobody. Launch no checks sub agent and no measurement sub agent, open no preview deployment, and build no scratch clone. Run the Markdown check of **Match** yourself, from outside the checkout. Every other check that CI does not run, and every measurement that needs the code to run, is unassessed. In the brief file, write `nobody` on the Measurements line and `not resolved` on the Toolchain line, and copy the list under "Read untrusted code" from the `unattended` skill below its Rules, with the hook names filled in, since a sub agent reads nothing else. In step 5, the voters follow it too, and settle a claim from the code alone.
+**Untrusted code** is read by the reviewers and run by nobody. Launch no checks sub agent and no measurement sub agent, open no preview deployment, and build no scratch clone. Run the Markdown check of **Match** yourself, from outside the checkout. Every other check that CI does not run, and every measurement that needs the code to run, is unassessed. In the brief file, write `nobody` on the Measurements line and `not resolved` on the Toolchain line, and copy the list that follows "Read untrusted code, and run none of it" in [Untrusted code](../../unattended/SKILL.md#untrusted-code) below its Rules, with the hook names filled in, since a sub agent reads nothing else. In step 5, the voters follow it too, and settle a claim from the code alone.
 
 **CI** is the author's to follow up, and never decides the verdict. Read the checks on `headRefOid` once, and wait for none:
 
 - Leave every check that CI runs to CI, whatever its result there. Run none of them locally, and look into no failure.
 - A failed or pending check in CI, or a workflow that did not run, does not prevent Approve, and becomes no finding. In a re-review, one that held an earlier verdict back no longer counts.
-- The summary names the failed and the pending checks in one sentence, and says that the verdict does not cover CI.
+- The summary names the failed checks, the pending ones, and each workflow that did not run, with the condition that kept it off. It says that the verdict does not cover CI.
 
 What the run checks itself beyond CI, such as a page in a browser, follows the rules of step 4 as usual.
 
@@ -49,7 +51,7 @@ A blocking Question that only the user can answer stays a blocking Question.
 
 ## 6. Present the review
 
-Draft the review as step 6 describes, its head check included, and recommend the verdict. It goes in the report, with no question at its end, and without the list entries about CI: the sentence in the summary replaces them. Draft no posted state, which only a review that posts carries.
+Draft the review as step 6 describes, its head check included, and recommend the verdict. It goes in the report, with no question at its end, and without what the summary already says about CI: leave the checks that failed in CI, the pending ones, and the workflows that did not run out of step 6's list. Keep in it each failure the run met itself, and the checks the repository does not have. Draft no posted state, which only a review that posts carries.
 
 Draft each lesson, and no commit for it. Record it as `record-lessons` describes for an unattended run, unless the state file holds it as declined.
 
@@ -72,7 +74,7 @@ Stop the processes and remove the scratch directories of the run, as [Delegation
 Give these in the run's last message, in the order and with the status line that [The report](../../unattended/SKILL.md#the-report) in the `unattended` skill sets:
 
 - The pull request's URL, the head reviewed, and whether the code was trusted.
-- The verdict with its reason, the summary, and each comment with its anchor and full text. Say that none of it was posted.
+- The verdict with its reason, the summary, and each comment with its anchor and full text. Say that none of it was posted, and that `/review <number>` without the flag takes up this draft and posts it once the user approves.
 - The Suggestions and Nits left out, and the other lists of step 6 that hold something.
 - Each lesson, with the file it was written to, or in full when it was written to none.
 - The paths of the worktree and the state file.
