@@ -19,7 +19,7 @@ Write the state as JSON to a file outside the repository, with every list, an em
 
 - `rounds`: each round's head and base commit, oldest first, this one last. Leave out `base` when the round has none.
 - `points`: each point raised on the pull request, this review's included, with its latest outcome. Leave out each comment of an unposted draft that this review does not post.
-- `leftOut`: each Suggestion and Nit left out of a draft or declined, with the reason and the user's answer, as `accepted` or `declined` alone. Leave out `answer` until they gave one.
+- `leftOut`: each Suggestion and Nit left out of a draft or declined, those in the collapsed block of an unattended run included, with the reason and the user's answer, as `accepted` or `declined` alone. Leave out `answer` until they gave one.
 - `dropped`: each finding dropped by vote, with why.
 - `gaps`: each gap the user accepted as unassessed.
 - `declinedLessons`: each lesson the user declined, as its rule alone.

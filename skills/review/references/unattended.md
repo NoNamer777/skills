@@ -1,6 +1,6 @@
 # Unattended
 
-An unattended run follows the rules of the `unattended` skill, and the steps of the review with the changes below. For now it posts nothing: it reports its draft, and keeps it in the state file for a later run.
+An unattended run follows the rules of the `unattended` skill, and the steps of the review with the changes below. It posts what the config allows. A draft it cannot post stays in the state file for a later run, and goes in the report.
 
 Where a step asks the user, offers something, or waits, and nothing below says otherwise, take no action, and list it in the report as left to the user. A gap nobody accepted stays unassessed, a comment nobody answered stays without an answer, and a source that needs the user, such as one behind a sign-in, is out of reach.
 
@@ -29,7 +29,7 @@ When Git refuses to move the first because an ignored file is in the way, leave 
 
 When the code is untrusted, leave out the toolchain invocation here.
 
-When the checkout cannot be brought to the head, stop, and report the error and what the run left behind, with `Status: partial`. When the run already holds findings, as at step 6's head check, first write them to the state file as step 7 below does, for the last head it reviewed, and put them in the report.
+When the checkout cannot be brought to the head, stop, and report the error and what the run left behind, with `Status: partial`. When the run already holds findings, as at step 6's head check, first write them to the state file as step 7 below does, for the last head it reviewed, and put them in the report. Post none of them.
 
 ## 4. Review
 
@@ -51,19 +51,81 @@ A blocking Question that only the user can answer stays a blocking Question.
 
 ## 6. Present the review
 
-Draft the review as step 6 describes, its head check included, and recommend the verdict. It goes in the report, with no question at its end, and without what the summary already says about CI: leave the checks that failed in CI, the pending ones, and the workflows that did not run out of step 6's list. Keep in it each failure the run met itself, and the checks the repository does not have. Draft no posted state, which only a review that posts carries.
+Draft the review as step 6 describes, its head check included, and recommend the verdict, with no question at its end. Leave what the summary already says about CI out of step 6's list: the checks that failed in CI, the pending ones, and the workflows that did not run. Keep in that list each failure the run met itself, and the checks the repository does not have.
 
 Draft each lesson, and no commit for it. Record it as `record-lessons` describes for an unattended run, unless the state file holds it as declined.
 
+### The verdict to post
+
+`review.verdicts` in the config holds the verdicts the run may post. Two more limits apply, whatever it holds: the run never approves untrusted code, and on a pull request that `account` opened, GitHub takes only a Comment. Take the first of these that fits:
+
+1. **The recommended verdict,** when it may be posted.
+2. **A Comment,** when `review.verdicts` holds `comment`. Its summary opens with the verdict it stands in for, as in "Recommended verdict: Approve. This automated review can only comment here." Give the reason in the report alone.
+3. **Nothing.** The draft stays in the state file, as step 7 below describes.
+
+A round has nothing to post when step 6 of a re-review recommends no new review. The same holds when it would post a Comment in place of another verdict, the latest review of `account` on this head already names that verdict, and the draft holds nothing that review lacks.
+
+When a review that `account` posted earlier still stands with another verdict than the recommended one, such as Request changes, a Comment does not replace it: say so in the report.
+
+### The left-out comments
+
+Nobody can say yes to the Suggestions and Nits left out of the draft, so they post in a collapsed block at the end of the summary. Keep the empty lines, since GitHub otherwise shows the Markdown inside as plain text:
+
+```markdown
+<details>
+<summary>Left out of this review: 2 suggestions, 1 nit</summary>
+
+[`<path>:<line>`](https://<host>/<owner>/<repo>/blob/<headRefOid>/<path>#L<line>)
+
+suggestion: <the comment's full text>
+
+</details>
+```
+
+Give each comment its link and its text, with a plain fenced block in place of a `suggestion` block, which GitHub applies only from an inline comment. Add each one that an earlier round left out, when it still holds on the head, has no answer, and is in no review that `account` posted. Leave these out of the block, and name them in the report:
+
+- One that the state file marks as never to be posted.
+- One on a vulnerability that the change does not cause, since everyone who can read the pull request would learn of it. Mark it in the state file as never to be posted.
+
+A round that has nothing else to post posts no review for the block alone.
+
 ## 7. Post
 
-Post nothing, resolve no thread, and send no reply. Write this round to the state file in place of the post:
+First write this round to the state file, so that a run that stops here loses nothing:
 
 - Its head and base commit, as a round that posted nothing.
-- The draft as the **unposted draft**: the verdict, the summary, and each comment with its anchor, level, and full text. It replaces the one of an earlier round, whose comments are in this draft when they still hold.
+- The draft as the **unposted draft**: the recommended verdict, the summary, and each comment with its anchor, level, and full text. It replaces the one of an earlier round, whose comments are in this draft when they still hold.
 - Each Suggestion and Nit left out of the draft, without an answer.
 
-Record none of these as raised on the pull request, since its author has not seen them. [Unposted draft](re-review.md#unposted-draft) says how the next run takes them up.
+Nobody reads the draft before it posts. So read each text that will post once more, the hidden state included, and take out what is private: a local path, a host, a secret, what the config holds, such as that the author is not trusted, and anything from a source that the pull request's readers may not have, such as a personal lesson or a private tracker. Of code that did not run, the summary says only which checks that left out.
+
+Then post the review as step 7 describes, with `account` as the review account. Each place where that step presents the draft again or waits for the user goes as follows:
+
+- **The head moved:** find out whether the code is trusted, as step 1 above says, and run step 6's head check. Then redraft, pick the verdict to post anew, write the draft to the state file, and start step 7 again.
+- **The draft changed** in another way, such as a comment anchored again or a check with a new result: redraft, pick the verdict to post anew, and go on.
+- **The pull request is no longer open:** post nothing, and take none of the actions below.
+- **The token cannot be read:** post without it only when `gh` already acts as `account`, as with a token in the environment. Check that in the same shell call: `[ "$(gh api user --jq .login)" = "<account>" ] && gh <command>`. Otherwise, post nothing.
+- **The posted state cannot be written:** when the body is too long, shorten it as [Posted state](posted-state.md#write-it) describes, then drop comments from the end of the collapsed block, and name them in the report. On any other error, post the summary without the state, and report the error.
+- **GitHub refuses the review:** when its answer names a comment, move that comment to the summary, and submit once more. Otherwise, or when GitHub refuses again, post nothing more.
+
+Once the review posted, update the state file as step 7 describes. Record each comment that posted as a point raised, the left-out ones without an answer, and the review's URL. Remove the unposted draft.
+
+When nothing posted, the unposted draft stays. Record none of its comments as raised on the pull request, since its author has not seen them. [Unposted draft](re-review.md#unposted-draft) says how the next run takes them up. In a round that has nothing to post, no draft is left: record the round alone.
+
+### Actions
+
+`review.actions` holds what else the run may do. Take these actions whether or not the review posted. Before each one, check that the pull request is still open and its head is the reviewed one, as step 7 says. Skip the actions when the head moved after the post, and say so.
+
+- **`resolve-thread`:** resolve each unresolved thread on this pull request that `account` opened and whose fix holds on the head, with the token of `account`. Only report a thread whose point the author declined, also when the reason holds.
+- **`create-issue`:** file an issue for each observation and follow-up that step 6 offers one for. Use the active `gh` account, without the token of `account`. File it only when all of these hold, and otherwise put its draft in the report:
+  - The work belongs in `<owner>/<repo>`, and the repository tracks its work in GitHub issues.
+  - The search of step 6 ran, and found no issue that tracks it, open or closed. When it found one, report that issue.
+  - It is checked against the code or a primary source, and is not marked unverified.
+  - It describes no vulnerability, and nothing private.
+
+  Record the URL of each issue in the state file, so that no later round files it again.
+
+Every other write that a step offers has no setting, such as a reply, a comment on an issue, a label, or the start of a workflow. Skip it, and report it.
 
 ## 8. Clean up
 
@@ -74,9 +136,11 @@ Stop the processes and remove the scratch directories of the run, as [Delegation
 Give these in the run's last message, in the order and with the status line that [The report](../../unattended/SKILL.md#the-report) in the `unattended` skill sets:
 
 - The pull request's URL, the head reviewed, and whether the code was trusted.
-- The verdict with its reason, the summary, and each comment with its anchor and full text. Say that none of it was posted. When there is a draft, say too that `/review <number>` without the flag, on this device, takes it up and posts it once the user approves. When `CI` is `true`, say instead that the draft is only in this report.
-- The Suggestions and Nits left out, and the other lists of step 6 that hold something.
+- The recommended verdict with its reason, and the one that posted with the review's URL. When they differ, say why: the config, the untrusted code, or the pull request's own author.
+- Each comment: with its anchor and claim when it posted, and with its full text when it did not. When the review did not post, give the summary in full too, and the reason. Say then that `/review <number>` without the flag, on this device, takes up the draft and posts it once the user approves. When `CI` is `true`, say instead that the draft is only in this report.
+- How many left-out comments are in the collapsed block, each one that is not, in full, and the other lists of step 6 that hold something.
+- Each thread the run resolved, each issue it filed, and each action it skipped with the reason.
 - Each lesson, with the file it was written to, or in full when it was written to none.
 - The paths of the worktree and the state file.
 
-A draft nobody has posted is left to the user, so the run ends with `Status: partial`. It ends with `Status: done` only when it skipped nothing and has nothing to post, as in a re-review whose verdict still stands.
+The run ends with `Status: done` when the recommended verdict posted, or there was nothing to post, and it skipped nothing and left nothing to the user. Comments in the collapsed block and lessons in the drafts file do not count as left to the user. Otherwise, it ends with `Status: partial`.
