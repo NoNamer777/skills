@@ -55,6 +55,12 @@ Draft the review as step 6 describes, its head check included, and recommend the
 
 Draft each lesson, and no commit for it. Record it as `record-lessons` describes for an unattended run, unless the state file holds it as declined.
 
+### Findings held back
+
+Hold back each finding on a vulnerability that the change does not cause, since everyone who can read the pull request would learn of it before it is fixed. Keep it out of every text that posts: the comments, the summary, the collapsed block, and the hidden state. Record it in the state file as left out, without an answer, and mark it as never to be posted. Name it in the report.
+
+When the finding is that the change claims something false about such code, post a comment that says the claim is wrong, without naming the vulnerability. When a Blocking one cannot be worded that way, post no review: its verdict would have no reason a reader can see.
+
 ### The verdict to post
 
 `review.verdicts` in the config holds the verdicts the run may post. Two more limits apply, whatever it holds: the run never approves untrusted code, and on a pull request that `account` opened, GitHub takes only a Comment. Take the first of these that fits:
@@ -82,10 +88,7 @@ suggestion: <the comment's full text>
 </details>
 ```
 
-Give each comment its link and its text, with a plain fenced block in place of a `suggestion` block, which GitHub applies only from an inline comment. Add each one that an earlier round left out, when it still holds on the head, has no answer, and is in no review that `account` posted. Leave these out of the block, and name them in the report:
-
-- One that the state file marks as never to be posted.
-- One on a vulnerability that the change does not cause, since everyone who can read the pull request would learn of it. Mark it in the state file as never to be posted.
+Give each comment its link and its text, with a plain fenced block in place of a `suggestion` block, which GitHub applies only from an inline comment. Add each one that an earlier round left out, when it still holds on the head, has no answer, and is in no review that `account` posted. Leave out each one that the state file marks as never to be posted, and name it in the report.
 
 A round that has nothing else to post posts no review for the block alone.
 
@@ -97,16 +100,16 @@ First write this round to the state file, so that a run that stops here loses no
 - The draft as the **unposted draft**: the recommended verdict, the summary, and each comment with its anchor, level, and full text. It replaces the one of an earlier round, whose comments are in this draft when they still hold.
 - Each Suggestion and Nit left out of the draft, without an answer.
 
-Nobody reads the draft before it posts. So read each text that will post once more, the hidden state included, and take out what is private: a local path, a host, a secret, what the config holds, such as that the author is not trusted, and anything from a source that the pull request's readers may not have, such as a personal lesson or a private tracker. Of code that did not run, the summary says only which checks that left out.
-
 Then post the review as step 7 describes, with `account` as the review account. Each place where that step presents the draft again or waits for the user goes as follows:
 
 - **The head moved:** find out whether the code is trusted, as step 1 above says, and run step 6's head check. Then redraft, pick the verdict to post anew, write the draft to the state file, and start step 7 again.
-- **The draft changed** in another way, such as a comment anchored again or a check with a new result: redraft, pick the verdict to post anew, and go on.
+- **The draft changed** in another way, such as a comment anchored again or a check with a new result: redraft, pick the verdict to post anew, write the draft to the state file, and go on.
 - **The pull request is no longer open:** post nothing, and take none of the actions below.
 - **The token cannot be read:** post without it only when `gh` already acts as `account`, as with a token in the environment. Check that in the same shell call: `[ "$(gh api user --jq .login)" = "<account>" ] && gh <command>`. Otherwise, post nothing.
 - **The posted state cannot be written:** when the body is too long, shorten it as [Posted state](posted-state.md#write-it) describes, then drop comments from the end of the collapsed block, and name them in the report. On any other error, post the summary without the state, and report the error.
 - **GitHub refuses the review:** when its answer names a comment, move that comment to the summary, and submit once more. Otherwise, or when GitHub refuses again, post nothing more.
+
+Nobody reads the draft before it posts. So right before each submit, once the hidden state is written, read each text that will post once more, the hidden state's JSON included. Take out each finding held back, and what is private: a local path, a host, a secret, what the config holds, such as that the author is not trusted, and anything from a source that the pull request's readers may not have, such as a personal lesson or a private tracker. Of code that did not run, the summary says only which checks that left out. When you take something out, build the body again, and read it again.
 
 Once the review posted, update the state file as step 7 describes. Record each comment that posted as a point raised, the left-out ones without an answer, and the review's URL. Remove the unposted draft.
 
@@ -142,5 +145,7 @@ Give these in the run's last message, in the order and with the status line that
 - Each thread the run resolved, each issue it filed, and each action it skipped with the reason.
 - Each lesson, with the file it was written to, or in full when it was written to none.
 - The paths of the worktree and the state file.
+
+When `CI` is `true`, others may read this message in the job's log. So describe no vulnerability there that the change does not cause, in a finding, an observation, or an issue's draft: give only how many there are, and say that `/review <number>` on a device can look for them again.
 
 The run ends with `Status: done` when the recommended verdict posted, or there was nothing to post, and it skipped nothing and left nothing to the user. Comments in the collapsed block and lessons in the drafts file do not count as left to the user. Otherwise, it ends with `Status: partial`.
