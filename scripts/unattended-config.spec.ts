@@ -39,10 +39,36 @@ const ENTRY = {
         account: 'NoNamer777',
         actions: ['push', 'resolve-conflict', 'drop-approval', 'edit-pull-request', 'rerun-checks', 'stack'],
     },
+    'clean-up': {
+        account: 'NoNamer777',
+        actions: [
+            'remove',
+            'delete-remote-branch',
+            'resolve-thread',
+            'create-issue',
+            'edit-issue',
+            'close-issue',
+            'edit-pull-request',
+            'post-merge',
+            'stack',
+            'sweep',
+        ],
+    },
 };
 
 /** The settings of a config that allows nothing. */
-const NOTHING = { 'trustedAuthors': [], 'review': { verdicts: [], actions: [] }, 'update-branch': { actions: [] } };
+const NOTHING = {
+    'trustedAuthors': [],
+    'review': { verdicts: [], actions: [] },
+    'update-branch': { actions: [] },
+    'clean-up': { actions: [] },
+};
+
+/** What is left of ENTRY where a file allows nothing: the accounts of the two skills that have one. */
+const ACCOUNTS = {
+    'update-branch': { account: 'NoNamer777', actions: [] },
+    'clean-up': { account: 'NoNamer777', actions: [] },
+};
 
 /** A config with one entry, which holds the given changes. */
 const config = (changes: object = {}, key = 'critsource/*') => ({ repositories: { [key]: { ...ENTRY, ...changes } } });
@@ -194,6 +220,27 @@ describe('problems', () => {
             config({ 'update-branch': { actions: ['create-issue'] } }),
             `${AT}["update-branch"]["actions"][0]: "create-issue" is not one of push, resolve-conflict, drop-approval, edit-pull-request, rerun-checks, stack`,
         ],
+        [
+            'an unknown clean-up setting',
+            config({ 'clean-up': { verdicts: [] } }),
+            `${AT}["clean-up"]["verdicts"]: unknown field`,
+        ],
+        [
+            'a clean-up account that is a wildcard',
+            config({ 'clean-up': { account: '*' } }),
+            'That of a GitHub App ends in [bot].',
+        ],
+        ['a clean-up that is a list', config({ 'clean-up': [] }), `${AT}["clean-up"]: not an object`],
+        [
+            'clean-up actions that are no list',
+            config({ 'clean-up': { actions: 'remove' } }),
+            `${AT}["clean-up"]["actions"]: not an array`,
+        ],
+        [
+            'an action of update-branch for clean-up',
+            config({ 'clean-up': { actions: ['push'] } }),
+            `${AT}["clean-up"]["actions"][0]: "push" is not one of remove, delete-remote-branch, resolve-thread, create-issue, edit-issue, close-issue, edit-pull-request, post-merge, stack, sweep`,
+        ],
     ])('refuses %s', (_, value, problem) => {
         // The end of the message, where a value added to a list would show.
         expect(problems(value).map((found) => found.slice(-problem.length))).toEqual([problem]);
@@ -241,6 +288,7 @@ describe('problems of the repository config', () => {
         ['an account that is no text', { account: 1 }, 'the config["account"]: not a string'],
         ['an unknown verdict', { review: { verdicts: ['x'] } }, '"x" is not one of approve, comment, request-changes'],
         ['an unknown update-branch action', { 'update-branch': { actions: ['x'] } }, '"x" is not one of push, '],
+        ['an unknown clean-up action', { 'clean-up': { actions: ['x'] } }, '"x" is not one of remove, '],
     ])('refuses %s', (_, value, problem) => {
         expect(problems(value, REPOSITORY_SCHEMA)).toEqual([expect.stringContaining(problem) as string]);
     });
@@ -264,11 +312,13 @@ describe('layered', () => {
             'trustedAuthors': ['nonamer777', 'stranger'],
             'review': { verdicts: ['comment', 'approve'], actions: ['create-issue'] },
             'update-branch': { actions: ['stack', 'push'] },
+            'clean-up': { actions: ['sweep', 'remove'] },
         };
         const own = {
             ...user,
             'review': { verdicts: ['comment', 'request-changes'], actions: ['resolve-thread'] },
             'update-branch': { account: 'NoNamer777', actions: ['push', 'edit-pull-request'] },
+            'clean-up': { account: 'NoNamer777', actions: ['remove', 'stack'] },
         };
 
         expect(layered(own, committed)).toEqual({
@@ -276,17 +326,18 @@ describe('layered', () => {
             'trustedAuthors': ['NoNamer777'],
             'review': { verdicts: ['comment'], actions: [] },
             'update-branch': { account: 'NoNamer777', actions: ['push'] },
+            'clean-up': { account: 'NoNamer777', actions: ['remove'] },
         });
     });
 
     it.each([
         ['an empty file', {}],
-        ['an empty object per skill', { 'review': {}, 'update-branch': {} }],
+        ['an empty object per skill', { 'review': {}, 'update-branch': {}, 'clean-up': {} }],
     ])('allows nothing that the committed file leaves out, %s', (_, committed) => {
         expect(layered(user, committed)).toEqual({
             ...user,
             ...NOTHING,
-            'update-branch': { account: 'NoNamer777', actions: [] },
+            ...ACCOUNTS,
         });
     });
 
@@ -305,9 +356,15 @@ describe('layered', () => {
             { 'update-branch': { actions: ['push'] } },
             { 'update-branch': { actions: ['push'] } },
         ],
+        ['clean-up account', { 'clean-up': { account: 'x' } }, { 'clean-up': { account: 'x', actions: [] } }],
+        ['clean-up actions', { 'clean-up': { actions: ['remove'] } }, { 'clean-up': { actions: ['remove'] } }],
     ])('takes from the local file only its own setting: %s', (_, local, changes) => {
         const nothing = { ...user, ...NOTHING };
-        const own = { ...user, 'update-branch': { actions: ENTRY['update-branch'].actions } };
+        const own = {
+            ...user,
+            'update-branch': { actions: ENTRY['update-branch'].actions },
+            'clean-up': { actions: ENTRY['clean-up'].actions },
+        };
 
         expect(layered(own, {}, local)).toEqual({ ...nothing, ...changes });
         expect(layered(nothing, undefined, local)).toEqual({ ...nothing, ...changes });
@@ -322,6 +379,7 @@ describe('layered', () => {
             { 'update-branch': { actions: [] } },
             { 'update-branch': { account: 'NoNamer777', actions: [] } },
         ],
+        ['clean-up actions', { 'clean-up': { actions: [] } }, { 'clean-up': { account: 'NoNamer777', actions: [] } }],
     ])('allows nothing where the local file holds an empty list: %s', (_, local, changes) => {
         expect(layered(user, ENTRY, local)).toEqual({ ...user, ...changes });
     });
@@ -342,34 +400,37 @@ describe('layered', () => {
     });
 });
 
-describe('the update-branch account in layered', () => {
+describe.each([
+    ['update-branch', 'push'],
+    ['clean-up', 'remove'],
+] as const)('the %s account in layered', (skill, action) => {
     const user = { entry: 'critsource/*', ...ENTRY };
-    const without = { ...user, 'update-branch': { actions: ['push'] } };
-    const committed = (account: string) => ({ ...ENTRY, 'update-branch': { account, actions: ['push'] } });
+    const without = { ...user, [skill]: { actions: [action] } };
+    const committed = (account: string) => ({ ...ENTRY, [skill]: { account, actions: [action] } });
 
     it('takes none when no file names one, and never the account that posts', () => {
-        expect(layered(without, { ...ENTRY, 'update-branch': { actions: ['push'] } })['update-branch']).toStrictEqual({
-            actions: ['push'],
+        expect(layered(without, { ...ENTRY, [skill]: { actions: [action] } })[skill]).toStrictEqual({
+            actions: [action],
         });
     });
 
     it('refuses one in the committed file that the user does not name', () => {
         expect(() => layered(user, committed('app[bot]'))).toThrow(
-            "names the update-branch account app[bot], and the user's config NoNamer777. .agents/skills-config.local.json",
+            `names the ${skill} account app[bot], and the user's config NoNamer777. .agents/skills-config.local.json`,
         );
         expect(() => layered(without, committed('app[bot]'))).toThrow("app[bot], and the user's config none.");
-        expect(() => layered(user, committed('app[bot]'), { 'update-branch': { actions: [] } })).toThrow('app[bot]');
+        expect(() => layered(user, committed('app[bot]'), { [skill]: { actions: [] } })).toThrow('app[bot]');
     });
 
     it('takes the same one in another letter case', () => {
-        expect(layered(user, committed('nonamer777'))['update-branch'].account).toBe('NoNamer777');
+        expect(layered(user, committed('nonamer777'))[skill].account).toBe('NoNamer777');
     });
 
     it('lets the local file settle it', () => {
-        const local = { 'update-branch': { account: 'third' } };
+        const local = { [skill]: { account: 'third' } };
 
-        expect(layered(user, committed('app[bot]'), local)['update-branch'].account).toBe('third');
-        expect(layered(without, committed('app[bot]'), local)['update-branch'].account).toBe('third');
+        expect(layered(user, committed('app[bot]'), local)[skill].account).toBe('third');
+        expect(layered(without, committed('app[bot]'), local)[skill].account).toBe('third');
     });
 });
 
@@ -378,9 +439,12 @@ describe('alone', () => {
         expect(alone({ $schema: 'x', ...ENTRY } as RepositoryConfig)).toEqual(ENTRY);
     });
 
-    it.each([{}, { 'review': {}, 'update-branch': {} }])('allows nothing that is left out of %j', (changes) => {
-        expect(alone({ account: 'a', ...changes })).toEqual({ account: 'a', ...NOTHING });
-    });
+    it.each([{}, { 'review': {}, 'update-branch': {}, 'clean-up': {} }])(
+        'allows nothing that is left out of %j',
+        (changes) => {
+            expect(alone({ account: 'a', ...changes })).toEqual({ account: 'a', ...NOTHING });
+        },
+    );
 
     it('refuses a file without an account', () => {
         expect(() => alone({ trustedAuthors: ['a'] })).toThrow('account is missing, which CI needs');
@@ -436,7 +500,7 @@ describe('settings', () => {
 
     it.each([
         ['only an account', {}],
-        ['an empty object per skill', { 'review': {}, 'update-branch': {} }],
+        ['an empty object per skill', { 'review': {}, 'update-branch': {}, 'clean-up': {} }],
     ])('trusts nobody and allows nothing for an entry with %s', (_, changes) => {
         expect(apply({ 'o/r': { account: 'a', ...changes } }, 'o/r')).toEqual({
             entry: 'o/r',
@@ -732,12 +796,12 @@ describe('the command', () => {
         commit({ trustedAuthors: ['NoNamer777'], review: { verdicts: ['comment'] } });
 
         expect(printed(run(WEB))).toEqual({
-            'entry': 'critsource/*',
-            'account': 'critsource-bot',
-            'trustedAuthors': ['NoNamer777'],
-            'review': { verdicts: ['comment'], actions: [] },
-            'update-branch': { account: 'NoNamer777', actions: [] },
-            'files': [file(), COMMITTED],
+            entry: 'critsource/*',
+            account: 'critsource-bot',
+            trustedAuthors: ['NoNamer777'],
+            review: { verdicts: ['comment'], actions: [] },
+            ...ACCOUNTS,
+            files: [file(), COMMITTED],
         });
     });
 
@@ -816,12 +880,12 @@ describe('the command', () => {
 
             for (const folder of ['main', 'tree', join('tree', '.agents'), join(home, 'tree')]) {
                 expect(printed(run([...WEB, '--checkout', folder]))).toEqual({
-                    'entry': 'critsource/*',
-                    'account': 'critsource-bot',
-                    'trustedAuthors': [],
-                    'review': { verdicts: ['approve'], actions: [] },
-                    'update-branch': { account: 'NoNamer777', actions: [] },
-                    'files': [file(), COMMITTED, path],
+                    entry: 'critsource/*',
+                    account: 'critsource-bot',
+                    trustedAuthors: [],
+                    review: { verdicts: ['approve'], actions: [] },
+                    ...ACCOUNTS,
+                    files: [file(), COMMITTED, path],
                 });
             }
         });
