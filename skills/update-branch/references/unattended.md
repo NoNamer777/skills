@@ -27,10 +27,10 @@ When the config names a pushing account, take its spelling from `gh api --hostna
 token="$(gh auth token --hostname <host> --user <account>)" && [ -n "$token" ] && GH_TOKEN="$token" GH_ENTERPRISE_TOKEN="$token" gh <command>
 ```
 
-Push over HTTPS with that token, also when the remote uses SSH, since an SSH key decides the account by itself. Git uses an `extraheader` from its config, such as the one `actions/checkout` leaves, or a `~/.netrc` entry before it asks a credential helper, so the command turns both off. The helper reads the token itself, for this host alone, so that no Git hook can read it:
+Push over HTTPS with that token, also when the remote uses SSH, since an SSH key decides the account by itself. Git uses an `extraheader` from its config, such as the one `actions/checkout` leaves, or a `~/.netrc` entry before it asks a credential helper, so the command turns both off. The helper reads the token itself, for this host alone. That keeps it out of a Git hook's environment, though a hook can still ask Git for it. The two variables in front keep Git from asking an askpass program or the terminal for another login when the helper gives none:
 
 ```bash
-<toolchain invocation> git -c credential.helper= -c 'credential.https://<host>.helper=!f() { token="$(gh auth token --hostname <host> --user <account>)" && [ -n "$token" ] && GH_TOKEN="$token" GH_ENTERPRISE_TOKEN="$token" gh auth git-credential "$@"; }; f' -c http.proactiveAuth=basic -c "http.https://<host>/<head owner>/<head repository>.git.extraheader=" push https://<host>/<head owner>/<head repository>.git HEAD:refs/heads/<headRefName>
+GIT_ASKPASS= GIT_TERMINAL_PROMPT=0 <toolchain invocation> git -c credential.helper= -c 'credential.https://<host>.helper=!f() { token="$(gh auth token --hostname <host> --user <account>)" && [ -n "$token" ] && GH_TOKEN="$token" GH_ENTERPRISE_TOKEN="$token" gh auth git-credential "$@"; }; f' -c http.proactiveAuth=basic -c "http.https://<host>/<head owner>/<head repository>.git.extraheader=" push https://<host>/<head owner>/<head repository>.git HEAD:refs/heads/<headRefName>
 ```
 
 Keep both checks in each command: with an empty token, `gh` acts as the active account. Never print the token or write it to a file, and leave `gh auth switch` alone.
