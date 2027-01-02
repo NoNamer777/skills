@@ -76,15 +76,15 @@ On exit code 0, it prints the settings that apply: the key of the user's `entry`
 
 Three files apply in turn:
 
-| File      | Where                                                   | Effect                                                                                                           |
-|:----------|:--------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------|
-| User      | `~/.agents/skills-config.json`                          | Its entry for the repository sets what is allowed. Without one, the run is blocked.                              |
-| Committed | `.agents/skills-config.json` on the default branch      | Only what both files hold stays allowed. A setting left out allows nothing. Without the file, nothing changes.   |
-| Local     | `.agents/skills-config.local.json` in the main checkout | Replaces each setting it holds, and keeps the others. `review.verdicts` and `review.actions` are settings apart. |
+| File      | Where                                                   | Effect                                                                                                         |
+|:----------|:--------------------------------------------------------|:---------------------------------------------------------------------------------------------------------------|
+| User      | `~/.agents/skills-config.json`                          | Its entry for the repository sets what is allowed. Without one, the run is blocked.                            |
+| Committed | `.agents/skills-config.json` on the default branch      | Only what both files hold stays allowed. A setting left out allows nothing. Without the file, nothing changes. |
+| Local     | `.agents/skills-config.local.json` in the main checkout | Replaces each setting it holds, and keeps the others. Each row under [Settings](#settings) is a setting apart. |
 
 When `CI` is `true` in the environment, the committed file applies alone and as it is, and it must name the `account`. Without that file, the run is blocked. It is also blocked when the user file exists, since `CI` can be set on the user's own device too, where the repository would then decide whose code runs.
 
-A committed file that names another `account` than the user file blocks the run, unless the local file names the one to use.
+A committed file that names another `account` than the user file blocks the run, unless the local file names the one to use. The same holds for `update-branch.account`, also when the user file names none there.
 
 A file that cannot be read, such as a symlink to a missing target, or that is not valid, blocks the run. So does a repository that `gh` finds only under another name, such as after a rename: pass the new name, which `gh repo view <old name> --json url --jq .url` prints as part of the URL.
 
@@ -104,6 +104,10 @@ Only the user decides what these files allow: write or change one only when they
             "review": {
                 "verdicts": ["approve", "comment", "request-changes"],
                 "actions": ["resolve-thread", "create-issue"]
+            },
+            "update-branch": {
+                "account": "octocat",
+                "actions": ["push", "edit-pull-request"]
             }
         }
     }
@@ -137,19 +141,23 @@ The run is blocked when no remote of the checkout names the repository, such as 
 
 ### Settings
 
-| Setting           | What it holds                                                               | When left out         |
-|:------------------|:----------------------------------------------------------------------------|:----------------------|
-| `account`         | The account that posts                                                      | See below             |
-| `trustedAuthors`  | The authors whose code a run may execute. An app's login ends in `[bot]`.   | Trusts nobody         |
-| `review.verdicts` | The verdicts `review` may post: `approve`, `comment`, and `request-changes` | Allows none           |
-| `review.actions`  | What else `review` may do: `resolve-thread` and `create-issue`              | Allows none           |
+| Setting                 | What it holds                                                               | When left out           |
+|:------------------------|:----------------------------------------------------------------------------|:------------------------|
+| `account`               | The account that posts reviews                                              | See below               |
+| `trustedAuthors`        | The authors whose code a run may execute. An app's login ends in `[bot]`.   | Trusts nobody           |
+| `review.verdicts`       | The verdicts `review` may post: `approve`, `comment`, and `request-changes` | Allows none             |
+| `review.actions`        | What else `review` may do: `resolve-thread` and `create-issue`              | Allows none             |
+| `update-branch.account` | The account that pushes and edits the pull request for `update-branch`      | The active `gh` account |
+| `update-branch.actions` | What `update-branch` may do, as listed below                                | Blocks `update-branch`  |
+
+`update-branch.actions` takes `push`, `resolve-conflict`, `drop-approval`, `edit-pull-request`, `rerun-checks`, and `stack`. [The actions](../update-branch/references/unattended.md#the-actions) says what each one allows. Without `push`, every unattended `update-branch` is blocked.
 
 The last column is about the user and the committed file. An entry of the user file without an `account` makes that file invalid. A committed file without one leaves the account to the user, except in CI, where it blocks the run.
 
-Two limits hold whatever the config allows: `review` never approves untrusted code, and it files an issue from the active `gh` account rather than from `account`.
+Three limits hold whatever the config allows: `review` never approves untrusted code, it files an issue from the active `gh` account rather than from `account`, and `update-branch` never merges into or pushes untrusted code.
 
 [`config.schema.json`](config.schema.json) holds the exact rules of the user file, and [`repository-config.schema.json`](repository-config.schema.json) those of the other two. An unknown field or value anywhere in a file blocks every run that reads it, so a typo never passes for a setting that was left out.
 
 ## Checking the config directly
 
-When the user calls this skill, take the repository from the argument, or else the current one: its host and name from the URL that `gh repo view --json url --jq .url` prints. When that command fails, report its error and ask for the repository. Run the script, with `--checkout` and the current folder when the repository is the current one. For another repository, ask whether the device has a checkout of it, and leave the option out when it has none. Then report which files and which entry apply, and what they allow, or why a run there is blocked. Only `review` takes `--unattended`. When `review.verdicts` is empty, say that it reports its draft and posts no review.
+When the user calls this skill, take the repository from the argument, or else the current one: its host and name from the URL that `gh repo view --json url --jq .url` prints. When that command fails, report its error and ask for the repository. Run the script, with `--checkout` and the current folder when the repository is the current one. For another repository, ask whether the device has a checkout of it, and leave the option out when it has none. Then report which files and which entry apply, and what they allow, or why a run there is blocked. Only `review` and `update-branch` take `--unattended`. When `review.verdicts` is empty, say that `review` reports its draft and posts no review. When `update-branch.actions` lacks `push`, say that `update-branch` is blocked.

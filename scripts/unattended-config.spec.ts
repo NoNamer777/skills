@@ -29,13 +29,20 @@ import { ghEnv, ghLog, installGh } from './gh-stub.ts';
 const SKILL = join(import.meta.dirname, '../skills/unattended');
 
 const ENTRY = {
-    account: 'critsource-bot',
-    trustedAuthors: ['NoNamer777', 'renovate[bot]'],
-    review: {
+    'account': 'critsource-bot',
+    'trustedAuthors': ['NoNamer777', 'renovate[bot]'],
+    'review': {
         verdicts: ['approve', 'comment', 'request-changes'],
         actions: ['resolve-thread', 'create-issue'],
     },
+    'update-branch': {
+        account: 'NoNamer777',
+        actions: ['push', 'resolve-conflict', 'drop-approval', 'edit-pull-request', 'rerun-checks', 'stack'],
+    },
 };
+
+/** The settings of a config that allows nothing. */
+const NOTHING = { 'trustedAuthors': [], 'review': { verdicts: [], actions: [] }, 'update-branch': { actions: [] } };
 
 /** A config with one entry, which holds the given changes. */
 const config = (changes: object = {}, key = 'critsource/*') => ({ repositories: { [key]: { ...ENTRY, ...changes } } });
@@ -161,6 +168,21 @@ describe('problems', () => {
             config({ review: { actions: ['merge'] } }),
             `${AT}["review"]["actions"][0]: "merge" is not one of resolve-thread, create-issue`,
         ],
+        [
+            'an unknown update-branch setting',
+            config({ 'update-branch': { verdicts: [] } }),
+            `${AT}["update-branch"]["verdicts"]: unknown field`,
+        ],
+        [
+            'an update-branch account that is no login',
+            config({ 'update-branch': { account: 1 } }),
+            `${AT}["update-branch"]["account"]: not a string`,
+        ],
+        [
+            'an action of review for update-branch',
+            config({ 'update-branch': { actions: ['create-issue'] } }),
+            `${AT}["update-branch"]["actions"][0]: "create-issue" is not one of push, resolve-conflict, drop-approval, edit-pull-request, rerun-checks, stack`,
+        ],
     ])('refuses %s', (_, value, problem) => {
         // The end of the message, where a value added to a list would show.
         expect(problems(value).map((found) => found.slice(-problem.length))).toEqual([problem]);
@@ -207,6 +229,7 @@ describe('problems of the repository config', () => {
         ['a schema that is no text', { $schema: 1 }, 'the config["$schema"]: not a string'],
         ['an account that is no text', { account: 1 }, 'the config["account"]: not a string'],
         ['an unknown verdict', { review: { verdicts: ['x'] } }, '"x" is not one of approve, comment, request-changes'],
+        ['an unknown update-branch action', { 'update-branch': { actions: ['x'] } }, '"x" is not one of push, '],
     ])('refuses %s', (_, value, problem) => {
         expect(problems(value, REPOSITORY_SCHEMA)).toEqual([expect.stringContaining(problem) as string]);
     });
@@ -227,26 +250,32 @@ describe('layered', () => {
 
     it('keeps only what the committed file holds too', () => {
         const committed = {
-            trustedAuthors: ['nonamer777', 'stranger'],
-            review: { verdicts: ['comment', 'approve'], actions: ['create-issue'] },
+            'trustedAuthors': ['nonamer777', 'stranger'],
+            'review': { verdicts: ['comment', 'approve'], actions: ['create-issue'] },
+            'update-branch': { actions: ['stack', 'push'] },
         };
-        const own = { ...user, review: { verdicts: ['comment', 'request-changes'], actions: ['resolve-thread'] } };
+        const own = {
+            ...user,
+            'review': { verdicts: ['comment', 'request-changes'], actions: ['resolve-thread'] },
+            'update-branch': { account: 'NoNamer777', actions: ['push', 'edit-pull-request'] },
+        };
 
         expect(layered(own, committed)).toEqual({
             ...user,
-            trustedAuthors: ['NoNamer777'],
-            review: { verdicts: ['comment'], actions: [] },
+            'trustedAuthors': ['NoNamer777'],
+            'review': { verdicts: ['comment'], actions: [] },
+            'update-branch': { account: 'NoNamer777', actions: ['push'] },
         });
     });
 
     it.each([
         ['an empty file', {}],
-        ['an empty review', { review: {} }],
+        ['an empty object per skill', { 'review': {}, 'update-branch': {} }],
     ])('allows nothing that the committed file leaves out, %s', (_, committed) => {
         expect(layered(user, committed)).toEqual({
             ...user,
-            trustedAuthors: [],
-            review: { verdicts: [], actions: [] },
+            ...NOTHING,
+            'update-branch': { account: 'NoNamer777', actions: [] },
         });
     });
 
@@ -255,10 +284,21 @@ describe('layered', () => {
         ['trusted authors', { trustedAuthors: ['x'] }, { trustedAuthors: ['x'] }],
         ['verdicts', { review: { verdicts: ['approve'] } }, { review: { verdicts: ['approve'], actions: [] } }],
         ['actions', { review: { actions: ['create-issue'] } }, { review: { verdicts: [], actions: ['create-issue'] } }],
+        [
+            'update-branch account',
+            { 'update-branch': { account: 'x' } },
+            { 'update-branch': { account: 'x', actions: [] } },
+        ],
+        [
+            'update-branch actions',
+            { 'update-branch': { actions: ['push'] } },
+            { 'update-branch': { actions: ['push'] } },
+        ],
     ])('takes from the local file only its own setting: %s', (_, local, changes) => {
-        const nothing = { ...user, trustedAuthors: [], review: { verdicts: [], actions: [] } };
+        const nothing = { ...user, ...NOTHING };
+        const own = { ...user, 'update-branch': { actions: ENTRY['update-branch'].actions } };
 
-        expect(layered(user, {}, local)).toEqual({ ...nothing, ...changes });
+        expect(layered(own, {}, local)).toEqual({ ...nothing, ...changes });
         expect(layered(nothing, undefined, local)).toEqual({ ...nothing, ...changes });
     });
 
@@ -266,6 +306,11 @@ describe('layered', () => {
         ['trusted authors', { trustedAuthors: [] }, { trustedAuthors: [] }],
         ['verdicts', { review: { verdicts: [] } }, { review: { ...ENTRY.review, verdicts: [] } }],
         ['actions', { review: { actions: [] } }, { review: { ...ENTRY.review, actions: [] } }],
+        [
+            'update-branch actions',
+            { 'update-branch': { actions: [] } },
+            { 'update-branch': { account: 'NoNamer777', actions: [] } },
+        ],
     ])('allows nothing where the local file holds an empty list: %s', (_, local, changes) => {
         expect(layered(user, ENTRY, local)).toEqual({ ...user, ...changes });
     });
@@ -286,17 +331,43 @@ describe('layered', () => {
     });
 });
 
+describe('the update-branch account in layered', () => {
+    const user = { entry: 'critsource/*', ...ENTRY };
+    const without = { ...user, 'update-branch': { actions: ['push'] } };
+    const committed = (account: string) => ({ ...ENTRY, 'update-branch': { account, actions: ['push'] } });
+
+    it('takes none when no file names one, and never the account that posts', () => {
+        expect(layered(without, { ...ENTRY, 'update-branch': { actions: ['push'] } })['update-branch']).toStrictEqual({
+            actions: ['push'],
+        });
+    });
+
+    it('refuses one in the committed file that the user does not name', () => {
+        expect(() => layered(user, committed('app[bot]'))).toThrow(
+            "names the update-branch account app[bot], and the user's config NoNamer777. .agents/skills-config.local.json",
+        );
+        expect(() => layered(without, committed('app[bot]'))).toThrow("app[bot], and the user's config none.");
+    });
+
+    it('takes the same one in another letter case', () => {
+        expect(layered(user, committed('nonamer777'))['update-branch'].account).toBe('NoNamer777');
+    });
+
+    it('lets the local file settle it', () => {
+        const local = { 'update-branch': { account: 'third' } };
+
+        expect(layered(user, committed('app[bot]'), local)['update-branch'].account).toBe('third');
+        expect(layered(without, committed('app[bot]'), local)['update-branch'].account).toBe('third');
+    });
+});
+
 describe('alone', () => {
     it('returns every setting, and no other field', () => {
         expect(alone({ $schema: 'x', ...ENTRY } as RepositoryConfig)).toEqual(ENTRY);
     });
 
-    it.each([{}, { review: {} }])('allows nothing that is left out of %j', (changes) => {
-        expect(alone({ account: 'a', ...changes })).toEqual({
-            account: 'a',
-            trustedAuthors: [],
-            review: { verdicts: [], actions: [] },
-        });
+    it.each([{}, { 'review': {}, 'update-branch': {} }])('allows nothing that is left out of %j', (changes) => {
+        expect(alone({ account: 'a', ...changes })).toEqual({ account: 'a', ...NOTHING });
     });
 
     it('refuses a file without an account', () => {
@@ -353,13 +424,12 @@ describe('settings', () => {
 
     it.each([
         ['only an account', {}],
-        ['an empty review', { review: {} }],
+        ['an empty object per skill', { 'review': {}, 'update-branch': {} }],
     ])('trusts nobody and allows nothing for an entry with %s', (_, changes) => {
         expect(apply({ 'o/r': { account: 'a', ...changes } }, 'o/r')).toEqual({
             entry: 'o/r',
             account: 'a',
-            trustedAuthors: [],
-            review: { verdicts: [], actions: [] },
+            ...NOTHING,
         });
     });
 
@@ -650,11 +720,12 @@ describe('the command', () => {
         commit({ trustedAuthors: ['NoNamer777'], review: { verdicts: ['comment'] } });
 
         expect(printed(run(WEB))).toEqual({
-            entry: 'critsource/*',
-            account: 'critsource-bot',
-            trustedAuthors: ['NoNamer777'],
-            review: { verdicts: ['comment'], actions: [] },
-            files: [file(), COMMITTED],
+            'entry': 'critsource/*',
+            'account': 'critsource-bot',
+            'trustedAuthors': ['NoNamer777'],
+            'review': { verdicts: ['comment'], actions: [] },
+            'update-branch': { account: 'NoNamer777', actions: [] },
+            'files': [file(), COMMITTED],
         });
     });
 
@@ -733,11 +804,12 @@ describe('the command', () => {
 
             for (const folder of ['main', 'tree', join('tree', '.agents'), join(home, 'tree')]) {
                 expect(printed(run([...WEB, '--checkout', folder]))).toEqual({
-                    entry: 'critsource/*',
-                    account: 'critsource-bot',
-                    trustedAuthors: [],
-                    review: { verdicts: ['approve'], actions: [] },
-                    files: [file(), COMMITTED, path],
+                    'entry': 'critsource/*',
+                    'account': 'critsource-bot',
+                    'trustedAuthors': [],
+                    'review': { verdicts: ['approve'], actions: [] },
+                    'update-branch': { account: 'NoNamer777', actions: [] },
+                    'files': [file(), COMMITTED, path],
                 });
             }
         });
