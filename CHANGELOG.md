@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.5.0] - 2027-01-02
+
 ### Added
 
 - `unattended`, a skill that holds the config for runs that ask you nothing, and the rules such a run follows. Your own config, `~/.agents/skills-config.json`, says per repository, or for all repositories of an owner, which account posts, whose code a run may execute, and which verdicts and actions `review` may take. What an entry leaves out is not allowed. A repository's own entry replaces its owner's as a whole. A key without a host means `github.com`, and so does one on a subdomain of it, such as `www.github.com`. Two keys that spell the same repositories differently, or a key repeated in the same object, block every run. Call the skill to check which entry applies to a repository, or why a run there is blocked: no entry covers it, the file is missing, unreadable, or invalid, or your home folder is not an absolute path. A JSON schema lets your editor check the file as you write it. This needs Node.js 22.18 or later.
@@ -25,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - An unattended `review` does not wait for CI, and a failed or pending check in CI does not hold its verdict back. It runs none of CI's checks itself and looks into no failure there. The summary names those checks, and the workflows that did not run. An interactive `review` still holds Approve back for a failed or pending check.
 - The next `review` of that pull request on the same device takes up the draft an unattended one left, its verdict and the comments that still hold. `clean-up` reports the ones left when the pull request has merged, and so does an interactive `review` when it finds the pull request no longer open. An unattended one only names the state file and worktree that are left, and what removes them.
 - `record-lessons` keeps the lessons of an unattended run in the drafts file, marked as not yet approved, and a later run that can ask proposes them to you. One you decline stays there, marked, so that no unattended run proposes it again. In CI, or in a repository without a remote, they are only in the run's report.
+- The README gives the command that starts an unattended `review` from a script, what to set up first, and the background limit and permission mode to start it with.
 
 ### Changed
 
@@ -955,7 +958,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.4.1...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.5.0...HEAD
+[3.5.0]: https://github.com/NoNamer777/skills/releases/tag/v3.5.0
 [3.4.1]: https://github.com/NoNamer777/skills/releases/tag/v3.4.1
 [3.4.0]: https://github.com/NoNamer777/skills/releases/tag/v3.4.0
 [3.3.0]: https://github.com/NoNamer777/skills/releases/tag/v3.3.0
