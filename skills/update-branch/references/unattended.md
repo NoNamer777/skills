@@ -43,7 +43,7 @@ When the pull request is not open, say whether it merged or closed, and end with
 
 - Step 1 stops for another reason, such as a fork nobody can push to. Use the pushing account in its check of the fork's owner.
 - The settings hold no `push`, or no `update-branch` at all, as from an `unattended` skill older than this one.
-- The config names a pushing account, and its token cannot be read or is empty. An active `gh` that already acts as that account, as with a token in the environment, will do: check `[ "$(gh api user --jq .login)" = "<account>" ]`, and leave the token out of the commands. The helper in the push is then `!gh auth git-credential`, with the rest of that command as it is.
+- The config names a pushing account, and its token cannot be read or is empty. An active `gh` that already acts as that account, as with a token in the environment, will do: check `[ "$(gh api graphql -f query='{viewer{login}}' --jq .data.viewer.login)" = "<account>" ]`, which also works for a GitHub App, and leave the token out of the commands. The helper in the push is then `!gh auth git-credential`, with the rest of that command as it is.
 - The config names a pushing account, and `git --version` is older than 2.46, which ignores `http.proactiveAuth`, so a `~/.netrc` entry could decide the account.
 - The config names a pushing account, and Git rewrites the push URL: a value that `git config --get-regexp '^url\..*\.(push)?insteadof$'` prints is the start of it. The push could then go over SSH, as another account.
 
