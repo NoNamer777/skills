@@ -179,6 +179,17 @@ describe('problems', () => {
             `${AT}["update-branch"]["account"]: not a string`,
         ],
         [
+            'an update-branch account that is a wildcard',
+            config({ 'update-branch': { account: '*' } }),
+            'That of a GitHub App ends in [bot].',
+        ],
+        ['an update-branch that is a list', config({ 'update-branch': [] }), `${AT}["update-branch"]: not an object`],
+        [
+            'update-branch actions that are no list',
+            config({ 'update-branch': { actions: 'push' } }),
+            `${AT}["update-branch"]["actions"]: not an array`,
+        ],
+        [
             'an action of review for update-branch',
             config({ 'update-branch': { actions: ['create-issue'] } }),
             `${AT}["update-branch"]["actions"][0]: "create-issue" is not one of push, resolve-conflict, drop-approval, edit-pull-request, rerun-checks, stack`,
@@ -347,6 +358,7 @@ describe('the update-branch account in layered', () => {
             "names the update-branch account app[bot], and the user's config NoNamer777. .agents/skills-config.local.json",
         );
         expect(() => layered(without, committed('app[bot]'))).toThrow("app[bot], and the user's config none.");
+        expect(() => layered(user, committed('app[bot]'), { 'update-branch': { actions: [] } })).toThrow('app[bot]');
     });
 
     it('takes the same one in another letter case', () => {
@@ -953,6 +965,17 @@ describe('the command', () => {
 
             expect(run(WEB)).toEqual(blocked('names the account app[bot]'));
             expect(printed(run([...WEB, '--checkout', 'main']))['account']).toBe('app[bot]');
+        });
+
+        it('lets the local file settle another update-branch account in the committed file', () => {
+            local(clone('main'), { 'update-branch': { account: 'app[bot]' } });
+            commit({ 'update-branch': { account: 'app[bot]' } });
+
+            expect(run(WEB)).toEqual(blocked('names the update-branch account app[bot]'));
+            expect(printed(run([...WEB, '--checkout', 'main']))['update-branch']).toEqual({
+                account: 'app[bot]',
+                actions: [],
+            });
         });
 
         it.each([
