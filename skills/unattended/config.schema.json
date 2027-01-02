@@ -28,11 +28,12 @@
             "required": ["account"],
             "properties": {
                 "account": {
-                    "description": "The account that posts.",
+                    "description": "The account that posts reviews.",
                     "$ref": "#/definitions/login"
                 },
                 "trustedAuthors": { "$ref": "#/definitions/trustedAuthors" },
-                "review": { "$ref": "#/definitions/review" }
+                "review": { "$ref": "#/definitions/review" },
+                "update-branch": { "$ref": "#/definitions/update-branch" }
             }
         },
         "login": {
@@ -59,6 +60,31 @@
                     "description": "What it may do besides posting a verdict.",
                     "type": "array",
                     "items": { "enum": ["resolve-thread", "create-issue"] }
+                }
+            }
+        },
+        "update-branch": {
+            "description": "What the update-branch skill may do.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "account": {
+                    "description": "The account that pushes and edits the pull request. Without one, the remote's own credentials decide who pushes, and the active gh account edits.",
+                    "$ref": "#/definitions/login"
+                },
+                "actions": {
+                    "description": "What it may do. push: push a merge that breaks no check that can run there; without it, every update-branch run is blocked. resolve-conflict: resolve a conflict that the history settles, and fix what the merge broke. drop-approval: push when that drops an approval or blocks the merge. edit-pull-request: untick, tick, and correct what the merge makes stale in the description. rerun-checks: rerun a job in CI once, when it failed for a one-off reason. stack: update the other pull requests of the stack too.",
+                    "type": "array",
+                    "items": {
+                        "enum": [
+                            "push",
+                            "resolve-conflict",
+                            "drop-approval",
+                            "edit-pull-request",
+                            "rerun-checks",
+                            "stack"
+                        ]
+                    }
                 }
             }
         }

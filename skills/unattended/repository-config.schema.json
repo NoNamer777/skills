@@ -10,10 +10,11 @@
             "type": "string"
         },
         "account": {
-            "description": "The account that posts. In CI, .agents/skills-config.json must name it.",
+            "description": "The account that posts reviews. In CI, .agents/skills-config.json must name it.",
             "$ref": "config.schema.json#/definitions/login"
         },
         "trustedAuthors": { "$ref": "config.schema.json#/definitions/trustedAuthors" },
-        "review": { "$ref": "config.schema.json#/definitions/review" }
+        "review": { "$ref": "config.schema.json#/definitions/review" },
+        "update-branch": { "$ref": "config.schema.json#/definitions/update-branch" }
     }
 }

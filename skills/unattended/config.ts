@@ -34,9 +34,10 @@ export interface Schema {
 
 /** The form of the committed and the local file. */
 export interface RepositoryConfig {
-    account?: string;
-    trustedAuthors?: string[];
-    review?: { verdicts?: string[]; actions?: string[] };
+    'account'?: string;
+    'trustedAuthors'?: string[];
+    'review'?: { verdicts?: string[]; actions?: string[] };
+    'update-branch'?: { account?: string; actions?: string[] };
 }
 
 export interface Entry extends RepositoryConfig {
@@ -49,10 +50,12 @@ export interface Config {
 
 export interface Settings {
     /** The key of the user's entry that applies. CI reads no entry. */
-    entry?: string;
-    account: string;
-    trustedAuthors: string[];
-    review: { verdicts: string[]; actions: string[] };
+    'entry'?: string;
+    'account': string;
+    'trustedAuthors': string[];
+    'review': { verdicts: string[]; actions: string[] };
+    /** Without an account, the remote's own credentials decide who pushes. */
+    'update-branch': { account?: string; actions: string[] };
 }
 
 const schemaFile = (name: string) => JSON.parse(readFileSync(join(import.meta.dirname, name), 'utf8')) as Schema;
@@ -137,39 +140,60 @@ export function settings(config: Config, repo: string): Settings {
     if (match === undefined) {
         throw new Error(`no entry covers ${repo}`);
     }
-    const [key, { account, trustedAuthors = [], review: { verdicts = [], actions = [] } = {} }] = match;
-    return { entry: key, account, trustedAuthors, review: { verdicts, actions } };
+    const [key, entry] = match;
+    return { entry: key, ...complete(entry, entry.account) };
 }
 
 /** Returns what is left of the user's settings once the committed file tightens them and the local one replaces its own. */
 export function layered(user: Settings, committed?: RepositoryConfig, local: RepositoryConfig = {}): Settings {
-    const { account = user.account } = local;
-
-    if (committed?.account !== undefined && local.account === undefined && !same(committed.account, account)) {
-        throw new Error(
-            `${COMMITTED} names the account ${committed.account}, and the user's config ${account}. ${LOCAL} can settle it`,
-        );
-    }
+    const account = settled('account', user.account, committed?.account, local.account) ?? user.account;
+    const [own, other, last] = [user['update-branch'], committed?.['update-branch'], local['update-branch']];
+    const pusher = settled('update-branch account', own.account, other?.account, last?.account);
     const both = (own: string[], other: string[] = []) =>
         committed === undefined ? own : own.filter((value) => other.some((item) => same(item, value)));
     return {
         // Not ...user, so the type check finds a setting that is missing here and would skip the other files.
         ...(user.entry === undefined ? {} : { entry: user.entry }),
         account,
-        trustedAuthors: local.trustedAuthors ?? both(user.trustedAuthors, committed?.trustedAuthors),
-        review: {
+        'trustedAuthors': local.trustedAuthors ?? both(user.trustedAuthors, committed?.trustedAuthors),
+        'review': {
             verdicts: local.review?.verdicts ?? both(user.review.verdicts, committed?.review?.verdicts),
             actions: local.review?.actions ?? both(user.review.actions, committed?.review?.actions),
+        },
+        'update-branch': {
+            ...(pusher === undefined ? {} : { account: pusher }),
+            actions: last?.actions ?? both(own.actions, other?.actions),
         },
     };
 }
 
+/** Returns the account of the local file, or else of the user. Throws when the committed file names another one. */
+function settled(name: string, user?: string, committed?: string, local?: string): string | undefined {
+    if (committed !== undefined && local === undefined && (user === undefined || !same(committed, user))) {
+        throw new Error(
+            `${COMMITTED} names the ${name} ${committed}, and the user's config ${user ?? 'none'}. ${LOCAL} can settle it`,
+        );
+    }
+    return local ?? user;
+}
+
 /** Returns the settings of a committed file that applies alone, as in CI. */
-export function alone({ account, trustedAuthors = [], review = {} }: RepositoryConfig): Settings {
-    if (account === undefined) {
+export function alone(config: RepositoryConfig): Settings {
+    if (config.account === undefined) {
         throw new Error('account is missing, which CI needs');
     }
-    return { account, trustedAuthors, review: { verdicts: review.verdicts ?? [], actions: review.actions ?? [] } };
+    return complete(config, config.account);
+}
+
+/** Returns every setting of one file, with an empty list for each that it leaves out. */
+function complete(config: RepositoryConfig, account: string): Settings {
+    const { trustedAuthors = [], review = {}, 'update-branch': update = {} } = config;
+    return {
+        account,
+        trustedAuthors,
+        'review': { verdicts: review.verdicts ?? [], actions: review.actions ?? [] },
+        'update-branch': { ...update, actions: update.actions ?? [] },
+    };
 }
 
 /**
