@@ -10,7 +10,7 @@ Where a step asks the user, offers something, or waits, and nothing below says o
 
 | Action              | What it allows                                                                                          | Without it                                       |
 |:--------------------|:--------------------------------------------------------------------------------------------------------|:-------------------------------------------------|
-| `push`              | Push a merge whose checks pass                                                                          | The run is blocked                               |
+| `push`              | Push a merge that breaks no check that can run here                                                     | The run is blocked                               |
 | `resolve-conflict`  | Resolve a conflict that the history settles, and fix what the merge broke                               | The branch stays unpushed on either              |
 | `drop-approval`     | Push when that drops an approval or blocks the merge (step 7)                                           | The pull request stays as it is                  |
 | `edit-pull-request` | Untick, tick, and correct what the merge makes stale in the description                                 | The push goes on, and the report lists each edit |
@@ -47,6 +47,8 @@ When the pull request is not open, say whether it merged or closed, and end with
 - The config names a pushing account, and `git --version` is older than 2.46, which ignores `http.proactiveAuth`, so a `~/.netrc` entry could decide the account.
 - The config names a pushing account, and Git rewrites the push URL: a value that `git config --get-regexp '^url\..*\.(push)?insteadof$'` prints is the start of it. The push could then go over SSH, as another account.
 
+- `<baseRefName>` or `<headRefName>` holds a character outside `[A-Za-z0-9._/@+#-]`, since the shell expands one such as `$` inside the double quotes of a command. Check this before a command uses either name.
+
 Next, fetch the head and the base, each by its name, and note the SHA of each:
 
 ```bash
@@ -60,13 +62,13 @@ Use these two SHAs, in this order, as `<base>` and `<pull request head>` in ever
 
 Otherwise, go on only when none of these holds. The first two block the run:
 
-- **Untrusted code:** the head is untrusted, as [Untrusted code](../../unattended/SKILL.md#untrusted-code) in the `unattended` skill describes. When `<baseRefName>` is not the default branch, run the command there that lists commits on the base too, with its SHA for `<headRefOid>`, since the merge brings in commits that the head does not hold. Report the logins that are not trusted. A merge of untrusted code cannot be checked, and the push would start CI on it in the name of someone else.
-- **The cost of the push:** step 7 finds one, and the config does not hold `drop-approval`.
-- **A worktree that an earlier run kept** for this pull request, at the path step 2 below gives or that path with a counter, still waits for the user. It does when a merge is in progress there on `<pull request head>` (`git -C <path> rev-parse HEAD` prints it, and `git -C <path> rev-parse --verify --quiet MERGE_HEAD` succeeds), or when its `HEAD` is ahead of that commit (`git -C <path> merge-base --is-ancestor <pull request head> HEAD` succeeds, and the two differ). Leave it as it is, since the user may be working in it. Report its path, what it still waits for (`git -C <path> status`), and the ways on that [Work that stays unpushed](#work-that-stays-unpushed) gives. End with `Status: partial`, since the user has something to do.
+- **Untrusted code:** the head is untrusted, as [Untrusted code](../../unattended/SKILL.md#untrusted-code) in the `unattended` skill describes. Check `<pull request head>` there, rather than the `headRefOid` of step 1, since the run merges that commit. When `<baseRefName>` is not the default branch, run the command there that lists commits on the base too, with the base's SHA for `<headRefOid>`, since the merge brings in commits that the head does not hold. Report the logins that are not trusted. A merge of untrusted code cannot be checked, and the push would start CI on it in the name of someone else.
+- **The cost of the push:** step 7 finds one, and the config does not hold `drop-approval`. Step 7 reads rulesets, which leave out classic branch protection. So when a reviewer's latest review there reads `APPROVED`, and `gh api repos/<owner>/<repo>/branches/<baseRefName> --jq .protection.enabled` fails or prints anything but `false`, the push may drop that approval: count that as a cost too.
+- **A worktree that an earlier run kept** for this pull request, at the path step 2 below gives or that path with a counter behind it, still waits for the user. It does when a merge is in progress there on `<pull request head>` (`git -C <path> rev-parse HEAD` prints it, and `git -C <path> rev-parse --verify --quiet MERGE_HEAD` succeeds), or when its `HEAD` is ahead of that commit (`git -C <path> merge-base --is-ancestor <pull request head> HEAD` succeeds, and the two differ). Leave it as it is, since the user may be working in it. Report its path, what it still waits for (`git -C <path> status`), and the ways on that [Work that stays unpushed](#work-that-stays-unpushed) gives. End with `Status: partial`, since the user has something to do.
 
 ## 2. Check out the head
 
-Skip step 2's choice of a checkout, and make no use of a local branch or a worktree that someone may work in. Add a detached worktree where the agent instructions place worktrees, in a folder named `update-branch-<number>`, with a counter behind it when that path is taken:
+Skip step 2's choice of a checkout, and make no use of a local branch or a worktree that someone may work in. Add a detached worktree where the agent instructions place worktrees, else at `../.worktrees/<repo>/` beside the main checkout, the first entry of `git worktree list`. Name its folder `update-branch-<number>`, or `update-branch-<number>-2`, `-3`, and so on when that path is taken. A path that `git worktree list` still names is taken too, even when its folder is gone, since `git worktree add` refuses it:
 
 ```bash
 git worktree add --detach <path> <pull request head>
@@ -80,10 +82,10 @@ Step 1 above fetched it. Leave the local base branch alone.
 
 ## 4. Merge
 
-Merge as step 4 describes, with a message that names the branches, since git's own would name only the SHA:
+Merge as step 4 describes, with a message that names the branches, since git's own would name only the SHA, and with `rerere` off, since it can fill in an older resolution that hides a conflict:
 
 ```bash
-<toolchain invocation> git merge --no-ff --no-commit -m "Merge branch '<baseRefName>' into <headRefName>" <base>
+<toolchain invocation> git -c rerere.enabled=false merge --no-ff --no-commit -m "Merge branch '<baseRefName>' into <headRefName>" <base>
 ```
 
 When conflicts come up and the config does not hold `resolve-conflict`, run `git merge --abort`, and leave the branch unpushed.
@@ -98,30 +100,30 @@ Draft each description edit as step 5 does, with no rerun: an item that the chec
 
 ## 6. Commit
 
-Commit without asking, with the message of that merge (`git commit --no-edit`). When the commit fails, such as on signing or a hook, leave the branch unpushed, and keep signing and hooks on.
+Commit without asking, with the message of that merge (`git commit --no-edit --cleanup=strip`, since Git otherwise keeps its comment on the conflicts). When the commit fails, such as on signing or a hook, leave the branch unpushed, and keep signing and hooks on.
 
 ## 7. Push
 
-Right before the push, read the pull request once more, with the query of step 1. Push nothing when it is no longer open, when its base branch or `headRefOid` is another one than at the start, or when the push now has a cost that the config does not allow.
+Right before the push, read the pull request once more, with the query of step 1. Push nothing when it is no longer open, when its base branch is another one than at the start, or when its `headRefOid` is not `<pull request head>`. Read the cost of the push again too, as step 1 above does, and push nothing when the config does not allow it.
 
 With `edit-pull-request`, read the description again, and untick each stale item in that text before the push. Write nothing private in it, such as a local path or what the config holds. When the edit fails, push nothing. When the push fails after it, tick those items again, since the old head is still the one they name.
 
 Push as [The account that pushes](#the-account-that-pushes) describes. When the push is rejected, try nothing else: a moved head brings commits that nobody checked, and the next run starts from them. When it fails without an answer, such as on a timeout, first compare `git ls-remote` with `HEAD` as step 7 does, and try once more only when it did not take effect.
 
-Once the push is verified, make the other description edits when the config holds `edit-pull-request`, and remove the worktree from another folder with `git worktree remove <path>`. When that refuses, keep it and report it.
+Once the push is verified, note the full SHA of the pushed commit (`git -C <worktree> rev-parse HEAD`), which step 8 needs after the worktree is gone. Then make the other description edits when the config holds `edit-pull-request`, and remove the worktree from another folder with `git worktree remove <path>`. When that refuses, keep it and report it.
 
 ## Work that stays unpushed
 
 Whenever a step above leaves the branch unpushed, nothing on GitHub changes. What happens to the worktree depends on what it holds:
 
-- **Nothing but Git's own work:** a merge that was aborted, or a clean one without a fix. Abort it when it is not committed (`git merge --abort`), and remove the worktree, since the next run makes the same merge.
+- **Nothing but Git's own work:** a merge that was aborted, or a clean one without a fix. Abort it when it is not committed (`git merge --abort`), and remove the worktree, since the next run makes the same merge. When Git refuses either, such as on a file that a check changed or added, keep the worktree, and report its path and Git's error.
 - **A conflict that `resolve-conflict` let the run work on, settled or not, or a fix:** keep the worktree as it is, with its merge in progress or its commit. `git worktree remove` deletes a detached commit without a warning, so check before you remove one.
 
-For a kept worktree, report both ways on. The user can finish it there: resolve what is open, commit, and push with `git push <head remote> HEAD:<headRefName>`. Or they can drop it with `git worktree remove --force <path>` and run `/update-branch <number>`, which starts over and asks.
+For a kept worktree, report both ways on. The user can finish it there: resolve what is open, commit, and push with `git push <head remote> HEAD:<headRefName>`. When the head moved, Git rejects that push until they have merged the new head there too: `git fetch <remote> pull/<number>/head`, then `git merge FETCH_HEAD`. Or they can drop it with `git worktree remove --force <path>` and run `/update-branch <number>`, which starts over and asks.
 
 ## 8. Watch the push
 
-Watch the checks as step 8 describes, for at most 30 minutes, and then report the ones still pending. Rerun a job only when the config holds `rerun-checks`. Fix nothing that failed.
+Watch the checks as step 8 describes, for at most 30 minutes, and then report the ones still pending. The worktree is gone by now, so use the SHA noted in step 7 in place of its `HEAD`, from the checkout the run started in: `git ls-tree --full-tree <sha> .github/workflows`, and `--commit <sha>` for the runs. Rerun a job only when the config holds `rerun-checks`. Fix nothing that failed.
 
 ## Stacks
 
@@ -136,8 +138,8 @@ Give these in the run's last message, for each pull request the run touched, in 
 - The pull request's URL, its base, and the merge commit that was pushed, or why none was.
 - The account that pushed, when the config names it. Otherwise, say that the remote's own credentials decided it, and name the active `gh` account when it edited the description or reran a job.
 - Each conflict and each fix, with how it was resolved and the commit that settles it. For each one left open, give the file, what each side meant, and the decision to make.
-- The checks that ran, those that could not, and each failure that the base already had.
-- The cost of the push, when it dropped an approval or blocks the merge.
+- The checks that ran, those that could not, each failure that kept the branch unpushed, with the lines that show it, and each failure that the base already had.
+- The cost of the push, when it dropped an approval, may have dropped one under classic branch protection, or blocks the merge.
 - Each description edit made, and each one drafted and not made, in full.
 - Each offer of step 5 left to the user, with its drafted text.
 - The checks in CI, with each failure, each job rerun, and each check still pending.
@@ -146,4 +148,4 @@ Give these in the run's last message, for each pull request the run touched, in 
 
 When `CI` is `true`, others may read this message in the job's log, and the device is gone after it. So leave out what is private, such as a local path, and say what kind of detail you left out. Say of a kept worktree only that its work is lost, and that `/update-branch <number>` on a device starts over.
 
-A run that pushed, or found nothing to merge, and that skipped nothing, failed at nothing, and left nothing to the user, ends with `Status: done`. A blocked one ends with `Status: blocked`. Every other run ends with `Status: partial`. That includes one that pushed and left another pull request of the stack behind its base, such as the one above it.
+A run that pushed, or found nothing to merge, and that skipped nothing, failed at nothing, and left nothing to the user, ends with `Status: done`. A blocked one that pushed nothing ends with `Status: blocked`. Every other run ends with `Status: partial`. That includes one of a stack that pushed one pull request and was blocked on the next, and one that pushed and left another pull request of the stack behind its base, such as the one above it.
