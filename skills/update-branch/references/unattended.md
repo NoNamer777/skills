@@ -126,7 +126,7 @@ Watch the checks as step 8 describes, for at most 30 minutes, and then report th
 
 ## Stacks
 
-Without `stack`, update only the named pull request, against its base branch as it is on GitHub. Report each other pull request of the stack whose head lacks its base, those above this one included: one for which `gh api "repos/<owner>/<repo>/compare/<its baseRefName>...<its headRefOid>" --jq .behind_by` prints more than 0.
+Without `stack`, update only the named pull request, against its base branch as it is on GitHub. After the push, or once the run knows that it pushes nothing, report each other pull request of the stack whose head lacks its base, those above this one included: one for which `gh api "repos/<owner>/<repo>/compare/<its baseRefName>...<its headRefOid>" --jq .behind_by` prints more than 0.
 
 With `stack`, list the stack, and run steps 1 to 7 above for each pull request, bottom first, each in a worktree of its own. Before each push, read the list again: update none that was not in the first list, and report each that left it. Stop at the first pull request that is blocked or stays unpushed, and leave the ones above it as they are. One that already contains its base needs no push, so go on to the next. Then watch each pushed one.
 
