@@ -46,8 +46,7 @@ When the pull request is not open, say whether it merged or closed, and end with
 - The config names a pushing account, and its token cannot be read or is empty. An active `gh` that already acts as that account, as with a token in the environment, will do: check `[ "$(gh api graphql -f query='{viewer{login}}' --jq .data.viewer.login)" = "<account>" ]`, which also works for a GitHub App, and leave the token out of the commands. The helper in the push is then `!gh auth git-credential`, with the rest of that command as it is.
 - The config names a pushing account, and `git --version` is older than 2.46, which ignores `http.proactiveAuth`, so a `~/.netrc` entry could decide the account.
 - The config names a pushing account, and Git rewrites the push URL: a value that `git config --get-regexp '^url\..*\.(push)?insteadof$'` prints is the start of it. The push could then go over SSH, as another account.
-
-- `<baseRefName>` or `<headRefName>` holds a character outside `[A-Za-z0-9._/@+#-]`, since the shell expands one such as `$` inside the double quotes of a command. Check this before a command uses either name.
+- `<baseRefName>` or `<headRefName>` holds a character outside `[A-Za-z0-9._/@+#-]`, since the shell expands one such as `$` inside the double quotes of a command. Check this before a command uses either name. Check the names of each other pull request in the stack before the walk uses them too: stop the walk at one that fails, and report it. In a `gh api` path, write `#` as `%23`.
 
 Next, fetch the head and the base, each by its name, and note the SHA of each:
 
@@ -127,7 +126,7 @@ Watch the checks as step 8 describes, for at most 30 minutes, and then report th
 
 ## Stacks
 
-Without `stack`, update only the named pull request, against its base branch as it is on GitHub. Report each other pull request of the stack whose head lacks its base, those above this one included.
+Without `stack`, update only the named pull request, against its base branch as it is on GitHub. Report each other pull request of the stack whose head lacks its base, those above this one included: one for which `gh api "repos/<owner>/<repo>/compare/<its baseRefName>...<its headRefOid>" --jq .behind_by` prints more than 0.
 
 With `stack`, list the stack, and run steps 1 to 7 above for each pull request, bottom first, each in a worktree of its own. Before each push, read the list again: update none that was not in the first list, and report each that left it. Stop at the first pull request that is blocked or stays unpushed, and leave the ones above it as they are. One that already contains its base needs no push, so go on to the next. Then watch each pushed one.
 
