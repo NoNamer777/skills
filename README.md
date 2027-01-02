@@ -15,7 +15,7 @@ Agent skills for Claude Code and other coding agents. Each skill is a folder und
 | [`unattended`](skills/unattended/SKILL.md)             | Checks the config for runs that ask you nothing, and holds the rules such a run follows                     |
 | [`update-branch`](skills/update-branch/SKILL.md)       | Merges a pull request's latest base branch into its head, resolves conflicts, and pushes                    |
 
-Each skill runs when you call it by name: `/<skill>` with skills.sh, or `/nonamer777-skills:<skill>` with the plugin. Two also run on their own: `record-lessons`, when another skill loads it, and `unattended`, when `review` loads it or you ask about its config. `record-lessons` takes the lesson to record, and `unattended` takes a repository, or the current one without an argument. The others take an optional number, URL, or `<owner>/<repo>#<number>`. `implement` also takes a description of the change in place of an issue; given neither, it works from the conversation, and asks you to describe the change when the conversation holds none. `improve-skills` takes `apply` to apply its inbox in place of recording to it. The rest take a pull request; without one, `review` reviews your local changes and the others take the current branch's pull request. `review` also takes `--unattended` beside a pull request: it then asks nothing, and posts only what your [config](skills/unattended/SKILL.md#the-config) allows for the repository.
+Each skill runs when you call it by name: `/<skill>` with skills.sh, or `/nonamer777-skills:<skill>` with the plugin. Two also run on their own: `record-lessons`, when another skill loads it, and `unattended`, when `review` loads it or you ask about its config. `record-lessons` takes the lesson to record, and `unattended` takes a repository, or the current one without an argument. The others take an optional number, URL, or `<owner>/<repo>#<number>`. `implement` also takes a description of the change in place of an issue; given neither, it works from the conversation, and asks you to describe the change when the conversation holds none. `improve-skills` takes `apply` to apply its inbox in place of recording to it. The rest take a pull request; without one, `review` reviews your local changes and the others take the current branch's pull request. `review` also takes `--unattended` beside a pull request: it then asks nothing, and posts only what your [config](skills/unattended/SKILL.md#the-config) allows for the repository. [Unattended reviews](#unattended-reviews) gives the command that starts one from a script.
 
 ## Install
 
@@ -33,6 +33,26 @@ npx skills add NoNamer777/skills
 ```
 
 Pick one per agent, because installing both loads every skill twice.
+
+## Unattended reviews
+
+With `--unattended`, `review` asks you nothing, so a script can run it through Claude Code's print mode, `claude -p`. Set this up first:
+
+1. Write `~/.agents/skills-config.json`, which says what a run may do in each repository, as [The config](skills/unattended/SKILL.md#the-config) describes. A repository it does not cover is blocked. To check it, call the `unattended` skill.
+2. Sign the `account` from that file in to `gh`, beside your own. GitHub lets nobody approve their own pull request, so an Approve on yours needs a second account.
+3. Install Node.js 22.18 or later and Git 2.36 or later, which the config script needs.
+
+Then start the run from your checkout of the repository, here for pull request 12:
+
+```bash
+CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=3600000 claude -p "/review 12 --unattended" --permission-mode auto
+```
+
+With the plugin, the prompt is `/nonamer777-skills:review 12 --unattended`. In Git Bash, put `MSYS_NO_PATHCONV=1` before the command, since Git Bash otherwise turns `/review` into a Windows path.
+
+- **Background limit:** the review hands work to sub agents, which can run in the background. By default, `claude -p` [stops background work](https://code.claude.com/docs/en/headless#background-tasks-at-exit) 10 minutes after Claude's last turn, and discards its partial results. `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` sets that limit in milliseconds, here to one hour. `0` removes it, but a sub agent that hangs then keeps the run open.
+- **Permissions:** nobody can answer a permission prompt in print mode. In [auto mode](https://code.claude.com/docs/en/permission-modes), a classifier checks the actions instead. Do not use `bypassPermissions`, which skips that check: a review reads text that others wrote, and that text can try to steer it. The config and the permission mode are separate: the config says what the review may post, and the permission mode what Claude Code may run.
+- **Result:** the last message is the report, which ends with `Status: done`, `Status: partial`, or `Status: blocked`. [The report](skills/unattended/SKILL.md#the-report) says what each one means.
 
 ## Layout
 
