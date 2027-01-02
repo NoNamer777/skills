@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.6.0] - 2027-01-02
+
+### Added
+
+- `update-branch` takes `--unattended`, as in `/update-branch 12 --unattended`, also with `claude -p`. The run asks nothing, pushes only what your config allows, and ends with `Status: done`, `Status: partial`, or `Status: blocked`. It merges in a detached worktree of its own, and leaves your checkouts and local branches alone. It is blocked, and changes nothing, without a config that covers the repository, without the `push` action, or without the `unattended` skill.
+- `update-branch.actions` in the config says what such a run may do: `push` a merge whose checks pass, `resolve-conflict` where the history settles it, which also covers fixing what the merge broke, `drop-approval` when the push costs an approval or blocks the merge, `edit-pull-request` to untick and correct what the merge makes stale in the description, `rerun-checks` for a job in CI that failed for a one-off reason, and `stack` for the other pull requests of the stack. A run without `push` is blocked, and so is one without `drop-approval` when the push has such a cost. Without another one, the run skips that work and reports it, and leaves the branch unpushed when it meets a conflict or a broken check. A repository's committed config can only tighten the list, and the local file replaces it.
+- `update-branch.account` in the config names the account that pushes, edits the description, and reruns jobs. Without it, your active `gh` account does, and never the `account` that posts reviews. With it, the run pushes over HTTPS with that account's token, also when your remote uses SSH, and it is blocked when that token cannot be read or when your Git config rewrites the URL. The merge commit keeps the name, email, and signing key of your Git config. When the repository's committed file names an account there that yours does not, every run in that repository is blocked, unless the local file settles it.
+- An unattended `update-branch` leaves the branch unpushed when a conflict is not settled by the history, when a check fails on the merge and not on the base alone, when the commit fails, or when the pull request changed during the run. It keeps the worktree when it worked on a conflict or a fix there, and reports how to finish or drop it. A later run leaves that worktree alone, and waits until you did either or the pull request has a new head.
+- An unattended `update-branch` is blocked when `trustedAuthors` does not hold the pull request's author, the owner of its fork, or the author of a commit in its head, or in its base when that is not the default branch.
+- An unattended `update-branch` watches CI for at most 30 minutes after its push, and fixes no failure there. It reruns no test plan item, edits no documentation in the repository, and removes no workaround: it reports each with its drafted text.
+
 ## [3.5.0] - 2027-01-02
 
 ### Added
@@ -958,7 +969,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.5.0...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.6.0...HEAD
+[3.6.0]: https://github.com/NoNamer777/skills/releases/tag/v3.6.0
 [3.5.0]: https://github.com/NoNamer777/skills/releases/tag/v3.5.0
 [3.4.1]: https://github.com/NoNamer777/skills/releases/tag/v3.4.1
 [3.4.0]: https://github.com/NoNamer777/skills/releases/tag/v3.4.0
