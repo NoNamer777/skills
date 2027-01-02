@@ -38,9 +38,9 @@ Pick one per agent, because installing both loads every skill twice.
 
 With `--unattended`, `review` asks you nothing, so a script can run it through Claude Code's print mode, `claude -p`. Set this up first:
 
-1. Write `~/.agents/skills-config.json`, which says what a run may do in each repository, as [The config](skills/unattended/SKILL.md#the-config) describes. A repository it does not cover is blocked. To check it, call the `unattended` skill.
-2. Sign the `account` from that file in to `gh`, beside your own. GitHub lets nobody approve their own pull request, so an Approve on yours needs a second account.
-3. Install Node.js 22.18 or later and Git 2.36 or later, which the config script needs.
+1. Write `~/.agents/skills-config.json`, which says what a run may do in each repository, as [The config](skills/unattended/SKILL.md#the-config) describes. A repository it does not cover is blocked. Start with `comment` as the only verdict: with `approve`, a run approves without anyone reading its review, and that can be the approval a pull request needs to merge. List in `trustedAuthors` only people whose code may run on your device.
+2. Sign the `account` from that file in to `gh`, beside your own, then make your own active again with `gh auth switch --user <your login>`. GitHub lets nobody approve their own pull request, so an Approve on yours needs a second account.
+3. Install Node.js 22.18 or later and Git 2.36 or later, which the config script needs. Then call the `unattended` skill to check the config.
 
 Then start the run from your checkout of the repository, here for pull request 12:
 
@@ -51,7 +51,7 @@ CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=3600000 claude -p "/review 12 --unattended"
 With the plugin, the prompt is `/nonamer777-skills:review 12 --unattended`. In Git Bash, put `MSYS_NO_PATHCONV=1` before the command, since Git Bash otherwise turns `/review` into a Windows path.
 
 - **Background limit:** the review hands work to sub agents, which can run in the background. By default, `claude -p` [stops background work](https://code.claude.com/docs/en/headless#background-tasks-at-exit) 10 minutes after Claude's last turn, and discards its partial results. `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` sets that limit in milliseconds, here to one hour. `0` removes it, but a sub agent that hangs then keeps the run open.
-- **Permissions:** nobody can answer a permission prompt in print mode. In [auto mode](https://code.claude.com/docs/en/permission-modes), a classifier checks the actions instead. Do not use `bypassPermissions`, which skips that check: a review reads text that others wrote, and that text can try to steer it. The config and the permission mode are separate: the config says what the review may post, and the permission mode what Claude Code may run.
+- **Permissions:** nobody can answer a permission prompt in print mode. In [auto mode](https://code.claude.com/docs/en/permission-modes), a classifier checks the actions instead. It can still refuse one, such as an Approve on a pull request that Claude wrote: the run then keeps its draft and reports it. Do not use `bypassPermissions`, which skips that check: a review reads text that others wrote, and that text can try to steer it. The config and the permission mode are separate: the config says what the review may do on GitHub and whose code it may run, and the permission mode which tool calls Claude Code allows.
 - **Result:** the last message is the report, which ends with `Status: done`, `Status: partial`, or `Status: blocked`. [The report](skills/unattended/SKILL.md#the-report) says what each one means.
 
 ## Layout
