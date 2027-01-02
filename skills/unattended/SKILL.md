@@ -147,10 +147,12 @@ The run is blocked when no remote of the checkout names the repository, such as 
 | `trustedAuthors`        | The authors whose code a run may execute. An app's login ends in `[bot]`.   | Trusts nobody           |
 | `review.verdicts`       | The verdicts `review` may post: `approve`, `comment`, and `request-changes` | Allows none             |
 | `review.actions`        | What else `review` may do: `resolve-thread` and `create-issue`              | Allows none             |
-| `update-branch.account` | The account that pushes and edits the pull request for `update-branch`      | The active `gh` account |
+| `update-branch.account` | The account that pushes and edits the pull request for `update-branch`      | See below               |
 | `update-branch.actions` | What `update-branch` may do, as listed below                                | Blocks `update-branch`  |
 
 `update-branch.actions` takes `push`, `resolve-conflict`, `drop-approval`, `edit-pull-request`, `rerun-checks`, and `stack`. [The actions](../update-branch/references/unattended.md#the-actions) says what each one allows. Without `push`, every unattended `update-branch` is blocked.
+
+Without `update-branch.account`, the remote's own credentials, such as an SSH key, decide who pushes, and the active `gh` account edits the pull request.
 
 The last column is about the user and the committed file. An entry of the user file without an `account` makes that file invalid. A committed file without one leaves the account to the user, except in CI, where it blocks the run.
 

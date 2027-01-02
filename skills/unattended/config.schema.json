@@ -69,11 +69,11 @@
             "additionalProperties": false,
             "properties": {
                 "account": {
-                    "description": "The account that pushes and edits the pull request. Without one, the active gh account does.",
+                    "description": "The account that pushes and edits the pull request. Without one, the remote's own credentials decide who pushes, and the active gh account edits.",
                     "$ref": "#/definitions/login"
                 },
                 "actions": {
-                    "description": "What it may do. Without push, every run is blocked.",
+                    "description": "What it may do. push: push a merge that breaks no check that can run there; without it, every update-branch run is blocked. resolve-conflict: resolve a conflict that the history settles, and fix what the merge broke. drop-approval: push when that drops an approval or blocks the merge. edit-pull-request: untick, tick, and correct what the merge makes stale in the description. rerun-checks: rerun a job in CI once, when it failed for a one-off reason. stack: update the other pull requests of the stack too.",
                     "type": "array",
                     "items": {
                         "enum": [
