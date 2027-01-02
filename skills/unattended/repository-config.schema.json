@@ -15,6 +15,7 @@
         },
         "trustedAuthors": { "$ref": "config.schema.json#/definitions/trustedAuthors" },
         "review": { "$ref": "config.schema.json#/definitions/review" },
-        "update-branch": { "$ref": "config.schema.json#/definitions/update-branch" }
+        "update-branch": { "$ref": "config.schema.json#/definitions/update-branch" },
+        "clean-up": { "$ref": "config.schema.json#/definitions/clean-up" }
     }
 }

@@ -33,7 +33,8 @@
                 },
                 "trustedAuthors": { "$ref": "#/definitions/trustedAuthors" },
                 "review": { "$ref": "#/definitions/review" },
-                "update-branch": { "$ref": "#/definitions/update-branch" }
+                "update-branch": { "$ref": "#/definitions/update-branch" },
+                "clean-up": { "$ref": "#/definitions/clean-up" }
             }
         },
         "login": {
@@ -83,6 +84,35 @@
                             "edit-pull-request",
                             "rerun-checks",
                             "stack"
+                        ]
+                    }
+                }
+            }
+        },
+        "clean-up": {
+            "description": "What the clean-up skill may do.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "account": {
+                    "description": "The account that edits, files issues, and deletes the remote branch. Without one, the active gh account edits and files, and the remote's own credentials decide who deletes.",
+                    "$ref": "#/definitions/login"
+                },
+                "actions": {
+                    "description": "What it may do. remove: remove the merged pull request's worktrees and local branch, and update the main checkout; without it, every clean-up run is blocked. delete-remote-branch: delete its head branch on GitHub. resolve-thread: resolve the review threads whose fix holds. create-issue: file an issue for the review points still open. edit-issue: tick met criteria and correct stale text on the user's own issues. close-issue: close such an issue, or move it in its tracker, once every criterion is met. edit-pull-request: tick test plan items on the user's own pull request. post-merge: run the steps after a merge that write outside the checkout, apart from a tag or a release. stack: clean up the other merged pull requests of the stack. sweep: clean up the other worktrees and branches whose pull request merged.",
+                    "type": "array",
+                    "items": {
+                        "enum": [
+                            "remove",
+                            "delete-remote-branch",
+                            "resolve-thread",
+                            "create-issue",
+                            "edit-issue",
+                            "close-issue",
+                            "edit-pull-request",
+                            "post-merge",
+                            "stack",
+                            "sweep"
                         ]
                     }
                 }

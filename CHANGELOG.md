@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.7.0] - 2027-01-02
+
+### Added
+
+- `clean-up` takes `--unattended`, as in `/clean-up 12 --unattended`, also with `claude -p`. The run asks nothing, does only what your config allows, and ends with `Status: done`, `Status: partial`, or `Status: blocked`. It is blocked, and changes nothing, without a config that covers the repository, without the `remove` action, or without the `unattended` skill. It is blocked too when the argument names no pull request and it cannot tell which one you mean, or when the name of the pull request's branch or base holds a character outside `[A-Za-z0-9._/@+#-]`. It removes nothing of a pull request that is open or that closed without a merge.
+- `clean-up.actions` in the config says what such a run may do. `remove` removes the merged pull request's worktrees and local branch, and updates the main checkout. `delete-remote-branch` deletes the branch on GitHub, `resolve-thread` resolves review threads whose fix holds, and `create-issue` files the review points that still hold. `edit-issue` and `close-issue` act on your own issues, and `edit-pull-request` ticks the test plan of your own pull request. `post-merge` runs the steps after a merge that write outside the checkout. `stack` covers the stack's other merged pull requests, and `sweep` other worktrees and branches whose pull request merged. The run skips what the list leaves out, and reports it. A repository's committed config can only tighten the list, and the local file replaces it. Update the skills before you add `clean-up` to a config: 3.6.0 rejects it as an unknown field, which blocks every unattended run that reads the file.
+- `clean-up.account` in the config names the account that edits, files issues, and deletes the remote branch. Without it, your active `gh` account does, and the credentials of your Git remote delete the branch. When its token cannot be read, and `gh` does not already act as that account, the run skips those writes and still cleans up the device. It skips only the deletion on a Git older than 2.46, or when your Git config rewrites the URL. Threads are resolved from the top-level `account`. When the repository's committed file names an account there that yours does not, every run in that repository is blocked, unless the local file settles it.
+- An unattended `clean-up` leaves a worktree and its branch in place, and reports why, when it holds uncommitted changes, commits that did not merge, or an ignored file that may be unique. It does so too when a process runs or has its current folder there. An ignored file counts as unique unless it is in a dependency folder, in an output or cache that the repository's config or scripts name, or equal to the main checkout's copy. It also leaves the worktree it started in, and a branch that may not be the pull request's.
+- An unattended `clean-up` runs no code of an author that `trustedAuthors` lacks. When the pull request, or a commit that the update of the main checkout brings in, has such an author, it updates that checkout with Git hooks off, and leaves the install and the repository's own tools to you. It does the same when the install there was out of date already.
+- An unattended `clean-up` keeps the review state and observations files while they hold something you have not answered. It never tags or publishes a release, starts no workflow, edits none of your notes, and keeps the folder of checks that a test plan cites. It reports each, with its drafted text where there is one.
+
 ## [3.6.0] - 2027-01-02
 
 ### Added
@@ -969,7 +980,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `addressing-pr-comments` skill: triages the open review feedback on a GitHub pull request you authored, then fixes, commits, and replies to what you approve.
 
-[unreleased]: https://github.com/NoNamer777/skills/compare/v3.6.0...HEAD
+[unreleased]: https://github.com/NoNamer777/skills/compare/v3.7.0...HEAD
+[3.7.0]: https://github.com/NoNamer777/skills/releases/tag/v3.7.0
 [3.6.0]: https://github.com/NoNamer777/skills/releases/tag/v3.6.0
 [3.5.0]: https://github.com/NoNamer777/skills/releases/tag/v3.5.0
 [3.4.1]: https://github.com/NoNamer777/skills/releases/tag/v3.4.1

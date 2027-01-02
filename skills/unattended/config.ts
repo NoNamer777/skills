@@ -32,12 +32,19 @@ export interface Schema {
     definitions?: Record<string, Schema>;
 }
 
+/** What a skill may do, and the account it writes from. */
+interface SkillConfig {
+    account?: string;
+    actions?: string[];
+}
+
 /** The form of the committed and the local file. */
 export interface RepositoryConfig {
     'account'?: string;
     'trustedAuthors'?: string[];
     'review'?: { verdicts?: string[]; actions?: string[] };
-    'update-branch'?: { account?: string; actions?: string[] };
+    'update-branch'?: SkillConfig;
+    'clean-up'?: SkillConfig;
 }
 
 export interface Entry extends RepositoryConfig {
@@ -48,6 +55,8 @@ export interface Config {
     repositories: Record<string, Entry>;
 }
 
+type SkillSettings = SkillConfig & { actions: string[] };
+
 export interface Settings {
     /** The key of the user's entry that applies. CI reads no entry. */
     'entry'?: string;
@@ -55,7 +64,9 @@ export interface Settings {
     'trustedAuthors': string[];
     'review': { verdicts: string[]; actions: string[] };
     /** Without an account, the remote's own credentials decide who pushes. */
-    'update-branch': { account?: string; actions: string[] };
+    'update-branch': SkillSettings;
+    /** Without an account, the remote's own credentials delete the remote branch, and the active gh account edits. */
+    'clean-up': SkillSettings;
 }
 
 const schemaFile = (name: string) => JSON.parse(readFileSync(join(import.meta.dirname, name), 'utf8')) as Schema;
@@ -147,10 +158,16 @@ export function settings(config: Config, repo: string): Settings {
 /** Returns what is left of the user's settings once the committed file tightens them and the local one replaces its own. */
 export function layered(user: Settings, committed?: RepositoryConfig, local: RepositoryConfig = {}): Settings {
     const account = settled('account', user.account, committed?.account, local.account) ?? user.account;
-    const [own, other, last] = [user['update-branch'], committed?.['update-branch'], local['update-branch']];
-    const pusher = settled('update-branch account', own.account, other?.account, last?.account);
     const both = (own: string[], other: string[] = []) =>
         committed === undefined ? own : own.filter((value) => other.some((item) => same(item, value)));
+    const skill = (name: 'update-branch' | 'clean-up'): SkillSettings => {
+        const [own, other, last] = [user[name], committed?.[name], local[name]];
+        const writer = settled(`${name} account`, own.account, other?.account, last?.account);
+        return {
+            ...(writer === undefined ? {} : { account: writer }),
+            actions: last?.actions ?? both(own.actions, other?.actions),
+        };
+    };
     return {
         // Not ...user, so the type check finds a setting that is missing here and would skip the other files.
         ...(user.entry === undefined ? {} : { entry: user.entry }),
@@ -160,10 +177,8 @@ export function layered(user: Settings, committed?: RepositoryConfig, local: Rep
             verdicts: local.review?.verdicts ?? both(user.review.verdicts, committed?.review?.verdicts),
             actions: local.review?.actions ?? both(user.review.actions, committed?.review?.actions),
         },
-        'update-branch': {
-            ...(pusher === undefined ? {} : { account: pusher }),
-            actions: last?.actions ?? both(own.actions, other?.actions),
-        },
+        'update-branch': skill('update-branch'),
+        'clean-up': skill('clean-up'),
     };
 }
 
@@ -187,12 +202,13 @@ export function alone(config: RepositoryConfig): Settings {
 
 /** Returns every setting of one file, with an empty list for each that it leaves out. */
 function complete(config: RepositoryConfig, account: string): Settings {
-    const { trustedAuthors = [], review = {}, 'update-branch': update = {} } = config;
+    const { trustedAuthors = [], review = {}, 'update-branch': update = {}, 'clean-up': cleanUp = {} } = config;
     return {
         account,
         trustedAuthors,
         'review': { verdicts: review.verdicts ?? [], actions: review.actions ?? [] },
         'update-branch': { ...update, actions: update.actions ?? [] },
+        'clean-up': { ...cleanUp, actions: cleanUp.actions ?? [] },
     };
 }
 
