@@ -19,7 +19,7 @@ Where a step asks the user, offers something, or waits, and nothing below says o
 
 ## The account that pushes
 
-`update-branch.account` in the config is the **pushing account**: it pushes, edits the description, and reruns jobs. Without it, that is the active `gh` account, and each command runs as the steps give it. The top-level `account` only posts reviews, so never push with that one in its place. Name, email, and signing key of the merge commit come from the Git config, whichever account pushes.
+`update-branch.account` in the config is the **pushing account**: it pushes, edits the description, and reruns jobs. Without it, each command runs as the steps give it: the active `gh` account edits and reruns, and the remote's own credentials, such as an SSH key, decide which account pushes. The top-level `account` only posts reviews, so never push with that one in its place. Name, email, and signing key of the merge commit come from the Git config, whichever account pushes.
 
 When the config names a pushing account, take its spelling from `gh api --hostname <host> "users/<account>" --jq .login`, since `gh auth token` compares letter case. `<host>` is the host in the pull request's URL. Then run each `gh` command that writes as follows, and read the token again in each shell call:
 
@@ -27,13 +27,13 @@ When the config names a pushing account, take its spelling from `gh api --hostna
 token="$(gh auth token --hostname <host> --user <account>)" && [ -n "$token" ] && GH_TOKEN="$token" GH_ENTERPRISE_TOKEN="$token" gh <command>
 ```
 
-Push over HTTPS with that token, also when the remote uses SSH, since an SSH key decides the account by itself:
+Push over HTTPS with that token, also when the remote uses SSH, since an SSH key decides the account by itself. Git uses an `extraheader` from its config, such as the one `actions/checkout` leaves, or a `~/.netrc` entry before it asks a credential helper, so the command turns both off. The helper reads the token itself, for this host alone, so that no Git hook can read it:
 
 ```bash
-token="$(gh auth token --hostname <host> --user <account>)" && [ -n "$token" ] && GH_TOKEN="$token" GH_ENTERPRISE_TOKEN="$token" <toolchain invocation> git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push https://<host>/<head owner>/<head repository>.git HEAD:refs/heads/<headRefName>
+<toolchain invocation> git -c credential.helper= -c 'credential.https://<host>.helper=!f() { token="$(gh auth token --hostname <host> --user <account>)" && [ -n "$token" ] && GH_TOKEN="$token" GH_ENTERPRISE_TOKEN="$token" gh auth git-credential "$@"; }; f' -c http.proactiveAuth=basic -c "http.https://<host>/<head owner>/<head repository>.git.extraheader=" push https://<host>/<head owner>/<head repository>.git HEAD:refs/heads/<headRefName>
 ```
 
-Keep both checks: with an empty token, `gh` acts as the active account. Never print the token or write it to a file, and leave `gh auth switch` alone.
+Keep both checks in each command: with an empty token, `gh` acts as the active account. Never print the token or write it to a file, and leave `gh auth switch` alone.
 
 ## 1. Resolve the pull request
 
@@ -43,7 +43,8 @@ When the pull request is not open, say whether it merged or closed, and end with
 
 - Step 1 stops for another reason, such as a fork nobody can push to. Use the pushing account in its check of the fork's owner.
 - The settings hold no `push`, or no `update-branch` at all, as from an `unattended` skill older than this one.
-- The config names a pushing account, and its token cannot be read or is empty. An active `gh` that already acts as that account, as with a token in the environment, will do: check `[ "$(gh api user --jq .login)" = "<account>" ]`, and leave the token out of the commands.
+- The config names a pushing account, and its token cannot be read or is empty. An active `gh` that already acts as that account, as with a token in the environment, will do: check `[ "$(gh api user --jq .login)" = "<account>" ]`, and leave the token out of the commands. The helper in the push is then `!gh auth git-credential`, with the rest of that command as it is.
+- The config names a pushing account, and `git --version` is older than 2.46, which ignores `http.proactiveAuth`, so a `~/.netrc` entry could decide the account.
 - The config names a pushing account, and Git rewrites the push URL: a value that `git config --get-regexp '^url\..*\.(push)?insteadof$'` prints is the start of it. The push could then go over SSH, as another account.
 
 Next, fetch the head and the base, each by its name, and note the SHA of each:
@@ -133,7 +134,7 @@ With `stack`, list the stack, and run steps 1 to 7 above for each pull request, 
 Give these in the run's last message, for each pull request the run touched, in the order and with the status line that [The report](../../unattended/SKILL.md#the-report) in the `unattended` skill sets:
 
 - The pull request's URL, its base, and the merge commit that was pushed, or why none was.
-- The account that pushed, and whether the config names it or it is the active one.
+- The account that pushed, when the config names it. Otherwise, say that the remote's own credentials decided it, and name the active `gh` account when it edited the description or reran a job.
 - Each conflict and each fix, with how it was resolved and the commit that settles it. For each one left open, give the file, what each side meant, and the decision to make.
 - The checks that ran, those that could not, and each failure that the base already had.
 - The cost of the push, when it dropped an approval or blocks the merge.

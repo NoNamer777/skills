@@ -54,7 +54,7 @@ export interface Settings {
     'account': string;
     'trustedAuthors': string[];
     'review': { verdicts: string[]; actions: string[] };
-    /** Without an account, the active one of gh pushes. */
+    /** Without an account, the remote's own credentials decide who pushes. */
     'update-branch': { account?: string; actions: string[] };
 }
 
